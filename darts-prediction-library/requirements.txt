@@ -1,0 +1,19 @@
+# Darts time series forecasting library (no-torch build to avoid PyTorch)
+u8darts[notorch]>=0.27.0
+
+# Prophet (standalone, also used by darts wrapper)
+prophet>=1.1.5
+
+# Data processing
+pandas>=2.0.0
+numpy>=1.26.0,<2.0.0
+
+# Visualization
+plotly>=5.17.0
+matplotlib>=3.8.0
+kaleido>=0.2.1
+
+# ML backends
+scikit-learn>=1.4.0
+statsmodels>=0.14.0
+pmdarima>=2.0.0

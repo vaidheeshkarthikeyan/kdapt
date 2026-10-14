@@ -1,0 +1,28 @@
+.adm-btn-no-style {
+  cursor: pointer;
+  background: transparent;
+  line-height: 1.2;
+  height: auto;
+  border: none;
+}
+
+.adm-onboarding-btn {
+  width: 130px;
+}
+
+.adm-modeling-header-btn {
+  width: 60px;
+}
+
+.adm-fix-it-btn {
+  border-color: var(--citrus-6);
+  color: var(--citrus-6);
+  background-color: var(--citrus-1);
+}
+
+.adm-fix-it-btn:hover,
+.adm-fix-it-btn:focus {
+  background-color: var(--citrus-1);
+  border-color: var(--citrus-4);
+  color: var(--citrus-5);
+}

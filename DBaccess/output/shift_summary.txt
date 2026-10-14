@@ -1,0 +1,77 @@
+====================================================================================================
+  DATE-SHIFT APPLY SUMMARY
+====================================================================================================
+Database  : KDAPT_AX2014_DB
+Host:Port : 192.168.3.251:7432
+Generated : 2026-05-09T13:11:38Z
+Shift     : +12 years
+Sentinels : (1900-01-02, 2080-01-01) - only rows strictly between these endpoints shift.
+
+Columns scanned          : 288
+Total non-null values    : 2,190,651
+Values that WILL shift   : 1,537,544
+Values left as sentinels : 653,107
+
+UPDATE rowcount sum      : 1,537,544
+
+----------------------------------------------------------------------------------------------------
+TOP 30 COLUMNS BY VALUES SHIFTED
+----------------------------------------------------------------------------------------------------
+  TABLE.COLUMN                                                 TYPE                         PRE MIN     PRE MAX      WILL SHIFT
+  ------------------------------------------------------------ ---------------------------- ----------- ----------- -----------
+  AX_DB.SourceDocumentLine.EXCHANGERATEDATE                    timestamp without time zone  1900-01-01  2018-12-31      866,166
+  AX_DB.GeneralJournalEntry.CREATEDDATETIME                    timestamp without time zone  2011-01-15  2014-05-11       77,034
+  AX_DB.GeneralJournalEntry.ACCOUNTINGDATE                     timestamp without time zone  2003-04-01  2104-01-15       77,033
+  AX_DB.SourceDocumentHeader.CREATEDDATETIME                   timestamp without time zone  2011-01-15  2014-05-02       52,067
+  AX_DB.GeneralJournalEntry.ACKNOWLEDGEMENTDATE                timestamp without time zone  1900-01-01  2014-05-05       45,235
+  AX_DB.GeneralJournalEntry.DOCUMENTDATE                       timestamp without time zone  1900-01-01  2015-06-30       41,504
+  AX_DB.BudgetTransactionLine.DATE                             timestamp without time zone  2011-01-01  2014-06-30       13,723
+  AX_DB.BudgetTransactionLine.MODIFIEDDATETIME                 timestamp without time zone  2012-11-25  2014-04-01       13,723
+  AX_DB.BudgetTransactionLine.CREATEDDATETIME                  timestamp without time zone  2012-11-25  2014-04-01       13,723
+  AX_DB.BankAccountTrans.TRANSDATE                             timestamp without time zone  2011-01-01  2013-01-04       13,007
+  AX_DB.BankAccountTrans.ACKNOWLEDGEMENTDATE                   timestamp without time zone  2011-01-01  2013-01-04       13,007
+  AX_DB.BankAccountTrans.CREATEDDATETIME                       timestamp without time zone  2012-11-26  2014-01-17       13,007
+  AX_DB.BankAccountTrans.ACCOUNTSTATEMENTDATE                  timestamp without time zone  1900-01-01  2012-11-30       12,394
+  AX_DB.InventTrans.DATEEXPECTED                               timestamp without time zone  2011-01-14  2014-07-15       11,465
+  AX_DB.InventTrans.DATESTATUS                                 timestamp without time zone  2011-01-14  2014-07-15       11,465
+  AX_DB.InventTrans.MODIFIEDDATETIME                           timestamp without time zone  2011-01-15  2014-05-06       11,465
+  AX_DB.InventTrans.DATEPHYSICAL                               timestamp without time zone  1900-01-01  2014-05-05       10,731
+  AX_DB.InventTrans.DATEFINANCIAL                              timestamp without time zone  1900-01-01  2014-05-05       10,111
+  AX_DB.SalesLine.CONFIRMEDDLV                                 timestamp without time zone  2011-01-15  2014-01-20        7,678
+  AX_DB.SalesLine.RECEIPTDATEREQUESTED                         timestamp without time zone  2011-01-15  2014-01-21        7,678
+  AX_DB.SalesLine.SHIPPINGDATEREQUESTED                        timestamp without time zone  2011-01-15  2014-01-20        7,678
+  AX_DB.SalesLine.MODIFIEDDATETIME                             timestamp without time zone  2011-01-15  2014-01-17        7,678
+  AX_DB.InventTrans.SHIPPINGDATEREQUESTED                      timestamp without time zone  1900-01-01  2014-01-20        7,619
+  AX_DB.CustPackingSlipTrans.SALESLINESHIPPINGDATEREQUESTED    timestamp without time zone  2011-01-15  2014-01-20        7,415
+  AX_DB.CustPackingSlipTrans.DELIVERYDATE                      timestamp without time zone  2011-01-15  2014-01-17        7,415
+  AX_DB.CustPackingSlipTrans.CREATEDDATETIME                   timestamp without time zone  2011-01-15  2014-01-17        7,415
+  AX_DB.CustInvoiceTrans.INVOICEDATE                           timestamp without time zone  2011-01-15  2014-01-17        7,382
+  AX_DB.CustInvoiceTrans.DLVDATE                               timestamp without time zone  2011-01-15  2014-01-17        7,382
+  AX_DB.CustInvoiceTrans.MODIFIEDDATETIME                      timestamp without time zone  2011-01-15  2014-01-17        7,382
+  AX_DB.CustInvoiceTrans.CREATEDDATETIME                       timestamp without time zone  2011-01-15  2014-01-17        7,382
+
+----------------------------------------------------------------------------------------------------
+POST-SHIFT MIN/MAX (sample - first 20 columns with shifted data)
+----------------------------------------------------------------------------------------------------
+  TABLE.COLUMN                                                 POST MIN    POST MAX   
+  ------------------------------------------------------------ ----------- -----------
+  AX_DB.AssetBook.DEPRECIATIONSTARTDATE                        2023-01-01  2024-12-18 
+  AX_DB.AssetBook.LASTDEPRECIATIONDATE                         1900-01-01  2024-12-31 
+  AX_DB.AssetBook.ACQUISITIONDATE                              2023-01-01  2024-12-18 
+  AX_DB.AssetBook.USEDFROMDATE                                 2023-01-01  2024-12-18 
+  AX_DB.AssetBook.MODIFIEDDATETIME                             2024-11-26  2026-01-17 
+  AX_DB.AssetDepBook.USEDFROMDATE                              2023-01-01  2024-12-18 
+  AX_DB.AssetDepBook.LASTDEPRECIATIONDATE                      1900-01-01  2024-12-31 
+  AX_DB.AssetDepBook.ACQUISITIONDATE                           2023-01-01  2024-12-18 
+  AX_DB.AssetDepBook.DEPRECIATIONSTARTDATE                     2023-01-01  2024-12-18 
+  AX_DB.AssetDepBook.MODIFIEDDATETIME                          2024-11-26  2026-01-17 
+  AX_DB.AssetLedger.CREATEDDATETIME                            2024-09-14  2024-09-14 
+  AX_DB.AssetTrans.TRANSDATE                                   2023-01-01  2024-12-31 
+  AX_DB.AssetTrans.MODIFIEDDATETIME                            2024-11-26  2026-01-17 
+  AX_DB.BOMTable.MODIFIEDDATETIME                              2024-10-01  2026-05-02 
+  AX_DB.BankAccountTable.BANKPOSITIVEPAYSTARTDATE              1900-01-01  2026-02-26 
+  AX_DB.BankAccountTrans.TRANSDATE                             2023-01-01  2025-01-04 
+  AX_DB.BankAccountTrans.ACCOUNTSTATEMENTDATE                  1900-01-01  2024-11-30 
+  AX_DB.BankAccountTrans.ACKNOWLEDGEMENTDATE                   2023-01-01  2025-01-04 
+  AX_DB.BankAccountTrans.CREATEDDATETIME                       2024-11-26  2026-01-17 
+  AX_DB.BankChequePaymTrans.TRANSDATE                          2023-02-02  2025-01-04 

@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KDAPT Question Analysis</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+        color: white;
+        padding: 40px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .controls {
+        padding: 30px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+      }
+
+      .btn {
+        background: #1976d2;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-right: 10px;
+        transition: background 0.3s;
+      }
+
+      .btn:hover {
+        background: #1565c0;
+      }
+
+      .btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      .stats {
+        display: flex;
+        justify-content: space-around;
+        padding: 20px;
+        background: #f8f9fa;
+        margin: 20px;
+        border-radius: 8px;
+      }
+
+      .stat {
+        text-align: center;
+      }
+
+      .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #1976d2;
+      }
+
+      .stat-label {
+        color: #666;
+        margin-top: 5px;
+      }
+
+      .questions {
+        padding: 30px;
+      }
+
+      .question-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .question-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      .question-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .question-meta {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+        font-size: 0.9rem;
+        color: #666;
+      }
+
+      .confidence-bar {
+        background: #e9ecef;
+        height: 8px;
+        border-radius: 4px;
+        margin: 10px 0;
+        overflow: hidden;
+      }
+
+      .confidence-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #28a745, #ffc107, #dc3545);
+        transition: width 0.3s;
+      }
+
+      .prediction-text {
+        background: #e3f2fd;
+        padding: 15px;
+        border-radius: 6px;
+        border-left: 4px solid #1976d2;
+        margin: 10px 0;
+        font-style: italic;
+      }
+
+      .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .status-ready {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .status-analyzed {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .sql-preview {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 4px;
+        padding: 15px;
+        margin: 10px 0;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        max-height: 150px;
+        overflow-y: auto;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+      }
+
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #1976d2;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .error {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 6px;
+        margin: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🚀 KDAPT Question Analysis</h1>
+        <p>Intelligent Prediction Opportunities from Wren-UI Questions</p>
+      </div>
+
+      <div class="controls">
+        <button class="btn" onclick="loadQuestions()">
+          🔄 Refresh Questions
+        </button>
+        <button class="btn" onclick="analyzeQuestions()" id="analyzeBtn">
+          🧠 Analyze Questions
+        </button>
+      </div>
+
+      <div class="stats" id="stats" style="display: none">
+        <div class="stat">
+          <div class="stat-number" id="totalQuestions">0</div>
+          <div class="stat-label">Total Questions</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number" id="readyQuestions">0</div>
+          <div class="stat-label">Ready for Prediction</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number" id="avgConfidence">0%</div>
+          <div class="stat-label">Avg Confidence</div>
+        </div>
+      </div>
+
+      <div class="questions">
+        <div id="loading" class="loading">
+          <div class="spinner"></div>
+          <p>Loading questions...</p>
+        </div>
+
+        <div id="error" class="error" style="display: none"></div>
+
+        <div id="questionsList"></div>
+      </div>
+    </div>
+
+    <script>
+      let questions = [];
+      let preprocessedQuestions = [];
+
+      async function loadQuestions() {
+        const loading = document.getElementById("loading");
+        const error = document.getElementById("error");
+        const questionsList = document.getElementById("questionsList");
+
+        loading.style.display = "block";
+        error.style.display = "none";
+        questionsList.innerHTML = "";
+
+        try {
+          // Load original questions
+          const response = await fetch("/api/questions/original");
+          if (!response.ok) throw new Error("Failed to load questions");
+
+          const data = await response.json();
+          questions = data.questions || [];
+
+          // Load preprocessed questions
+          const preprocessedResponse = await fetch(
+            "/api/questions/preprocessed",
+          );
+          if (preprocessedResponse.ok) {
+            const preprocessedData = await preprocessedResponse.json();
+            preprocessedQuestions = preprocessedData.questions || [];
+          }
+
+          renderQuestions();
+          updateStats();
+        } catch (err) {
+          console.error("Error loading questions:", err);
+          error.textContent = `Error: ${err.message}`;
+          error.style.display = "block";
+        } finally {
+          loading.style.display = "none";
+        }
+      }
+
+      async function analyzeQuestions() {
+        const btn = document.getElementById("analyzeBtn");
+        const originalText = btn.textContent;
+
+        btn.disabled = true;
+        btn.textContent = "🧠 Analyzing...";
+
+        try {
+          const response = await fetch("/api/questions/analyze", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          });
+
+          if (!response.ok) throw new Error("Analysis failed");
+
+          await loadQuestions(); // Reload to show new analysis
+        } catch (err) {
+          console.error("Error analyzing questions:", err);
+          const error = document.getElementById("error");
+          error.textContent = `Analysis Error: ${err.message}`;
+          error.style.display = "block";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      }
+
+      function renderQuestions() {
+        const questionsList = document.getElementById("questionsList");
+
+        if (questions.length === 0) {
+          questionsList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <h3>No questions found</h3>
+                        <p>Connect to a database with temporal data to get started.</p>
+                    </div>
+                `;
+          return;
+        }
+
+        questionsList.innerHTML = questions
+          .map((q) => {
+            const preprocessed = preprocessedQuestions.find(
+              (p) => p.source_question_id === q.id,
+            );
+
+            return `
+                    <div class="question-card">
+                        <div class="question-title">${q.question}</div>
+
+                        <div class="question-meta">
+                            <span>📊 Project: ${q.project_id}</span>
+                            <span>📅 ${new Date(q.created_at).toLocaleDateString()}</span>
+                            <span class="status-badge ${q.status === "completed" ? "status-ready" : ""}">${q.status}</span>
+                        </div>
+
+                        ${
+                          q.sql
+                            ? `
+                            <details>
+                                <summary style="cursor: pointer; color: #1976d2;">📝 View SQL Query</summary>
+                                <div class="sql-preview">${q.sql}</div>
+                            </details>
+                        `
+                            : ""
+                        }
+
+                        ${
+                          preprocessed
+                            ? `
+                            <div style="border-top: 1px solid #e9ecef; margin-top: 15px; padding-top: 15px;">
+                                <h4 style="color: #1976d2; margin-bottom: 10px;">🎯 Prediction Analysis</h4>
+
+                                <div class="prediction-text">
+                                    "${preprocessed.suggested_prediction_question}"
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0;">
+                                    <span>Confidence: ${Math.round(preprocessed.confidence_score * 100)}%</span>
+                                    <span class="status-badge ${preprocessed.status === "ready" ? "status-ready" : "status-analyzed"}">${preprocessed.status}</span>
+                                </div>
+
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" style="width: ${preprocessed.confidence_score * 100}%"></div>
+                                </div>
+
+                                ${
+                                  preprocessed.confidence_score >= 0.7
+                                    ? `
+                                    <button class="btn" onclick="generatePrediction(${preprocessed.id})" style="margin-top: 10px;">
+                                        🚀 Generate Prediction
+                                    </button>
+                                `
+                                    : `
+                                    <p style="color: #856404; font-size: 0.9rem; margin-top: 10px;">
+                                        💡 Confidence too low for automatic prediction. Consider manual review.
+                                    </p>
+                                `
+                                }
+                            </div>
+                        `
+                            : `
+                            <div style="border-top: 1px solid #e9ecef; margin-top: 15px; padding-top: 15px; text-align: center; color: #666;">
+                                ❓ Not yet analyzed for prediction opportunities
+                                <br>
+                                <button class="btn" onclick="analyzeQuestions()" style="margin-top: 10px; font-size: 0.9rem;">
+                                    🧠 Analyze Now
+                                </button>
+                            </div>
+                        `
+                        }
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      function updateStats() {
+        const stats = document.getElementById("stats");
+        const readyCount = preprocessedQuestions.filter(
+          (p) => p.status === "ready" && p.confidence_score >= 0.7,
+        ).length;
+        const avgConfidence =
+          preprocessedQuestions.length > 0
+            ? Math.round(
+                (preprocessedQuestions.reduce(
+                  (sum, p) => sum + p.confidence_score,
+                  0,
+                ) /
+                  preprocessedQuestions.length) *
+                  100,
+              )
+            : 0;
+
+        document.getElementById("totalQuestions").textContent =
+          questions.length;
+        document.getElementById("readyQuestions").textContent = readyCount;
+        document.getElementById("avgConfidence").textContent =
+          avgConfidence + "%";
+
+        stats.style.display = "flex";
+      }
+
+      async function generatePrediction(questionId) {
+        alert(
+          `🚀 Starting prediction generation for question ${questionId}...\n\nThis would typically:\n1. Configure prediction models\n2. Run SARIMA/Prophet forecasting\n3. Generate interactive visualizations\n4. Show confidence intervals\n\nCheck the prediction service logs for detailed results!`,
+        );
+
+        try {
+          const response = await fetch("/api/predictions/create", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              question_id: questionId,
+              periods: 30,
+              models: ["sarima", "prophet"],
+            }),
+          });
+
+          if (response.ok) {
+            const result = await response.json();
+            alert(`✅ Prediction started! Session ID: ${result.session_id}`);
+          }
+        } catch (err) {
+          console.error("Prediction error:", err);
+        }
+      }
+
+      // Load questions on page load
+      window.addEventListener("DOMContentLoaded", loadQuestions);
+    </script>
+  </body>
+</html>

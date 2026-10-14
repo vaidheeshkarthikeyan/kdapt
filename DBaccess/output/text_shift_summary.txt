@@ -1,0 +1,58 @@
+==========================================================================================
+  TEXT-DATE SHIFT PREVIEW
+==========================================================================================
+Database : KDAPT_AX2014_DB_v2
+Host     : 192.168.3.251:7432
+Shift    : +12 years   sentinels (1900-01-02,2080-01-01)
+Text date columns found : 47
+Values that WILL shift  : 96,538
+
+  TABLE.COLUMN                                               FORMAT                     MIN         MAX             SHIFT
+  ---------------------------------------------------------- -------------------------- ----------- ----------- ---------
+  AX_DB.LedgerJournalTrans.ACKNOWLEDGEMENTDATE               %m/%d/%Y %I:%M:%S %p       2011-01-01  2014-02-27     15,068
+  AX_DB.LedgerJournalTrans.TRANSDATE                         %m/%d/%Y %I:%M:%S %p       2011-01-01  2014-02-27     15,068
+  AX_DB.LedgerJournalTrans.MODIFIEDDATETIME                  %m/%d/%Y %I:%M:%S %p       2012-11-26  2014-02-27     15,068
+  AX_DB.LedgerJournalTrans.DUE                               %m/%d/%Y %I:%M:%S %p       1900-01-01  2014-01-21     10,356
+  AX_DB.LedgerJournalTrans.LASTTRANSFERRED                   %m/%d/%Y %I:%M:%S %p       1900-01-01  2012-12-31      9,163
+  AX_DB.VendInvoiceTrans.INVOICEDATE                         %m/%d/%Y %I:%M:%S %p       2011-01-01  2014-01-17      5,478
+  AX_DB.VendInvoiceTrans.INVENTDATE                          %m/%d/%Y %I:%M:%S %p       2011-01-01  2014-01-17      5,478
+  AX_DB.VendInvoiceTrans.MODIFIEDDATETIME                    %m/%d/%Y %I:%M:%S %p       2012-11-25  2014-01-17      5,478
+  AX_DB.VendInvoiceTrans.CREATEDDATETIME                     %m/%d/%Y %I:%M:%S %p       2012-11-25  2014-01-17      5,478
+  AX_DB.LedgerJournalTrans.DOCUMENTDATE                      %m/%d/%Y %I:%M:%S %p       1900-01-01  2012-12-31      4,047
+  AX_DB.LedgerJournalTrans.FILECREATED                       %m/%d/%Y %I:%M:%S %p       1900-01-01  2012-12-14      1,732
+  AX_DB.CustInvoiceJour.INVOICEDATE                          %m/%d/%Y %I:%M:%S %p       2011-01-15  2014-01-17        878
+  AX_DB.CustInvoiceJour.DUEDATE                              %m/%d/%Y %I:%M:%S %p       2011-01-15  2014-02-16        878
+  AX_DB.CustInvoiceJour.MODIFIEDDATETIME                     %m/%d/%Y %I:%M:%S %p       2011-01-15  2014-01-17        878
+  AX_DB.CustInvoiceJour.CREATEDDATETIME                      %m/%d/%Y %I:%M:%S %p       2011-01-15  2014-01-17        878
+  AX_DB.InventTable.MODIFIEDDATETIME                         %m/%d/%Y %I:%M:%S %p       2009-01-06  2014-05-02        107
+  AX_DB.InventTable.CREATEDDATETIME                          %m/%d/%Y %I:%M:%S %p       2012-09-20  2014-05-02        107
+  AX_DB.LedgerJournalTrans.TRANSFERREDON                     %m/%d/%Y %I:%M:%S %p       1900-01-01  2012-11-29         96
+  AX_DB.WMSPickingRoute.ACTIVATIONDATETIME                   %m/%d/%Y %I:%M:%S %p       2012-12-13  2014-01-14         60
+  AX_DB.WMSPickingRoute.DLVDATE                              %m/%d/%Y %I:%M:%S %p       2012-12-15  2014-01-14         60
+  AX_DB.WMSPickingRoute.STARTDATETIME                        %m/%d/%Y %I:%M:%S %p       1900-01-01  2014-01-14         58
+  AX_DB.WMSPickingRoute.ENDDATETIME                          %m/%d/%Y %I:%M:%S %p       1900-01-01  2014-01-14         55
+  AX_DB.CustInvoiceJour.CASHDISCDATE                         %m/%d/%Y %I:%M:%S %p       1900-01-01  2013-01-13         50
+  AX_DB.CURRENCY.MODIFIEDDATETIME                            %m/%d/%Y %I:%M:%S %p       1900-01-01  2014-01-18          6
+  AX_DB.InventLocation.MODIFIEDDATETIME                      %m/%d/%Y %I:%M:%S %p       1900-01-01  2014-04-07          5
+  AX_DB.InventLocation.CREATEDDATETIME                       %m/%d/%Y %I:%M:%S %p       1900-01-01  2014-02-07          4
+  AX_DB.LedgerJournalTrans.DATECASHDISC                      %m/%d/%Y %I:%M:%S %p       1900-01-01  2012-11-01          1
+  AX_DB.LedgerJournalTrans.VATDUEDATE_W                      %m/%d/%Y %I:%M:%S %p       1900-01-01  2012-10-22          1
+  AX_DB.WMSPickingRoute.MODIFIEDDATETIME                     %m/%d/%Y %I:%M:%S %p       1900-01-01  2014-01-14          1
+  AX_DB.WMSPickingRoute.CREATEDDATETIME                      %m/%d/%Y %I:%M:%S %p       1900-01-01  2014-01-14          1
+  AX_DB.CustInvoiceJour.DOCUMENTDATE                         %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.CustInvoiceJour.FIXEDDUEDATE                         %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.CustInvoiceJour.RECEIPTDATECONFIRMED_ES              %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.CustInvoiceJour.INTRASTATFULFILLMENTDATE_HU          %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.CustInvoiceJour.CASHDISCBASEDATE                     %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.LedgerJournalTrans.LOADINGDATE                       %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.LedgerJournalTrans.IMPORTDATE                        %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.LedgerJournalTrans.INVOICERELEASEDATE                %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.LedgerJournalTrans.REVERSEDATE                       %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.LedgerJournalTrans.RELEASEDATE                       %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.LedgerJournalTrans.LEDGERJOURNALDLVDATE_ES           %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.LedgerJournalTrans.CORRECTEDINVOICEDATE_RU           %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.LedgerJournalTrans.CASHDISCBASEDATE                  %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.LedgerJournalTrans.RECEIPTDATE_W                     %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.VendInvoiceTrans.TAX1099DATE                         %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.VendInvoiceTrans.CREDITNOTEDATE_IN                   %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0
+  AX_DB.VendInvoiceTrans.INTRASTATFULFILLMENTDATE_HU         %m/%d/%Y %I:%M:%S %p       1900-01-01  1900-01-01          0

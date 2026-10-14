@@ -1,0 +1,130 @@
+====================================================================================================
+  MIGRATION REPORT - KDAPT_AX2014_DB_v2
+====================================================================================================
+Source DB        : KDAPT_AX2014_DB
+Target DB        : KDAPT_AX2014_DB_v2
+Tables loaded    : 119
+Total rows in    : 1,714,750
+Total rows rej.  : 48
+
+PER-TABLE
+----------------------------------------------------------------------------------------------------
+  AX_DB.ASSETCONDITION                                     in=      4  rej=    0  
+  AX_DB.ASSETLOCATION                                      in=     11  rej=    0  
+  AX_DB.ASSETMAJORTYPE                                     in=     11  rej=    0  
+  AX_DB.ASSETPROPERTYGROUP                                 in=      8  rej=    0  
+  AX_DB.AssetBookTable                                     in=     10  rej=    0  
+  AX_DB.AssetDepBook                                       in=     84  rej=    0  
+  AX_DB.AssetLedger                                        in=      1  rej=    0  
+  AX_DB.AssetTable                                         in=      0  rej=    0  
+  AX_DB.BOMTable                                           in=     42  rej=    0  
+  AX_DB.BankAccountTable                                   in=      5  rej=    0  
+  AX_DB.BankGroup                                          in=      4  rej=    0  
+  AX_DB.BankTransType                                      in=     24  rej=    0  
+  AX_DB.BudgetModel                                        in=      5  rej=    0  
+  AX_DB.BudgetSource                                       in= 119293  rej=    0  
+  AX_DB.BudgetTransactionHeader                            in=     97  rej=    0  
+  AX_DB.BudgetTransactionLine                              in=  13723  rej=    0  
+  AX_DB.CURRENCY                                           in=    348  rej=    0  
+  AX_DB.CustLedger                                         in=      4  rej=    0  
+  AX_DB.CustSettlement                                     in=   1882  rej=    0  
+  AX_DB.CustTransCashDisc                                  in=    244  rej=    0  
+  AX_DB.CustTransOpen                                      in=    147  rej=    0  
+  AX_DB.CustVendItemGroup                                  in=      2  rej=    0  
+  AX_DB.DATAAREA                                           in=     26  rej=    0  
+  AX_DB.DIMENSIONATTRIBUTEVALUESET                         in=   2327  rej=    0  
+  AX_DB.DLVMODE                                            in=     18  rej=    0  
+  AX_DB.DimensionAttributeSet                              in=     33  rej=    0  
+  AX_DB.DimensionAttributeValueCombination                 in=  46803  rej=    0  
+  AX_DB.DirAddressBookPartyAllView                         in=   1894  rej=    0  
+  AX_DB.DirPartyView                                       in=    237  rej=    0  
+  AX_DB.DlvTerm                                            in=     15  rej=    0  
+  AX_DB.ECORESPRODUCTTRANSLATION                           in=      1  rej=    0  
+  AX_DB.EXCHANGERATETYPE                                   in=     10  rej=    0  
+  AX_DB.EcoResAttribute                                    in=    193  rej=    0  
+  AX_DB.EcoResAttributeValue                               in=  20628  rej=    0  
+  AX_DB.EcoResCategory                                     in=    549  rej=    0  
+  AX_DB.EcoResCategoryHierarchy                            in=     11  rej=    0  
+  AX_DB.EcoResProduct                                      in=   5622  rej=    0  
+  AX_DB.EcoResProductAttributeValue                        in=   5853  rej=    0  
+  AX_DB.EcoResProductCategory                              in=   1252  rej=    0  
+  AX_DB.FiscalCalendar                                     in=      8  rej=    0  
+  AX_DB.FiscalCalendarPeriod                               in=   1764  rej=    0  
+  AX_DB.FiscalCalendarYear                                 in=    123  rej=    0  
+  AX_DB.GeneralJournalEntry                                in=  77034  rej=    0  
+  AX_DB.HcmWorker                                          in=    652  rej=    0  
+  AX_DB.InventBuyerGroup                                   in=      4  rej=    0  
+  AX_DB.InventDim                                          in=    473  rej=    0  
+  AX_DB.InventJournalTable                                 in=     53  rej=    0  
+  AX_DB.InventLocation                                     in=     22  rej=    0  
+  AX_DB.InventSite                                         in=      7  rej=    0  
+  AX_DB.InventTable                                        in=    107  rej=    0  
+  AX_DB.LEDGER                                             in=     24  rej=    0  
+  AX_DB.LedgerChartOfAccounts                              in=     11  rej=    0  
+  AX_DB.LedgerEntryJournal                                 in=  16875  rej=    0  
+  AX_DB.LedgerJournalName                                  in=     51  rej=    0  
+  AX_DB.LedgerJournalTable                                 in=    569  rej=    0  
+  AX_DB.MainAccount                                        in=   4014  rej=    0  
+  AX_DB.MainAccountCategory                                in=    219  rej=    0  
+  AX_DB.PAYMTERM                                           in=     20  rej=    0  
+  AX_DB.PaymSched                                          in=      4  rej=    0  
+  AX_DB.PriceDiscGroup                                     in=     62  rej=    0  
+  AX_DB.ProjCategory                                       in=     14  rej=    0  
+  AX_DB.ProjInvoiceTable                                   in=    181  rej=    0  
+  AX_DB.PurchReqLine                                       in=      0  rej=    0  
+  AX_DB.PurchReqTable                                      in=      0  rej=    0  
+  AX_DB.SalesQuotationLine                                 in=      0  rej=    0  
+  AX_DB.SalesQuotationTable                                in=      0  rej=    0  
+  AX_DB.SourceDocumentHeader                               in=  52067  rej=    0  
+  AX_DB.SourceDocumentLine                                 in=1246013  rej=    0  
+  AX_DB.SuppItemGroup                                      in=      6  rej=    0  
+  AX_DB.TaxGroupHeading                                    in=     41  rej=    0  
+  AX_DB.TaxItemGroupHeading                                in=      8  rej=    0  
+  AX_DB.UNITOFMEASURE                                      in=    128  rej=    0  
+  AX_DB.VendLedger                                         in=      4  rej=    0  
+  AX_DB.VendLedgerAccounts                                 in=      9  rej=    0  
+  AX_DB.VendSettlement                                     in=   7143  rej=    0  
+  AX_DB.VendTrans                                          in=   4605  rej=    0  
+  AX_DB.VendTransOpen30Jan26                               in=     86  rej=    0  
+  AX_DB.WHSInventStatus                                    in=      2  rej=    0  
+  AX_DB.WMSLocation                                        in=   1734  rej=    0  
+  AX_DB.WMSPickingRoute                                    in=     60  rej=    0  
+  AX_DB.WorkCalendarTable                                  in=      4  rej=    0  
+  AX_DB.ecoresproducttranslation                           in=      0  rej=    1  SyntaxError=1
+  AX_DB.ASSETGROUP                                         in=      8  rej=    0  
+  AX_DB.AssetBook                                          in=     84  rej=    0  
+  AX_DB.AssetTrans                                         in=   1485  rej=    0  
+  AX_DB.BankAccountTrans                                   in=  13007  rej=    0  
+  AX_DB.BankChequePaymTrans                                in=    492  rej=    0  
+  AX_DB.CustGroup                                          in=     13  rej=    0  
+  AX_DB.CustPaymModeTable                                  in=      9  rej=    0  
+  AX_DB.InventDimCombination                               in=     70  rej=    0  
+  AX_DB.InventJournalTrans                                 in=    502  rej=    0  
+  AX_DB.InventSum                                          in=    284  rej=    0  
+  AX_DB.InventTrans                                        in=  11465  rej=    0  
+  AX_DB.ProdTable                                          in=    219  rej=    0  
+  AX_DB.ProjCostTrans                                      in=    144  rej=    0  
+  AX_DB.VendGroup                                          in=     10  rej=    0  
+  AX_DB.VendPackingSlipTrans                               in=    440  rej=    0  
+  AX_DB.VendPaymModeTable                                  in=      8  rej=    0  
+  AX_DB.VendTransOpen                                      in=     86  rej=   47  NotNullViolation=47
+  AX_DB.WMSOrderTrans                                      in=    170  rej=    0  
+  AX_DB.WMSShipment                                        in=     60  rej=    0  
+  AX_DB.CustTable                                          in=     37  rej=    0  
+  AX_DB.LedgerJournalTrans                                 in=  15068  rej=    0  
+  AX_DB.VendTable                                          in=     48  rej=    0  
+  AX_DB.CustTrans                                          in=   1965  rej=    0  
+  AX_DB.ProjFundingSource                                  in=    181  rej=    0  
+  AX_DB.ProjTable                                          in=    180  rej=    0  
+  AX_DB.PurchLine                                          in=    496  rej=    0  
+  AX_DB.PurchTable                                         in=     38  rej=    0  
+  AX_DB.SalesTable                                         in=    919  rej=    0  
+  AX_DB.VendBankAccount                                    in=      3  rej=    0  
+  AX_DB.VendInvoiceJour                                    in=    621  rej=    0  
+  AX_DB.VendPackingSlipJour                                in=     45  rej=    0  
+  AX_DB.CustInvoiceJour                                    in=    878  rej=    0  
+  AX_DB.CustInvoiceTrans                                   in=   7382  rej=    0  
+  AX_DB.CustPackingSlipJour                                in=   2140  rej=    0  
+  AX_DB.CustPackingSlipTrans                               in=   7415  rej=    0  
+  AX_DB.SalesLine                                          in=   7678  rej=    0  
+  AX_DB.VendInvoiceTrans                                   in=   5478  rej=    0  

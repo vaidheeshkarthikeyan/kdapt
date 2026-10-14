@@ -1,0 +1,2894 @@
+{
+  "database": "KDAPT_AX2014_DB",
+  "host": "192.168.3.251",
+  "generated_at": "2026-05-09T13:54:25Z",
+  "overall": {
+    "oldest_real_date": "2012-04-01",
+    "newest_real_date": "2030-12-31",
+    "span_days": 6848,
+    "last_activity_date": "2026-05-11",
+    "last_activity_source": "AX_DB.GeneralJournalEntry.CREATEDDATETIME"
+  },
+  "columns": [
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "DEPRECIATIONSTARTDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2024-12-18 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "LASTDEPRECIATIONDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-31 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "ACQUISITIONDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2024-12-18 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "DISPOSALDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "LASTDEPRECIATIONDATEEXTRAORD",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "USEDFROMDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2024-12-18 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "LVPTRANSFERDATE_AU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "REPLACEMENTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "ORIGACQUISITIONDATE_IN",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "ASSETPURCHASEDATE_PL",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "ALLOCATIONSTARTDATE_JP",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "ASSETREVISEDACQUISITIONCOSTSTARTDATE_JP",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "CATEGORIZATIONDATE_CZ",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "EQUALLYDIVIDEDSTARTDATE_JP",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "LASTRESERVEALLOCATIONDATE_JP",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetBook",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-26 23:19:27",
+      "max": "2026-01-17 19:11:17",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "USEDFROMDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2024-12-18 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "LASTDEPRECIATIONDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-31 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "DISPOSALDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "ACQUISITIONDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2024-12-18 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "DEPRECIATIONSTARTDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2024-12-18 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "LASTDEPRECIATIONDATEEXTRAORD",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "LVPTRANSFERDATE_AU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "REPLACEMENTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "CATEGORIZATIONDATE_CZ",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "ORIGACQUISITIONDATE_IN",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "ALLOCATIONSTARTDATE_JP",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "ASSETREVISEDACQUISITIONCOSTSTARTDATE_JP",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "EQUALLYDIVIDEDSTARTDATE_JP",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "LASTRESERVEALLOCATIONDATE_JP",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetDepBook",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-26 23:19:27",
+      "max": "2026-01-17 19:11:17",
+      "count": 84,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetLedger",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-09-14 17:56:11",
+      "max": "2024-09-14 17:56:11",
+      "count": 1,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetTrans",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2024-12-31 00:00:00",
+      "count": 1485,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetTrans",
+      "column": "DOCUMENTDATE_W",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 1485,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "AssetTrans",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-26 23:19:26",
+      "max": "2026-01-17 19:11:17",
+      "count": 1485,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BOMTable",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-10-01 10:34:16",
+      "max": "2026-05-02 20:54:25",
+      "count": 42,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BankAccountTable",
+      "column": "ACTIVEFROM",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 5,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BankAccountTable",
+      "column": "ACTIVETO",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 5,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BankAccountTable",
+      "column": "BANKPOSITIVEPAYSTARTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-02-26 00:00:00",
+      "count": 5,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BankAccountTrans",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2025-01-04 00:00:00",
+      "count": 13007,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BankAccountTrans",
+      "column": "ACCOUNTSTATEMENTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-11-30 00:00:00",
+      "count": 13007,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BankAccountTrans",
+      "column": "ACKNOWLEDGEMENTDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2025-01-04 00:00:00",
+      "count": 13007,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BankAccountTrans",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-26 21:06:19",
+      "max": "2026-01-17 21:00:21",
+      "count": 13007,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BankChequePaymTrans",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-02-02 00:00:00",
+      "max": "2025-01-04 00:00:00",
+      "count": 492,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BankChequePaymTrans",
+      "column": "INVOICEDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-03 00:00:00",
+      "max": "2024-12-31 00:00:00",
+      "count": 492,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BankChequePaymTrans",
+      "column": "INVOICETRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-03 00:00:00",
+      "max": "2024-12-31 00:00:00",
+      "count": 492,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BudgetTransactionHeader",
+      "column": "DATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2026-06-30 00:00:00",
+      "count": 97,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BudgetTransactionHeader",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-25 23:26:27",
+      "max": "2026-04-01 01:20:51",
+      "count": 97,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BudgetTransactionHeader",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-25 23:26:27",
+      "max": "2026-04-01 01:20:51",
+      "count": 97,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BudgetTransactionLine",
+      "column": "DATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2026-06-30 00:00:00",
+      "count": 13723,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BudgetTransactionLine",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-25 23:26:27",
+      "max": "2026-04-01 01:20:51",
+      "count": 13723,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "BudgetTransactionLine",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-25 23:26:27",
+      "max": "2026-04-01 01:20:51",
+      "count": 13723,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceTrans",
+      "column": "INVOICEDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 7382,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceTrans",
+      "column": "DLVDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 7382,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceTrans",
+      "column": "RETURNARRIVALDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 7382,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceTrans",
+      "column": "RETURNCLOSEDDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 7382,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceTrans",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 7382,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceTrans",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 17:27:12",
+      "max": "2026-01-17 11:49:37",
+      "count": 7382,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceTrans",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 17:27:12",
+      "max": "2026-01-17 11:49:33",
+      "count": 7382,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustLedger",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-09-14 18:54:57",
+      "max": "2024-09-14 19:07:14",
+      "count": 4,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustPackingSlipJour",
+      "column": "DELIVERYDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 2140,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustPackingSlipJour",
+      "column": "DOCUMENTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 2140,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustPackingSlipJour",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 2140,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustPackingSlipJour",
+      "column": "INVOICEISSUEDUEDATE_W",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 2140,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustPackingSlipJour",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 17:25:37",
+      "max": "2026-01-17 11:46:37",
+      "count": 2140,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustPackingSlipTrans",
+      "column": "SALESLINESHIPPINGDATEREQUESTED",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2026-01-20 00:00:00",
+      "count": 7415,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustPackingSlipTrans",
+      "column": "DELIVERYDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 7415,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustPackingSlipTrans",
+      "column": "SALESLINESHIPPINGDATECONFIRMED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-25 00:00:00",
+      "count": 7415,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustPackingSlipTrans",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 7415,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustPackingSlipTrans",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 17:25:38",
+      "max": "2026-01-17 11:46:38",
+      "count": 7415,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustPaymModeTable",
+      "column": "LASTSEQUENCENUMDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 9,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustSettlement",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-26 00:00:00",
+      "max": "2024-12-12 00:00:00",
+      "count": 1882,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustSettlement",
+      "column": "DUEDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2024-12-11 00:00:00",
+      "count": 1882,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustSettlement",
+      "column": "CUSTCASHDISCDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-11 00:00:00",
+      "count": 1882,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustSettlement",
+      "column": "LASTINTERESTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 1882,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustSettlement",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-26 21:06:19",
+      "max": "2024-12-01 03:29:26",
+      "count": 1882,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTable",
+      "column": "BIRTHDATE_IT",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 37,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTable",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2025-06-06 18:38:16",
+      "max": "2026-05-02 23:02:43",
+      "count": 37,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTable",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2021-01-03 11:58:40",
+      "max": "2024-10-01 10:58:34",
+      "count": 37,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTrans",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-03 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 1965,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTrans",
+      "column": "DUEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-02-16 00:00:00",
+      "count": 1965,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTrans",
+      "column": "LASTSETTLEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-12 00:00:00",
+      "count": 1965,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTrans",
+      "column": "CLOSED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-12 00:00:00",
+      "count": 1965,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTrans",
+      "column": "DOCUMENTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-12 00:00:00",
+      "count": 1965,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTrans",
+      "column": "LASTEXCHADJ",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-11-30 00:00:00",
+      "count": 1965,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTrans",
+      "column": "PAYMMANLACKDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 1965,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTrans",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 09:56:50",
+      "max": "2026-01-17 11:49:38",
+      "count": 1965,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTrans",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 17:27:15",
+      "max": "2026-01-17 11:49:38",
+      "count": 1965,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTransCashDisc",
+      "column": "CASHDISCDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-10 00:00:00",
+      "max": "2026-01-10 00:00:00",
+      "count": 244,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTransOpen",
+      "column": "DUEDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-30 00:00:00",
+      "max": "2026-02-16 00:00:00",
+      "count": 147,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTransOpen",
+      "column": "CASHDISCDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-19 00:00:00",
+      "count": 147,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTransOpen",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-07-16 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 147,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTransOpen",
+      "column": "LASTINTERESTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 147,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTransOpen",
+      "column": "BANKDISCNOTICEDEADLINE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 147,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustTransOpen",
+      "column": "SETTLEMENTPRIORITYCASHDISCDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 147,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "DirAddressBookPartyAllView",
+      "column": "VALIDFROM",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-05-08 17:51:49",
+      "count": 1894,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "DirAddressBookPartyAllView",
+      "column": "VALIDTO",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2154-12-31 23:59:59",
+      "count": 1894,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "DlvTerm",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-09-18 11:07:56",
+      "max": "2026-02-07 00:05:06",
+      "count": 15,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "EcoResCategory",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2021-01-02 19:52:10",
+      "max": "2026-03-28 16:50:55",
+      "count": 549,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "EcoResCategory",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2021-01-02 14:37:53",
+      "max": "2026-03-28 16:50:44",
+      "count": 549,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "EcoResCategoryHierarchy",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2021-01-02 14:37:53",
+      "max": "2025-03-06 08:12:50",
+      "count": 11,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "EcoResCategoryHierarchy",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2021-01-02 14:37:53",
+      "max": "2025-03-06 08:12:50",
+      "count": 11,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "EcoResProductCategory",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2021-01-04 09:49:47",
+      "max": "2026-03-28 16:13:17",
+      "count": 1252,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "FiscalCalendar",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-09-11 23:51:58",
+      "max": "2025-02-15 10:25:05",
+      "count": 8,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "FiscalCalendarPeriod",
+      "column": "ENDDATE",
+      "type": "timestamp without time zone",
+      "min": "2013-04-01 00:00:00",
+      "max": "2091-12-31 00:00:00",
+      "count": 1764,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "FiscalCalendarPeriod",
+      "column": "STARTDATE",
+      "type": "timestamp without time zone",
+      "min": "2013-04-01 00:00:00",
+      "max": "2091-12-01 00:00:00",
+      "count": 1764,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "FiscalCalendarPeriod",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-09-27 20:34:31",
+      "max": "2026-01-13 18:14:58",
+      "count": 1764,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "FiscalCalendarYear",
+      "column": "STARTDATE",
+      "type": "timestamp without time zone",
+      "min": "2012-04-01 00:00:00",
+      "max": "2091-04-01 00:00:00",
+      "count": 123,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "FiscalCalendarYear",
+      "column": "ENDDATE",
+      "type": "timestamp without time zone",
+      "min": "2013-03-31 00:00:00",
+      "max": "2091-03-31 00:00:00",
+      "count": 123,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "FiscalCalendarYear",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-09-11 23:56:35",
+      "max": "2026-01-13 18:14:57",
+      "count": 123,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "GeneralJournalEntry",
+      "column": "ACCOUNTINGDATE",
+      "type": "timestamp without time zone",
+      "min": "2015-04-01 00:00:00",
+      "max": "2104-01-15 00:00:00",
+      "count": 77034,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "GeneralJournalEntry",
+      "column": "ACKNOWLEDGEMENTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-05-05 00:00:00",
+      "count": 77034,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "GeneralJournalEntry",
+      "column": "DOCUMENTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2027-06-30 00:00:00",
+      "count": 77034,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "GeneralJournalEntry",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 13:00:51",
+      "max": "2026-05-11 02:07:13",
+      "count": 77034,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "HcmWorker",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2021-01-02 15:53:14",
+      "max": "2026-03-27 18:50:31",
+      "count": 652,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "HcmWorker",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2021-01-02 15:53:14",
+      "max": "2026-03-27 18:50:31",
+      "count": 652,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventDim",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2021-01-02 10:16:23",
+      "max": "2026-05-06 02:15:52",
+      "count": 473,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventDim",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-05-06 02:15:52",
+      "count": 473,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventDimCombination",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-09-20 11:30:42",
+      "max": "2026-02-06 20:15:41",
+      "count": 70,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventJournalTable",
+      "column": "SESSIONLOGINDATETIME",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2025-01-05 02:55:18",
+      "count": 53,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventJournalTable",
+      "column": "POSTEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 08:26:40",
+      "max": "2026-05-06 02:18:06",
+      "count": 53,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventJournalTrans",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-14 00:00:00",
+      "max": "2026-05-05 00:00:00",
+      "count": 502,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventJournalTrans",
+      "column": "RELEASEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 502,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventJournalTrans",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 502,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventJournalTrans",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 17:08:53",
+      "max": "2026-05-06 02:18:04",
+      "count": 502,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventSum",
+      "column": "LASTUPDDATEPHYSICAL",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-05-02 00:00:00",
+      "count": 284,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventSum",
+      "column": "LASTUPDDATEEXPECTED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-10-02 00:00:00",
+      "count": 284,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventSum",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 17:08:56",
+      "max": "2026-05-06 02:18:06",
+      "count": 284,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTrans",
+      "column": "DATEPHYSICAL",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-05-05 00:00:00",
+      "count": 11465,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTrans",
+      "column": "DATEEXPECTED",
+      "type": "timestamp without time zone",
+      "min": "2023-01-14 00:00:00",
+      "max": "2026-07-15 00:00:00",
+      "count": 11465,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTrans",
+      "column": "DATEFINANCIAL",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-05-05 00:00:00",
+      "count": 11465,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTrans",
+      "column": "SHIPPINGDATEREQUESTED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-20 00:00:00",
+      "count": 11465,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTrans",
+      "column": "SHIPPINGDATECONFIRMED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2025-03-17 00:00:00",
+      "count": 11465,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTrans",
+      "column": "DATESTATUS",
+      "type": "timestamp without time zone",
+      "min": "2023-01-14 00:00:00",
+      "max": "2026-07-15 00:00:00",
+      "count": 11465,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTrans",
+      "column": "DATECLOSED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-13 00:00:00",
+      "count": 11465,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTrans",
+      "column": "DATEINVENT",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 11465,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTrans",
+      "column": "DATECLOSEDSECCUR_RU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 11465,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTrans",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 17:08:54",
+      "max": "2026-05-06 02:18:05",
+      "count": 11465,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LEDGER",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 12:22:55",
+      "max": "2026-03-17 13:02:51",
+      "count": 24,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTable",
+      "column": "SESSIONLOGINDATETIME",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2025-02-04 17:14:50",
+      "count": 569,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTable",
+      "column": "POSTEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-02-27 22:44:35",
+      "count": 569,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTable",
+      "column": "REVERSEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 569,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "SCHEDDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 00:00:00",
+      "max": "2026-05-02 00:00:00",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "DLVDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-10-10 00:00:00",
+      "max": "2026-06-27 00:00:00",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "STUPDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-14 00:00:00",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "FINISHEDDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-14 00:00:00",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "SCHEDSTART",
+      "type": "timestamp without time zone",
+      "min": "2024-10-05 00:00:00",
+      "max": "2026-06-20 00:00:00",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "SCHEDEND",
+      "type": "timestamp without time zone",
+      "min": "2024-10-18 00:00:00",
+      "max": "2026-06-27 00:00:00",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "REALDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-18 00:00:00",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "BOMDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-11-01 00:00:00",
+      "max": "2026-06-27 00:00:00",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "CALCDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 00:00:00",
+      "max": "2026-05-02 00:00:00",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "LATESTSCHEDDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-10-18 00:00:00",
+      "max": "2026-06-27 00:00:00",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "RELEASEDDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProdTable",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 08:13:14",
+      "max": "2026-05-03 00:59:23",
+      "count": 219,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjCategory",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2025-06-23 07:34:53",
+      "max": "2025-06-23 07:34:53",
+      "count": 14,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjCostTrans",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-03 00:00:00",
+      "max": "2025-12-17 00:00:00",
+      "count": 144,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjCostTrans",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-26 22:09:00",
+      "max": "2024-11-26 22:58:01",
+      "count": 144,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjCostTrans",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-26 22:09:00",
+      "max": "2024-11-26 22:58:01",
+      "count": 144,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjInvoiceTable",
+      "column": "PSACONTRACTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 181,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "CREATED",
+      "type": "timestamp without time zone",
+      "min": "2023-01-03 00:00:00",
+      "max": "2025-12-17 00:00:00",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "STARTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "ENDDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "CONTRACTDATE_SA",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "PROJECTEDSTARTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "PROJECTEDENDDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "EXTENSIONDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "PSASCHEDSTARTDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-03 00:00:00",
+      "max": "2025-12-17 00:00:00",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "PSASCHEDENDDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-03 00:00:00",
+      "max": "2025-12-17 00:00:00",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "PSASCHEDCONSTRAINTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "PSASCHEDDEFAULTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "ProjTable",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2025-06-23 07:34:55",
+      "max": "2026-05-02 02:17:51",
+      "count": 180,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchLine",
+      "column": "SHIPPINGDATEREQUESTED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 496,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchLine",
+      "column": "DELIVERYDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-20 00:00:00",
+      "max": "2026-02-28 00:00:00",
+      "count": 496,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchLine",
+      "column": "CONFIRMEDDLV",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2025-10-13 00:00:00",
+      "count": 496,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchLine",
+      "column": "SHIPPINGDATECONFIRMED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 496,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchLine",
+      "column": "DEPRECIATIONSTARTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 496,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchLine",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 496,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchLine",
+      "column": "SERVICEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 496,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchLine",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-10-15 11:35:15",
+      "max": "2026-02-28 22:32:51",
+      "count": 496,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchLine",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 08:08:05",
+      "max": "2026-02-28 22:32:42",
+      "count": 496,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "DELIVERYDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-20 00:00:00",
+      "max": "2026-02-28 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "FIXEDDUEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "CONFIRMEDDLVEARLIEST",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-26 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "ACCOUNTINGDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 00:00:00",
+      "max": "2026-02-28 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "FINALIZECLOSINGDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "SERVICEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "CONFIRMEDDLV",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "CROSSDOCKINGDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "AVAILSALESDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "LOCALDELIVERYDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "EXCHANGERATEDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 00:00:00",
+      "max": "2026-02-28 00:00:00",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "PurchTable",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 08:08:04",
+      "max": "2026-02-28 22:31:52",
+      "count": 38,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "CONFIRMEDDLV",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2026-01-20 00:00:00",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "RECEIPTDATEREQUESTED",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2026-01-21 00:00:00",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "RECEIPTDATECONFIRMED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2025-03-22 00:00:00",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "SHIPPINGDATEREQUESTED",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2026-01-20 00:00:00",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "SHIPPINGDATECONFIRMED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2025-03-17 00:00:00",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "RETURNDEADLINE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "RETURNARRIVALDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "RETURNCLOSEDDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "CUSTOMSDOCDATE_MX",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "PRICEAGREEMENTDATE_RU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 17:27:13",
+      "max": "2026-01-17 11:49:36",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesLine",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-17 11:44:53",
+      "count": 7678,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2025-06-06 18:38:20",
+      "max": "2026-05-02 18:42:50",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 13:30:56",
+      "max": "2026-02-20 16:38:56",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "DELIVERYDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2026-02-20 00:00:00",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "DEADLINE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "FIXEDDUEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "RECEIPTDATEREQUESTED",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2026-02-20 00:00:00",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "RECEIPTDATECONFIRMED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2025-02-24 00:00:00",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "SHIPPINGDATEREQUESTED",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 00:00:00",
+      "max": "2026-02-20 00:00:00",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "SHIPPINGDATECONFIRMED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2025-02-24 00:00:00",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "RETURNDEADLINE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SalesTable",
+      "column": "CASHDISCBASEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 919,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SourceDocumentHeader",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2023-01-15 11:40:24",
+      "max": "2026-05-02 21:40:38",
+      "count": 52067,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "SourceDocumentLine",
+      "column": "EXCHANGERATEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2030-12-31 00:00:00",
+      "count": 1246013,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "UNITOFMEASURE",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2021-01-03 10:25:32",
+      "max": "2026-02-07 13:20:22",
+      "count": 128,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendBankAccount",
+      "column": "EXPIRYDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 3,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendBankAccount",
+      "column": "ACTIVEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 3,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendBankAccount",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-29 21:01:55",
+      "max": "2024-11-29 21:03:46",
+      "count": 3,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendBankAccount",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-29 21:01:55",
+      "max": "2024-11-29 21:03:46",
+      "count": 3,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendGroup",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-09-18 12:20:21",
+      "max": "2024-09-18 13:37:54",
+      "count": 10,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "INVOICEDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "DUEDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-31 00:00:00",
+      "max": "2026-02-16 00:00:00",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "CASHDISCDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-30 00:00:00",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "DOCUMENTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "FIXEDDUEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-02-16 00:00:00",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "DELIVERYDATE_ES",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "PURCHRECEIPTDATE_W",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "CORRECTEDINVOICEDATE_RU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "ATTORNEYDATE_RU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-25 12:26:43",
+      "max": "2026-01-17 19:31:12",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceJour",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-25 12:26:43",
+      "max": "2026-01-17 19:31:12",
+      "count": 621,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendLedger",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-09-14 14:19:10",
+      "max": "2024-09-14 18:16:58",
+      "count": 4,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendLedgerAccounts",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-09-14 14:35:10",
+      "max": "2024-10-08 21:23:15",
+      "count": 9,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendPackingSlipJour",
+      "column": "DELIVERYDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 45,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendPackingSlipJour",
+      "column": "DOCUMENTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-09 00:00:00",
+      "count": 45,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendPackingSlipJour",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 45,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendPackingSlipJour",
+      "column": "INVOICEISSUEDUEDATE_W",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 45,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendPackingSlipTrans",
+      "column": "DELIVERYDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 440,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendPackingSlipTrans",
+      "column": "INVENTDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 440,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendPackingSlipTrans",
+      "column": "PURCHASELINEEXPECTEDDELIVERYDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-20 00:00:00",
+      "max": "2026-01-21 00:00:00",
+      "count": 440,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendPackingSlipTrans",
+      "column": "ACCOUNTINGDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-08-15 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 440,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendPackingSlipTrans",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 440,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendPaymModeTable",
+      "column": "LASTSEQUENCENUMDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-14 00:00:00",
+      "count": 8,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendSettlement",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-31 00:00:00",
+      "max": "2025-01-04 00:00:00",
+      "count": 7143,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendSettlement",
+      "column": "DUEDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-31 00:00:00",
+      "max": "2025-01-30 00:00:00",
+      "count": 7143,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendSettlement",
+      "column": "VENDCASHDISCDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2025-01-30 00:00:00",
+      "count": 7143,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendSettlement",
+      "column": "LASTINTERESTDATEDUMMY",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 7143,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendSettlement",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-27 14:59:57",
+      "max": "2026-01-17 21:00:20",
+      "count": 7143,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTable",
+      "column": "BIRTHDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 48,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTable",
+      "column": "BLOCKEDRELEASEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 48,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTable",
+      "column": "CISVERIFICATIONDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 48,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTable",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-10-10 19:14:43",
+      "max": "2026-02-28 23:44:19",
+      "count": 48,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTable",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2021-01-02 18:24:31",
+      "max": "2025-12-16 22:08:17",
+      "count": 48,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTrans",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2023-01-01 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 4605,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTrans",
+      "column": "DUEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-02-16 00:00:00",
+      "count": 4605,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTrans",
+      "column": "LASTSETTLEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2025-01-04 00:00:00",
+      "count": 4605,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTrans",
+      "column": "CLOSED",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2025-01-04 00:00:00",
+      "count": 4605,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTrans",
+      "column": "DOCUMENTDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 4605,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTrans",
+      "column": "LASTEXCHADJ",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-11-30 00:00:00",
+      "count": 4605,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTrans",
+      "column": "TAX1099DATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 4605,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTrans",
+      "column": "APPROVEDDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 4605,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTrans",
+      "column": "INVOICERELEASEDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 4605,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTrans",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-25 12:26:59",
+      "max": "2026-01-17 21:00:20",
+      "count": 4605,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTrans",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-11-25 12:26:52",
+      "max": "2026-01-17 21:00:20",
+      "count": 4605,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTransOpen",
+      "column": "DUEDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-10-31 00:00:00",
+      "max": "2035-12-29 00:00:00",
+      "count": 133,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTransOpen",
+      "column": "CASHDISCDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-30 00:00:00",
+      "count": 86,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTransOpen",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-10-01 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 86,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTransOpen",
+      "column": "BANKDISCNOTICEDEADLINE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 86,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTransOpen30Jan26",
+      "column": "DUEDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-10-31 00:00:00",
+      "max": "2026-02-16 00:00:00",
+      "count": 86,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTransOpen30Jan26",
+      "column": "CASHDISCDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2024-12-30 00:00:00",
+      "count": 86,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTransOpen30Jan26",
+      "column": "TRANSDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-10-01 00:00:00",
+      "max": "2026-01-17 00:00:00",
+      "count": 86,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendTransOpen30Jan26",
+      "column": "BANKDISCNOTICEDEADLINE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 86,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WHSInventStatus",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2025-08-30 13:58:05",
+      "max": "2025-08-30 13:58:14",
+      "count": 2,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSLocation",
+      "column": "LASTCOUNTEDUTCDATETIME",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 1734,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSOrderTrans",
+      "column": "DLVDATE",
+      "type": "timestamp without time zone",
+      "min": "2024-12-15 00:00:00",
+      "max": "2026-01-20 00:00:00",
+      "count": 170,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSOrderTrans",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-14 23:28:48",
+      "count": 170,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSOrderTrans",
+      "column": "CREATEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-14 23:28:29",
+      "count": 170,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSShipment",
+      "column": "SHIPPINGDATETIME",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "2026-01-14 23:28:48",
+      "count": 60,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSShipment",
+      "column": "DELIVERYDATE_RU",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 60,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSShipment",
+      "column": "REQUESTEDSHIPDATE",
+      "type": "timestamp without time zone",
+      "min": "1900-01-01 00:00:00",
+      "max": "1900-01-01 00:00:00",
+      "count": 60,
+      "error": null
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSShipment",
+      "column": "MODIFIEDDATETIME",
+      "type": "timestamp without time zone",
+      "min": "2024-12-13 09:45:19",
+      "max": "2026-01-14 23:28:48",
+      "count": 60,
+      "error": null
+    }
+  ]
+}

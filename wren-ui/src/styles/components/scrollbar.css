@@ -1,0 +1,4 @@
+.adm-scrollbar-track {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-5) transparent;
+}

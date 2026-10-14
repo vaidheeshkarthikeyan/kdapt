@@ -1,0 +1,3177 @@
+[
+  {
+    "isolate": "AX_DB.ASSETCONDITION",
+    "n_cols": 6,
+    "pk_guess": {
+      "col": "CONDITION",
+      "dtype": "character varying",
+      "total": 4,
+      "non_empty": 4,
+      "distinct": 4,
+      "ratio": 1.0
+    },
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.ASSETLOCATION",
+    "n_cols": 7,
+    "pk_guess": {
+      "col": "LOCATION",
+      "dtype": "character varying",
+      "total": 11,
+      "non_empty": 11,
+      "distinct": 11,
+      "ratio": 1.0
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.AssetTable.LOCATION",
+        "reason": "exact-name-match",
+        "n_referrer": 0,
+        "n_owner": 11,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.InventLocation.DEFAULTKANBANFINISHEDGOODSLOCATION",
+        "reason": "ends-with('LOCATION')",
+        "n_referrer": 1,
+        "n_owner": 11,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventLocation.DEFAULTPRODUCTIONFINISHGOODSLOCATION",
+        "reason": "ends-with('LOCATION')",
+        "n_referrer": 2,
+        "n_owner": 11,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WMSLocation.INPUTLOCATION",
+        "reason": "ends-with('LOCATION')",
+        "n_referrer": 1418,
+        "n_owner": 11,
+        "overlap": 0,
+        "confidence": "none"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.ASSETPROPERTYGROUP",
+    "n_cols": 6,
+    "pk_guess": {
+      "col": "ASSETPROPERTYGROUP",
+      "dtype": "character varying",
+      "total": 8,
+      "non_empty": 8,
+      "distinct": 8,
+      "ratio": 1.0
+    },
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.AssetLedger",
+    "n_cols": 9,
+    "pk_guess": {
+      "col": "POSTINGPROFILE",
+      "dtype": "character varying",
+      "total": 1,
+      "non_empty": 1,
+      "distinct": 1,
+      "ratio": 1.0
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.AssetBook.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 1,
+        "n_owner": 1,
+        "overlap": 1,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.AssetTrans.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 1,
+        "n_owner": 1,
+        "overlap": 1,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationTable.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 0,
+        "n_owner": 1,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTrans.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 2,
+        "n_owner": 1,
+        "overlap": 1,
+        "confidence": "low"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceJour.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 1,
+        "n_owner": 1,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustLedger.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 2,
+        "n_owner": 1,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustTrans.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 1,
+        "n_owner": 1,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjFundingSource.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 1,
+        "n_owner": 1,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchTable.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 1,
+        "n_owner": 1,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesTable.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 1,
+        "n_owner": 1,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 2,
+        "n_owner": 1,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendLedger.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 2,
+        "n_owner": 1,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendLedgerAccounts.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 2,
+        "n_owner": 1,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendTrans.POSTINGPROFILE",
+        "reason": "exact-name-match",
+        "n_referrer": 1,
+        "n_owner": 1,
+        "overlap": 0,
+        "confidence": "none"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.AssetTable",
+    "n_cols": 98,
+    "pk_guess": null,
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.BudgetSource",
+    "n_cols": 18,
+    "pk_guess": {
+      "col": "SOURCEDOCUMENTLINE",
+      "dtype": "bigint",
+      "total": 119293,
+      "non_empty": 119293,
+      "distinct": 103703,
+      "ratio": 0.8693133712791195
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.SOURCEDOCUMENTLINE",
+        "reason": "exact-name-match",
+        "n_referrer": 5478,
+        "n_owner": 103703,
+        "overlap": 5323,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.SOURCEDOCUMENTLINE",
+        "reason": "exact-name-match",
+        "n_referrer": 0,
+        "n_owner": 103703,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.SOURCEDOCUMENTLINE",
+        "reason": "exact-name-match",
+        "n_referrer": 496,
+        "n_owner": 103703,
+        "overlap": 345,
+        "confidence": "low"
+      },
+      {
+        "candidate": "AX_DB.SourceDocumentLine.PARENTSOURCEDOCUMENTLINE",
+        "reason": "ends-with('SOURCEDOCUMENTLINE')",
+        "n_referrer": 275481,
+        "n_owner": 103703,
+        "overlap": 1550,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTrans.BUDGETSOURCELEDGERENTRYUNPOSTED",
+        "reason": "contains-table-name('BUDGETSOURCE')",
+        "n_referrer": 1482,
+        "n_owner": 103703,
+        "overlap": 1,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.SOURCEDOCUMENTLINE",
+        "reason": "exact-name-match",
+        "n_referrer": 597,
+        "n_owner": 103703,
+        "overlap": 1,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceTrans.SOURCEDOCUMENTLINE",
+        "reason": "exact-name-match",
+        "n_referrer": 7382,
+        "n_owner": 103703,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustPackingSlipTrans.SOURCEDOCUMENTLINE",
+        "reason": "exact-name-match",
+        "n_referrer": 7415,
+        "n_owner": 103703,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchTable.SOURCEDOCUMENTLINE",
+        "reason": "exact-name-match",
+        "n_referrer": 38,
+        "n_owner": 103703,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesLine.SOURCEDOCUMENTLINE",
+        "reason": "exact-name-match",
+        "n_referrer": 7678,
+        "n_owner": 103703,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendPackingSlipTrans.SOURCEDOCUMENTLINE",
+        "reason": "exact-name-match",
+        "n_referrer": 440,
+        "n_owner": 103703,
+        "overlap": 0,
+        "confidence": "none"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.CURRENCY",
+    "n_cols": 18,
+    "pk_guess": {
+      "col": "SYMBOL",
+      "dtype": "character varying",
+      "total": 348,
+      "non_empty": 5,
+      "distinct": 3,
+      "ratio": 0.6
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.PurchReqLine.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 0,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationLine.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 0,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationTable.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 0,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.AssetTrans.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 1,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankAccountTable.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 2,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankAccountTrans.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 2,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankAccountTrans.BANKTRANSCURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 3,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankChequePaymTrans.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 1,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankGroup.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 2,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BudgetTransactionLine.TRANSACTIONCURRENCY",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 3,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceJour.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 3,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceTrans.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 3,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustTrans.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 3,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTrans.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 3,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.LEDGER.ACCOUNTINGCURRENCY",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 9,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.LEDGER.REPORTINGCURRENCY",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 6,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTable.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 2,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTrans.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 3,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.MainAccount.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 11,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjCostTrans.CURRENCYID",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 1,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjCostTrans.CURRENCYIDCOST",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 1,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjInvoiceTable.CURRENCYID",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 1,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 2,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchTable.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 2,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesLine.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 3,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesTable.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 3,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.UNITOFMEASURE.SYMBOL",
+        "reason": "exact-name-match",
+        "n_referrer": 79,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 2,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 2,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendPackingSlipTrans.CURRENCYCODE_W",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 2,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendTrans.CURRENCYCODE",
+        "reason": "contains-table-name('CURRENCY')",
+        "n_referrer": 2,
+        "n_owner": 3,
+        "overlap": 0,
+        "confidence": "none"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.DATAAREA",
+    "n_cols": 8,
+    "pk_guess": {
+      "col": "ID",
+      "dtype": "character varying",
+      "total": 26,
+      "non_empty": 26,
+      "distinct": 24,
+      "ratio": 0.9230769230769231
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.CustInvoiceJour.INTERCOMPANYCOMPANYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 1,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.AssetTable.ASSETID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.ECORESPRODUCTTRANSLATION.LANGUAGEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.INVENTDIMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.LINEREFID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.ASSETGROUPDATAAREA",
+        "reason": "contains-table-name('DATAAREA')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.INVENTDIMIDDATAAREA",
+        "reason": "contains-table-name('DATAAREA')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.ITEMIDDATAAREA",
+        "reason": "contains-table-name('DATAAREA')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.PURCHIDDATAAREA",
+        "reason": "contains-table-name('DATAAREA')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.TAXGROUPDATAAREA",
+        "reason": "contains-table-name('DATAAREA')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.VENDACCOUNTDATAAREA",
+        "reason": "contains-table-name('DATAAREA')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.TAXITEMGROUPDATAAREA",
+        "reason": "contains-table-name('DATAAREA')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationLine.INVENTDIMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationLine.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationLine.PROJCATEGORYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationLine.LINEPROPERTYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationLine.DAXINTEGRATIONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationTable.LANGUAGEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationTable.REASONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationTable.SALESORIGINID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationTable.MODELID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationTable.DAXINTEGRATIONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 0,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.BudgetTransactionHeader.BUDGETMODELDATAAREAID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 9,
+        "n_owner": 24,
+        "overlap": 6,
+        "confidence": "low"
+      },
+      {
+        "candidate": "AX_DB.CustPackingSlipJour.INTERCOMPANYCOMPANYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 1,
+        "confidence": "low"
+      },
+      {
+        "candidate": "AX_DB.SalesTable.INTERCOMPANYCOMPANYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 1,
+        "confidence": "low"
+      },
+      {
+        "candidate": "AX_DB.GeneralJournalEntry.SUBLEDGERVOUCHERDATAAREAID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 35,
+        "n_owner": 24,
+        "overlap": 16,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ASSETGROUP.GROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 8,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.AssetBook.ASSETID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 42,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.AssetBook.BOOKID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 9,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.AssetBook.VENDINVOICEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 4,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.AssetBookTable.BOOKID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 10,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.AssetDepBook.VENDINVOICEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 4,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.AssetDepBook.ASSETGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 8,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.AssetDepBook.DEPRECIATIONBOOKID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.AssetDepBook.ASSETID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 42,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.AssetTrans.ASSETID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 42,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.AssetTrans.BOOKID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 9,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BOMTable.BOMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 42,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BOMTable.ITEMGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 4,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankAccountTable.ACCOUNTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 5,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankAccountTable.BANKGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankAccountTable.NSFFEEMARKUPGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankAccountTrans.ACCOUNTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 5,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankChequePaymTrans.ACCOUNTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankChequePaymTrans.INVOICEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 492,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankGroup.BANKGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BudgetModel.SUBMODELID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 5,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BudgetModel.MODELID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 5,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BudgetTransactionHeader.BUDGETMODELID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 5,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BudgetTransactionHeader.BUDGETSUBMODELID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 5,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustGroup.PAYMTERMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceJour.INVOICEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 715,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceJour.LANGUAGEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceJour.SALESORIGINID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceTrans.INVOICEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 715,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceTrans.INVENTREFID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 166,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceTrans.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 13,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustPackingSlipJour.PACKINGSLIPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1976,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustPackingSlipJour.LANGUAGEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustPackingSlipJour.INTERNALPACKINGSLIPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1976,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustPackingSlipTrans.PACKINGSLIPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1976,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustPackingSlipTrans.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 14,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustPackingSlipTrans.INVENTREFID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 175,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustTable.PAYMTERMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 4,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustTable.SALESCALENDARID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustTable.SYNCENTITYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustTable.DAXINTEGRATIONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 37,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustTrans.COMPANYBANKACCOUNTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustTrans.MCRPAYMORDERID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.EcoResProduct.RETAILCOLORGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 4,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.EcoResProduct.RETAILSIZEGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 5,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.EcoResProduct.RETAILSTYLEGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.FiscalCalendar.CALENDARID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 8,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventDim.INVENTDIMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 438,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventDim.INVENTBATCHID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 5,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventDim.WMSLOCATIONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 31,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventDim.CONFIGID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 66,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventDim.INVENTCOLORID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 11,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventDim.LICENSEPLATEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 22,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventDim.INVENTSTATUSID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventDimCombination.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 16,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventDimCombination.RETAILVARIANTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 56,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventJournalTable.JOURNALNAMEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventJournalTable.POSTEDUSERID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 8,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventJournalTrans.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 34,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventLocation.DEFAULTSTATUSID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventSite.DEFAULTINVENTSTATUSID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventSum.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 65,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 96,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.COSTGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 7,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.REQGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 5,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.PRIMARYVENDORID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 11,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.BOMUNITID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 6,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.ITEMPRICETOLERANCEGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.ALTITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.BATCHNUMGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.ORIGCOUNTRYREGIONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.ALTCONFIGID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.STANDARDCONFIGID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.PRODPOOLID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.PROPERTYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.COMMISSIONGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.PRODGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.PROJCATEGORYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.SERIALNUMGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.ITEMBUYERGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.WMSPALLETTYPEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.ORIGSTATEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.PACKAGINGGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.STANDARDINVENTCOLORID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.STANDARDINVENTSIZEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.ALTINVENTSIZEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.ALTINVENTCOLORID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.BOMCALCGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.ORIGCOUNTYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.PBAINVENTITEMGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.ALTINVENTSTYLEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.PDSBASEATTRIBUTEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.PDSFREIGHTALLOCATIONGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.PDSITEMREBATEGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.PMFPLANNINGITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.STANDARDINVENTSTYLEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTrans.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 62,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTrans.INVOICEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 737,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTrans.PACKINGSLIPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2015,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.Inventory_Avg_Monthly_Consumption.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 50,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTrans.CUSTVENDBANKACCOUNTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTrans.MCRPAYMORDERID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTrans.MCRCCGENERALLEDGERID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.MainAccount.MAINACCOUNTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3440,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.MainAccount.USERINFOID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PAYMTERM.PAYMTERMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 10,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PAYMTERM.PAYMDAYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PriceDiscGroup.GROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 7,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProdTable.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 8,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProdTable.COLLECTREFPRODID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 219,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProdTable.BOMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 9,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProdTable.PRODID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 219,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjCategory.CATEGORYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 14,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjCategory.CATEGORYGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 11,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjCostTrans.CATEGORYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjCostTrans.LINEPROPERTYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjCostTrans.CURRENCYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjCostTrans.TAXGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjFundingSource.FUNDINGSOURCEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 5,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjFundingSource.LANGUAGEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjFundingSource.PAYMENTTERMSID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjFundingSource.CASHDISCOUNTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjInvoiceTable.CURRENCYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjInvoiceTable.TAXGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 4,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjInvoiceTable.SYNCENTITYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjTable.PROJGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjTable.TAXGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjTable.SYNCLASTTRANSID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.ProjTable.SYNCENTITYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 32,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.INVENTREFID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 115,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.INVENTDIMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 22,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.ASSETID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.ASSETBOOKID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.PURCHREQLINEREFID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.TAMITEMVENDREBATEGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchTable.PRICEGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchTable.LANGUAGEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchTable.INTERCOMPANYCOMPANYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchTable.TAMVENDREBATEGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesLine.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 16,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesLine.INVENTREFID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 202,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesLine.PROJCATEGORYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesTable.LANGUAGEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesTable.SALESORIGINID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesTable.DAXINTEGRATIONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 919,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendBankAccount.ACCOUNTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendBankAccount.BANKGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendGroup.PAYMTERMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.INVOICEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 619,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.COUNTRYREGIONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 4,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.INTERNALINVOICEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 567,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.PAYMDAYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.INTERCOMPANYCOMPANYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.LANGUAGEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.INVOICEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 594,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.DESTCOUNTRYREGIONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 28,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.INVENTREFID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 59,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.INTERNALINVOICEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 542,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.INVENTDIMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 22,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendPackingSlipJour.PACKINGSLIPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 40,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendPackingSlipJour.COUNTRYREGIONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 4,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendPackingSlipJour.INTERCOMPANYCOMPANYID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendPackingSlipJour.LANGUAGEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendPackingSlipTrans.PACKINGSLIPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 40,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendPackingSlipTrans.DESTCOUNTRYREGIONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendPackingSlipTrans.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 29,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendPackingSlipTrans.INVENTREFID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 122,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendSettlement.THIRDPARTYBANKACCOUNTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendTable.PAYMTERMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendTable.DESTINATIONCODEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendTable.TAMREBATEGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendTrans.THIRDPARTYBANKACCOUNTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendTrans.COMPANYBANKACCOUNTID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 4,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WHSInventStatus.INVENTSTATUSID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WMSLocation.WMSLOCATIONID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 1418,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WMSLocation.AISLEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 12,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WMSLocation.PALLETTYPEGROUPID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WMSLocation.STOREAREAID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 6,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WMSLocation.PICKINGAREAID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WMSLocation.LOCPROFILEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 18,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WMSLocation.ZONEID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 3,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WMSOrderTrans.ITEMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 12,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WMSPickingRoute.DLVTERMID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 2,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WorkCalendarTable.CALENDARID",
+        "reason": "ends-with('ID')",
+        "n_referrer": 4,
+        "n_owner": 24,
+        "overlap": 0,
+        "confidence": "none"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.DirAddressBookPartyAllView",
+    "n_cols": 7,
+    "pk_guess": {
+      "col": "PARTY",
+      "dtype": "bigint",
+      "total": 1894,
+      "non_empty": 1894,
+      "distinct": 1557,
+      "ratio": 0.8220696937697993
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.DirPartyView.PARTY",
+        "reason": "exact-name-match",
+        "n_referrer": 232,
+        "n_owner": 1557,
+        "overlap": 232,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.VendTable.PARTY",
+        "reason": "exact-name-match",
+        "n_referrer": 47,
+        "n_owner": 1557,
+        "overlap": 47,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.CustTable.PARTY",
+        "reason": "exact-name-match",
+        "n_referrer": 37,
+        "n_owner": 1557,
+        "overlap": 37,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.ProjFundingSource.PARTY",
+        "reason": "exact-name-match",
+        "n_referrer": 5,
+        "n_owner": 1557,
+        "overlap": 5,
+        "confidence": "high"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.DirPartyView",
+    "n_cols": 7,
+    "pk_guess": {
+      "col": "PARTY",
+      "dtype": "bigint",
+      "total": 237,
+      "non_empty": 237,
+      "distinct": 232,
+      "ratio": 0.9789029535864979
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.VendTable.PARTY",
+        "reason": "exact-name-match",
+        "n_referrer": 47,
+        "n_owner": 232,
+        "overlap": 47,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.CustTable.PARTY",
+        "reason": "exact-name-match",
+        "n_referrer": 37,
+        "n_owner": 232,
+        "overlap": 37,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.ProjFundingSource.PARTY",
+        "reason": "exact-name-match",
+        "n_referrer": 5,
+        "n_owner": 232,
+        "overlap": 5,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.DirAddressBookPartyAllView.PARTY",
+        "reason": "exact-name-match",
+        "n_referrer": 1557,
+        "n_owner": 232,
+        "overlap": 232,
+        "confidence": "none"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.DlvTerm",
+    "n_cols": 15,
+    "pk_guess": {
+      "col": "CODE",
+      "dtype": "character varying",
+      "total": 15,
+      "non_empty": 15,
+      "distinct": 8,
+      "ratio": 0.5333333333333333
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.WMSPickingRoute.DLVTERMID",
+        "reason": "contains-table-name('DLVTERM')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 2,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.AssetTable.BARCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 0,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 0,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationLine.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 0,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationTable.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 0,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.AssetTrans.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 1,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankAccountTable.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankAccountTrans.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankAccountTrans.BANKTRANSCURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 3,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankChequePaymTrans.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 1,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BankGroup.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CURRENCY.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 174,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceJour.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 3,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceJour.CASHDISCCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceTrans.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 3,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceTrans.TAXWRITECODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustTrans.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 3,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustTrans.CASHDISCCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 3,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.CustTransCashDisc.CASHDISCCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 3,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.DLVMODE.CODE",
+        "reason": "exact-name-match",
+        "n_referrer": 12,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.EcoResCategory.CODE",
+        "reason": "exact-name-match",
+        "n_referrer": 73,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTable.INTRACODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 1,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.InventTrans.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 3,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTable.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTrans.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 3,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTrans.CASHDISCCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 1,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.MainAccount.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 11,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.PurchTable.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesLine.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 3,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.SalesTable.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 3,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.TaxGroupHeading.MCRZIPCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 1,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VEND_PAY_OS_VIEW.vendor_code",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 19,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.CASHDISCCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 4,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.TAXWRITECODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 1,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendTrans.CURRENCYCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.VendTrans.CASHDISCCODE",
+        "reason": "ends-with('CODE')",
+        "n_referrer": 4,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.ECORESPRODUCTTRANSLATION",
+    "n_cols": 8,
+    "pk_guess": null,
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.EXCHANGERATETYPE",
+    "n_cols": 5,
+    "pk_guess": null,
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.EcoResAttribute",
+    "n_cols": 6,
+    "pk_guess": {
+      "col": "ATTRIBUTETYPE",
+      "dtype": "bigint",
+      "total": 193,
+      "non_empty": 193,
+      "distinct": 102,
+      "ratio": 0.5284974093264249
+    },
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.EcoResCategoryHierarchy",
+    "n_cols": 9,
+    "pk_guess": {
+      "col": "HIERARCHYMODIFIER",
+      "dtype": "integer",
+      "total": 11,
+      "non_empty": 11,
+      "distinct": 2,
+      "ratio": 0.18181818181818182
+    },
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.FiscalCalendar",
+    "n_cols": 7,
+    "pk_guess": {
+      "col": "CALENDARID",
+      "dtype": "character varying",
+      "total": 8,
+      "non_empty": 8,
+      "distinct": 8,
+      "ratio": 1.0
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.CustTable.SALESCALENDARID",
+        "reason": "ends-with('CALENDARID')",
+        "n_referrer": 2,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.WorkCalendarTable.CALENDARID",
+        "reason": "exact-name-match",
+        "n_referrer": 4,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "none"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.GeneralJournalEntry",
+    "n_cols": 23,
+    "pk_guess": {
+      "col": "SUBLEDGERVOUCHER",
+      "dtype": "character varying",
+      "total": 77034,
+      "non_empty": 77034,
+      "distinct": 60100,
+      "ratio": 0.780174987667783
+    },
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.HcmWorker",
+    "n_cols": 9,
+    "pk_guess": {
+      "col": "PERSON",
+      "dtype": "bigint",
+      "total": 652,
+      "non_empty": 652,
+      "distinct": 652,
+      "ratio": 1.0
+    },
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.InventBuyerGroup",
+    "n_cols": 6,
+    "pk_guess": {
+      "col": "GROUP_",
+      "dtype": "integer",
+      "total": 4,
+      "non_empty": 4,
+      "distinct": 3,
+      "ratio": 0.75
+    },
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.LedgerChartOfAccounts",
+    "n_cols": 6,
+    "pk_guess": {
+      "col": "MAINACCOUNTFORMATMASK",
+      "dtype": "character varying",
+      "total": 11,
+      "non_empty": 11,
+      "distinct": 3,
+      "ratio": 0.2727272727272727
+    },
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.LedgerEntryJournal",
+    "n_cols": 5,
+    "pk_guess": {
+      "col": "JOURNALNUMBER",
+      "dtype": "character varying",
+      "total": 16875,
+      "non_empty": 16875,
+      "distinct": 14435,
+      "ratio": 0.8554074074074074
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.GeneralJournalEntry.JOURNALNUMBER",
+        "reason": "exact-name-match",
+        "n_referrer": 40056,
+        "n_owner": 14435,
+        "overlap": 22,
+        "confidence": "none"
+      },
+      {
+        "candidate": "AX_DB.BudgetSource.LEDGERENTRYJOURNALREFERENCENUMBER",
+        "reason": "contains-table-name('LEDGERENTRYJOURNAL')",
+        "n_referrer": 3301,
+        "n_owner": 14435,
+        "overlap": 0,
+        "confidence": "none"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.PurchReqLine",
+    "n_cols": 107,
+    "pk_guess": null,
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.PurchReqTable",
+    "n_cols": 27,
+    "pk_guess": null,
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.SalesQuotationLine",
+    "n_cols": 127,
+    "pk_guess": null,
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.SalesQuotationTable",
+    "n_cols": 115,
+    "pk_guess": null,
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.TaxGroupHeading",
+    "n_cols": 23,
+    "pk_guess": {
+      "col": "TAXGROUP",
+      "dtype": "character varying",
+      "total": 41,
+      "non_empty": 41,
+      "distinct": 41,
+      "ratio": 1.0
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.CustInvoiceJour.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 16,
+        "n_owner": 41,
+        "overlap": 16,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceTrans.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 16,
+        "n_owner": 41,
+        "overlap": 16,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.CustTable.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 16,
+        "n_owner": 41,
+        "overlap": 16,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.SalesLine.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 16,
+        "n_owner": 41,
+        "overlap": 16,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.SalesTable.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 16,
+        "n_owner": 41,
+        "overlap": 16,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 5,
+        "n_owner": 41,
+        "overlap": 5,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.PurchTable.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 5,
+        "n_owner": 41,
+        "overlap": 5,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 5,
+        "n_owner": 41,
+        "overlap": 5,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.VendTable.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 5,
+        "n_owner": 41,
+        "overlap": 5,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTrans.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 3,
+        "n_owner": 41,
+        "overlap": 3,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 0,
+        "n_owner": 41,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationLine.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 0,
+        "n_owner": 41,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationTable.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 0,
+        "n_owner": 41,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.VendInvoiceJour.TAXGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 6,
+        "n_owner": 41,
+        "overlap": 5,
+        "confidence": "low"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.TaxItemGroupHeading",
+    "n_cols": 10,
+    "pk_guess": {
+      "col": "TAXITEMGROUP",
+      "dtype": "character varying",
+      "total": 8,
+      "non_empty": 8,
+      "distinct": 8,
+      "ratio": 1.0
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.VendInvoiceTrans.TAXITEMGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 6,
+        "n_owner": 8,
+        "overlap": 6,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.CustInvoiceTrans.TAXITEMGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 4,
+        "n_owner": 8,
+        "overlap": 4,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.PurchLine.TAXITEMGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 4,
+        "n_owner": 8,
+        "overlap": 4,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.LedgerJournalTrans.TAXITEMGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 3,
+        "n_owner": 8,
+        "overlap": 3,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.PurchReqLine.TAXITEMGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 0,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesQuotationLine.TAXITEMGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 0,
+        "n_owner": 8,
+        "overlap": 0,
+        "confidence": "medium"
+      },
+      {
+        "candidate": "AX_DB.SalesLine.TAXITEMGROUP",
+        "reason": "exact-name-match",
+        "n_referrer": 5,
+        "n_owner": 8,
+        "overlap": 4,
+        "confidence": "low"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.UNITOFMEASURE",
+    "n_cols": 8,
+    "pk_guess": {
+      "col": "SYMBOL",
+      "dtype": "character varying",
+      "total": 128,
+      "non_empty": 128,
+      "distinct": 79,
+      "ratio": 0.6171875
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.CURRENCY.SYMBOL",
+        "reason": "exact-name-match",
+        "n_referrer": 3,
+        "n_owner": 79,
+        "overlap": 0,
+        "confidence": "none"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.VendLedgerAccounts",
+    "n_cols": 17,
+    "pk_guess": {
+      "col": "CLEARINGLEDGERDIMENSION",
+      "dtype": "bigint",
+      "total": 9,
+      "non_empty": 9,
+      "distinct": 4,
+      "ratio": 0.4444444444444444
+    },
+    "candidates": []
+  },
+  {
+    "isolate": "AX_DB.WHSInventStatus",
+    "n_cols": 9,
+    "pk_guess": {
+      "col": "INVENTSTATUSID",
+      "dtype": "character varying",
+      "total": 2,
+      "non_empty": 2,
+      "distinct": 2,
+      "ratio": 1.0
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.InventDim.INVENTSTATUSID",
+        "reason": "exact-name-match",
+        "n_referrer": 2,
+        "n_owner": 2,
+        "overlap": 1,
+        "confidence": "low"
+      },
+      {
+        "candidate": "AX_DB.InventSite.DEFAULTINVENTSTATUSID",
+        "reason": "ends-with('INVENTSTATUSID')",
+        "n_referrer": 2,
+        "n_owner": 2,
+        "overlap": 1,
+        "confidence": "low"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.WorkCalendarTable",
+    "n_cols": 8,
+    "pk_guess": {
+      "col": "CALENDARID",
+      "dtype": "character varying",
+      "total": 4,
+      "non_empty": 4,
+      "distinct": 4,
+      "ratio": 1.0
+    },
+    "candidates": [
+      {
+        "candidate": "AX_DB.CustTable.SALESCALENDARID",
+        "reason": "ends-with('CALENDARID')",
+        "n_referrer": 2,
+        "n_owner": 4,
+        "overlap": 2,
+        "confidence": "high"
+      },
+      {
+        "candidate": "AX_DB.FiscalCalendar.CALENDARID",
+        "reason": "exact-name-match",
+        "n_referrer": 8,
+        "n_owner": 4,
+        "overlap": 0,
+        "confidence": "none"
+      }
+    ]
+  },
+  {
+    "isolate": "AX_DB.ecoresproducttranslation",
+    "n_cols": 0,
+    "pk_guess": null,
+    "candidates": []
+  }
+]

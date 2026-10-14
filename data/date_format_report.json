@@ -1,0 +1,578 @@
+{
+  "AX_DB_AssetTable": {
+    "note": "all-null date columns"
+  },
+  "AX_DB_CURRENCY": {
+    "MODIFIEDDATETIME": {
+      "type": "CHARACTER VARYING(21)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Timestamp of the last modification to the currency record. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    }
+  },
+  "AX_DB_CustInvoiceJour": {
+    "INVOICEDATE": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "11/25/2012 12:00:00 AM",
+        "11/25/2012 12:00:00 AM",
+        "11/25/2012 12:00:00 AM",
+        "11/25/2012 12:00:00 AM",
+        "11/25/2012 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date when the invoice was issued. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "DUEDATE": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "12/25/2012 12:00:00 AM",
+        "12/25/2012 12:00:00 AM",
+        "11/25/2012 12:00:00 AM",
+        "1/9/2013 12:00:00 AM",
+        "12/25/2012 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date by which payment for the invoice is due. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "CASHDISCDATE": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date until which the cash discount is valid. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "DOCUMENTDATE": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date of the related document. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "FIXEDDUEDATE": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Fixed due date for payment, overriding standard terms. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "RECEIPTDATECONFIRMED_ES": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Confirmed receipt date for Spain localization. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "INTRASTATFULFILLMENTDATE_HU": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Intrastat fulfillment date for Hungary localization. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "CASHDISCBASEDATE": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Base date for calculating cash discount eligibility. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "MODIFIEDDATETIME": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "11/25/2012 12:29:02 PM",
+        "11/25/2012 12:29:03 PM",
+        "11/25/2012 12:29:04 PM",
+        "11/25/2012 12:29:04 PM",
+        "11/25/2012 12:29:05 PM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the invoice was last modified. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "CREATEDDATETIME": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "11/25/2012 12:29:02 PM",
+        "11/25/2012 12:29:03 PM",
+        "11/25/2012 12:29:03 PM",
+        "11/25/2012 12:29:04 PM",
+        "11/25/2012 12:29:05 PM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the invoice was created. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    }
+  },
+  "AX_DB_InventLocation": {
+    "MODIFIEDDATETIME": {
+      "type": "CHARACTER VARYING(21)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the record was last modified. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "CREATEDDATETIME": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the record was created. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    }
+  },
+  "AX_DB_InventTable": {
+    "MODIFIEDDATETIME": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "1/6/2009 3:27:55 PM",
+        "1/6/2009 3:29:12 PM",
+        "11/2/2012 3:43:10 PM",
+        "3/5/2013 2:18:05 PM",
+        "1/6/2009 3:31:18 PM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the record was last modified. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "CREATEDDATETIME": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "9/27/2012 7:33:55 AM",
+        "9/20/2012 11:32:44 AM",
+        "9/20/2012 12:34:34 PM",
+        "3/5/2013 7:35:29 AM",
+        "9/20/2012 11:31:54 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the record was created. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    }
+  },
+  "AX_DB_LedgerJournalTrans": {
+    "ACKNOWLEDGEMENTDATE": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date when payment or transaction was acknowledged. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "TRANSDATE": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date of the transaction. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "DOCUMENTDATE": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date of the related document. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "DATECASHDISC": {
+      "type": "CHARACTER VARYING(21)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date when cash discount expires. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "LOADINGDATE": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date when the transaction was loaded into the system. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "IMPORTDATE": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date when the transaction was imported. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "RELEASEDATECOMMENT": {
+      "type": "TEXT",
+      "samples": [],
+      "detected_format": null
+    },
+    "INVOICERELEASEDATE": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date when the invoice was released. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "REVERSEDATE": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date when the reversing entry was made. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "RELEASEDATE": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date when the transaction was released. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "LEDGERJOURNALDLVDATE_ES": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Ledger journal delivery date for Spain localization. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "CORRECTEDINVOICEDATE_RU": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date of the corrected invoice in Russia. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "VATDUEDATE_W": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "VAT due date for country W. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "CASHDISCBASEDATE": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Base date for calculating cash discount. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "RECEIPTDATE_W": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Receipt date for country W. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "MODIFIEDDATETIME": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "11/30/2012 11:36:27 PM",
+        "11/30/2012 11:36:27 PM",
+        "11/30/2012 11:36:27 PM",
+        "11/30/2012 11:36:27 PM",
+        "11/30/2012 11:36:27 PM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the transaction was last modified. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    }
+  },
+  "AX_DB_PAYMTERM": {
+    "DUEDATELIMITGROUPID_ES": {
+      "type": "TEXT",
+      "samples": [
+        "N/A",
+        "N/A",
+        "N/A",
+        "N/A",
+        "N/A"
+      ],
+      "detected_format": null
+    }
+  },
+  "AX_DB_PurchReqLine": {
+    "note": "all-null date columns"
+  },
+  "AX_DB_PurchReqTable": {
+    "note": "all-null date columns"
+  },
+  "AX_DB_SalesQuotationLine": {
+    "note": "all-null date columns"
+  },
+  "AX_DB_SalesQuotationTable": {
+    "note": "all-null date columns"
+  },
+  "AX_DB_VendInvoiceTrans": {
+    "INVOICEDATE": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date when the vendor invoice was issued. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "TAX1099DATE": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date related to 1099 tax reporting. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "INVENTDATE": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date of the inventory transaction. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "CREDITNOTEDATE_IN": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date of credit note for India localization. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "INTRASTATFULFILLMENTDATE_HU": {
+      "type": "CHARACTER VARYING(20)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Intrastat fulfillment date for Hungary localization. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "MODIFIEDDATETIME": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "11/28/2012 3:47:35 PM",
+        "11/28/2012 3:47:35 PM",
+        "11/28/2012 3:47:35 PM",
+        "11/28/2012 3:47:35 PM",
+        "11/28/2012 3:47:35 PM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the record was last modified. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "CREATEDDATETIME": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "11/28/2012 3:47:34 PM",
+        "11/28/2012 3:47:34 PM",
+        "11/28/2012 3:47:34 PM",
+        "11/28/2012 3:47:34 PM",
+        "11/28/2012 3:47:34 PM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the record was created. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    }
+  },
+  "AX_DB_VendTrans": {
+    "RELEASEDATECOMMENT": {
+      "type": "TEXT",
+      "samples": [
+        "N/A",
+        "N/A",
+        "N/A",
+        "N/A",
+        "N/A"
+      ],
+      "detected_format": null
+    }
+  },
+  "AX_DB_WMSPickingRoute": {
+    "STARTDATETIME": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Scheduled start date and time for the picking route. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "ENDDATETIME": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Scheduled end date and time for the picking route. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "ACTIVATIONDATETIME": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "12/13/2012 9:44:32 AM",
+        "12/13/2012 9:44:32 AM",
+        "12/13/2012 9:44:32 AM",
+        "12/13/2012 9:44:32 AM",
+        "12/13/2012 9:44:32 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the picking route was activated. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "DLVDATE": {
+      "type": "CHARACTER VARYING(22)",
+      "samples": [
+        "12/15/2012 12:00:00 AM",
+        "12/15/2012 12:00:00 AM",
+        "12/15/2012 12:00:00 AM",
+        "12/15/2012 12:00:00 AM",
+        "12/15/2012 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Scheduled delivery date and time. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "MODIFIEDDATETIME": {
+      "type": "CHARACTER VARYING(21)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the record was last modified. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    },
+    "CREATEDDATETIME": {
+      "type": "CHARACTER VARYING(21)",
+      "samples": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "detected_format": "FMMM/FMDD/YYYY FMHH12:MI:SS AM",
+      "new_description": "Date and time when the record was created. Stored as M/D/YYYY H:MM:SS AM/PM -- parse with TO_DATE(col, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') when full date is needed, or SUBSTR for year-only."
+    }
+  }
+}

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KDAPT Prediction Service - WrenAI Questions</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .header p {
+        font-size: 1.1em;
+        opacity: 0.9;
+      }
+
+      .stats {
+        display: flex;
+        justify-content: space-around;
+        padding: 20px;
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+      }
+
+      .stat-card {
+        text-align: center;
+        padding: 15px;
+        border-radius: 10px;
+        background: white;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        min-width: 120px;
+      }
+
+      .stat-number {
+        font-size: 2em;
+        font-weight: bold;
+        color: #495057;
+      }
+
+      .stat-label {
+        color: #6c757d;
+        margin-top: 5px;
+        font-size: 0.9em;
+      }
+
+      .questions-list {
+        padding: 30px;
+      }
+
+      .question-card {
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        background: white;
+      }
+
+      .question-card:hover {
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+      }
+
+      .question-header {
+        padding: 20px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+      }
+
+      .question-title {
+        font-size: 1.2em;
+        margin-bottom: 10px;
+        color: #495057;
+        line-height: 1.4;
+      }
+
+      .question-meta {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+
+      .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .badge-high {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .badge-medium {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+      }
+
+      .badge-low {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .badge-type {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+      }
+
+      .question-details {
+        padding: 20px;
+      }
+
+      .detail-section {
+        margin-bottom: 15px;
+      }
+
+      .detail-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 5px;
+      }
+
+      .detail-content {
+        color: #6c757d;
+        line-height: 1.5;
+      }
+
+      .sql-code {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
+        font-size: 0.9em;
+        color: #495057;
+        border-left: 4px solid #667eea;
+        margin-top: 5px;
+        word-wrap: break-word;
+        overflow-x: auto;
+      }
+
+      .action-buttons {
+        padding: 20px;
+        background: #f8f9fa;
+        border-top: 1px solid #e9ecef;
+        text-align: right;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        margin-left: 10px;
+      }
+
+      .btn-primary {
+        background: #667eea;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #5a6fd8;
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+      }
+
+      .empty-state h3 {
+        margin-bottom: 10px;
+        color: #495057;
+      }
+
+      .refresh-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        transition: all 0.3s ease;
+        font-size: 1.5em;
+      }
+
+      .refresh-btn:hover {
+        background: #5a6fd8;
+        transform: scale(1.1);
+      }
+
+      @media (max-width: 768px) {
+        .stats {
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .question-meta {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🤖 KDAPT Prediction Service</h1>
+        <p>AI-Powered Question Analysis from WrenAI</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-number" id="total-questions">0</div>
+          <div class="stat-label">Total Questions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="high-potential">0</div>
+          <div class="stat-label">High Potential</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="medium-potential">0</div>
+          <div class="stat-label">Medium Potential</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="actionable">0</div>
+          <div class="stat-label">Ready for Sessions</div>
+        </div>
+      </div>
+
+      <div class="questions-list" id="questions-container">
+        <!-- Questions will be loaded here -->
+      </div>
+    </div>
+
+    <button
+      class="refresh-btn"
+      onclick="loadQuestions()"
+      title="Refresh Questions"
+    >
+      🔄
+    </button>
+
+    <script>
+      // Sample questions data (in production, this would come from API)
+      const sampleQuestions = [
+        {
+          analysis_id: "68f3705a-f4a8-409f-881e-27ef93301dfa",
+          original_question:
+            "can you regenerate this data and group them by date and make all dates simply a yyyy-mm-dd format and round it to a calendar date.",
+          prediction_potential: "medium",
+          prediction_reasoning:
+            "SQL query contains time-based columns: ['date']",
+          suggested_prediction_type: "time_series",
+          sql_query:
+            'WITH "latest_purchase" AS (SELECT "product_id", "created_at", DENSE_RANK() OVER (PARTITION BY "product_id" ORDER BY "created_at" DESC) AS "rank" FROM "public_purchase_order_items") SELECT "p"."product_name", CAST("lp"."created_at" AS DATE) AS "acquisition_date", "s"."quantity_on_hand" FROM "latest_purchase" AS "lp" JOIN "public_products" AS "p" ON "p"."product_id" = "lp"."product_id" JOIN "public_stock_status_view" AS "s" ON "s"."product_code" = "p"."product_code" WHERE "lp"."rank" = 1 GROUP BY "acquisition_date", "p"."product_name", "s"."quantity_on_hand" ORDER BY "acquisition_date"',
+          database_tables: [
+            "public_products",
+            "latest_purchase",
+            "public_stock_status_view",
+            "public_purchase_order_items",
+          ],
+          time_columns: ["detected_time_column"],
+          analysis_status: "analyzed",
+          created_at: "2025-11-12T04:05:26.843952+00:00",
+        },
+        {
+          analysis_id: "246f8956-96da-4657-9e24-4164d58c11ef",
+          original_question:
+            "list all products that have appeared in our system by the last data of acquiring them in the stock levels.",
+          prediction_potential: "medium",
+          prediction_reasoning:
+            "SQL query contains time-based columns: ['date', 'time']",
+          suggested_prediction_type: "time_series",
+          sql_query:
+            'WITH "latest_purchase" AS (SELECT "po"."product_id", "po"."created_at", DENSE_RANK() OVER (PARTITION BY "po"."product_id" ORDER BY "po"."created_at" DESC) AS "rank" FROM "public_purchase_order_items" AS "po") SELECT "p"."product_name", CAST("lp"."created_at" AS TIMESTAMPTZ) AS "latest_acquisition_date", "s"."quantity_on_hand" FROM "latest_purchase" AS "lp" JOIN "public_products" AS "p" ON "p"."product_id" = "lp"."product_id" JOIN "public_stock_status_view" AS "s" ON "s"."product_code" = "p"."product_code" WHERE "lp"."rank" = 1',
+          database_tables: [
+            "public_products",
+            "latest_purchase",
+            "public_stock_status_view",
+            "public_purchase_order_items",
+          ],
+          time_columns: ["detected_time_column"],
+          analysis_status: "analyzed",
+          created_at: "2025-11-12T04:03:41.918969+00:00",
+        },
+      ];
+
+      function formatDate(dateString) {
+        const date = new Date(dateString);
+        return (
+          date.toLocaleDateString() +
+          " " +
+          date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        );
+      }
+
+      function createQuestionCard(question) {
+        const potentialClass = `badge-${question.prediction_potential}`;
+        const potentialEmoji =
+          {
+            high: "🚀",
+            medium: "📈",
+            low: "📊",
+          }[question.prediction_potential] || "❓";
+
+        return `
+                <div class="question-card">
+                    <div class="question-header">
+                        <div class="question-title">${question.original_question}</div>
+                        <div class="question-meta">
+                            <span class="badge ${potentialClass}">${potentialEmoji} ${question.prediction_potential} potential</span>
+                            <span class="badge badge-type">📊 ${question.suggested_prediction_type}</span>
+                            <span class="badge" style="background: #e3f2fd; color: #0277bd;">🕒 ${formatDate(question.created_at)}</span>
+                        </div>
+                    </div>
+
+                    <div class="question-details">
+                        <div class="detail-section">
+                            <div class="detail-label">Analysis Reasoning:</div>
+                            <div class="detail-content">${question.prediction_reasoning}</div>
+                        </div>
+
+                        ${
+                          question.database_tables.length > 0
+                            ? `
+                        <div class="detail-section">
+                            <div class="detail-label">Database Tables:</div>
+                            <div class="detail-content">${question.database_tables.join(", ")}</div>
+                        </div>
+                        `
+                            : ""
+                        }
+
+                        ${
+                          question.sql_query
+                            ? `
+                        <div class="detail-section">
+                            <div class="detail-label">Generated SQL:</div>
+                            <div class="sql-code">${question.sql_query}</div>
+                        </div>
+                        `
+                            : ""
+                        }
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="viewSQL('${question.analysis_id}')">View Full SQL</button>
+                        <button class="btn btn-primary" onclick="createPredictionSession('${question.analysis_id}')">Create Prediction Session</button>
+                    </div>
+                </div>
+            `;
+      }
+
+      function loadQuestions() {
+        // Update statistics
+        document.getElementById("total-questions").textContent =
+          sampleQuestions.length;
+        document.getElementById("high-potential").textContent =
+          sampleQuestions.filter(
+            (q) => q.prediction_potential === "high",
+          ).length;
+        document.getElementById("medium-potential").textContent =
+          sampleQuestions.filter(
+            (q) => q.prediction_potential === "medium",
+          ).length;
+        document.getElementById("actionable").textContent =
+          sampleQuestions.filter(
+            (q) => q.prediction_potential !== "low",
+          ).length;
+
+        // Render questions
+        const container = document.getElementById("questions-container");
+
+        if (sampleQuestions.length === 0) {
+          container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No Questions Available</h3>
+                        <p>Run the sync script to import questions from WrenAI</p>
+                    </div>
+                `;
+        } else {
+          container.innerHTML = sampleQuestions
+            .map(createQuestionCard)
+            .join("");
+        }
+      }
+
+      function viewSQL(analysisId) {
+        const question = sampleQuestions.find(
+          (q) => q.analysis_id === analysisId,
+        );
+        if (question && question.sql_query) {
+          // Create a modal or new window to show full SQL
+          const newWindow = window.open("", "_blank", "width=800,height=600");
+          newWindow.document.write(`
+                    <html>
+                        <head><title>SQL Query - ${analysisId}</title></head>
+                        <body style="font-family: monospace; padding: 20px; background: #f8f9fa;">
+                            <h3>Generated SQL Query</h3>
+                            <p><strong>Question:</strong> ${question.original_question}</p>
+                            <pre style="background: white; padding: 20px; border-radius: 8px; overflow: auto;">${question.sql_query}</pre>
+                        </body>
+                    </html>
+                `);
+        }
+      }
+
+      function createPredictionSession(analysisId) {
+        // This would call the prediction service API to create a new session
+        alert(
+          `Creating prediction session for question: ${analysisId}\n\nThis will:\n1. Execute the SQL query\n2. Fetch the data\n3. Create a prediction session\n4. Redirect to the prediction interface\n\n(Not implemented yet - coming next!)`,
+        );
+      }
+
+      // Load questions on page load
+      document.addEventListener("DOMContentLoaded", loadQuestions);
+    </script>
+  </body>
+</html>

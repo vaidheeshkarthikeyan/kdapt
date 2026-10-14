@@ -1,0 +1,500 @@
+import React, { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import {
+  Box,
+  Card,
+  CardContent,
+  Typography,
+  Button,
+  Paper,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  TextField,
+  Slider,
+  Switch,
+  FormControlLabel,
+  Alert,
+  Stepper,
+  Step,
+  StepLabel,
+  StepContent,
+  LinearProgress,
+  Chip,
+  Divider,
+  Grid,
+} from '@mui/material';
+import {
+  ArrowBack,
+  PlayArrow,
+  Settings,
+  TrendingUp,
+  Timeline,
+  Psychology,
+  CheckCircle,
+  Speed,
+} from '@mui/icons-material';
+
+const PredictionRunner: React.FC = () => {
+  const { questionId } = useParams<{ questionId: string }>();
+  const navigate = useNavigate();
+
+  const [activeStep, setActiveStep] = useState(0);
+  const [selectedModels, setSelectedModels] = useState<string[]>(['sarima', 'prophet']);
+  const [periods, setPeriods] = useState(30);
+  const [frequency, setFrequency] = useState('daily');
+  const [confidence, setConfidence] = useState(95);
+  const [useSeasonality, setUseSeasonality] = useState(true);
+  const [useTrend, setUseTrend] = useState(true);
+  const [running, setRunning] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  const models = [
+    {
+      id: 'sarima',
+      name: 'SARIMA',
+      description: 'Statistical model excellent for seasonal time series',
+      speed: 'Fast',
+      accuracy: 'High',
+      recommended: true
+    },
+    {
+      id: 'prophet',
+      name: 'Prophet',
+      description: 'Facebook\'s forecasting tool, handles holidays and trends',
+      speed: 'Medium',
+      accuracy: 'High',
+      recommended: true
+    },
+    {
+      id: 'lstm',
+      name: 'LSTM',
+      description: 'Deep learning model for complex patterns',
+      speed: 'Slow',
+      accuracy: 'Very High',
+      recommended: false
+    },
+    {
+      id: 'xgboost',
+      name: 'XGBoost',
+      description: 'Gradient boosting for feature-rich predictions',
+      speed: 'Medium',
+      accuracy: 'High',
+      recommended: false
+    }
+  ];
+
+  const steps = [
+    'Select Models',
+    'Configure Parameters',
+    'Review & Run',
+    'Results'
+  ];
+
+  const handleModelToggle = (modelId: string) => {
+    setSelectedModels(prev =>
+      prev.includes(modelId)
+        ? prev.filter(id => id !== modelId)
+        : [...prev, modelId]
+    );
+  };
+
+  const runPrediction = () => {
+    setRunning(true);
+    setActiveStep(3);
+
+    // Simulate prediction progress
+    const interval = setInterval(() => {
+      setProgress(prev => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          setRunning(false);
+          // Navigate to results after completion
+          setTimeout(() => {
+            navigate(`/analysis/prediction_${Date.now()}`);
+          }, 1000);
+          return 100;
+        }
+        return prev + 10;
+      });
+    }, 300);
+  };
+
+  const getSpeedColor = (speed: string) => {
+    switch (speed) {
+      case 'Fast': return 'success';
+      case 'Medium': return 'warning';
+      case 'Slow': return 'error';
+      default: return 'default';
+    }
+  };
+
+  return (
+    <Box sx={{ p: 3 }}>
+      {/* Header */}
+      <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Button
+          startIcon={<ArrowBack />}
+          onClick={() => navigate(`/questions/${questionId}`)}
+          variant="outlined"
+        >
+          Back to Question
+        </Button>
+        <Typography variant="h4" sx={{ flex: 1 }}>
+          Prediction Configuration
+        </Typography>
+      </Box>
+
+      {/* Question Context */}
+      <Paper sx={{ p: 3, mb: 3, bgcolor: 'primary.main', color: 'white' }}>
+        <Typography variant="h6" gutterBottom>
+          Generating Predictions For:
+        </Typography>
+        <Typography variant="h5" sx={{ fontStyle: 'italic' }}>
+          "Predict future sales/revenue trends based on historical patterns"
+        </Typography>
+        <Box sx={{ mt: 2, display: 'flex', gap: 2 }}>
+          <Chip label="Confidence: 100%" color="warning" />
+          <Chip label="Temporal Pattern: Strong" color="warning" />
+          <Chip label="Data Quality: High" color="warning" />
+        </Box>
+      </Paper>
+
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 2fr' }, gap: 3 }}>
+        {/* Configuration Stepper */}
+        <Box>
+          <Card>
+            <CardContent>
+              <Typography variant="h6" gutterBottom>
+                Configuration Steps
+              </Typography>
+              <Stepper activeStep={activeStep} orientation="vertical">
+                {steps.map((label, index) => (
+                  <Step key={label}>
+                    <StepLabel
+                      onClick={() => !running && setActiveStep(index)}
+                      sx={{ cursor: running ? 'default' : 'pointer' }}
+                    >
+                      {label}
+                    </StepLabel>
+                    <StepContent>
+                      <Typography variant="body2" color="text.secondary">
+                        {index === 0 && 'Choose prediction models'}
+                        {index === 1 && 'Set forecast parameters'}
+                        {index === 2 && 'Review and start prediction'}
+                        {index === 3 && 'View prediction results'}
+                      </Typography>
+                    </StepContent>
+                  </Step>
+                ))}
+              </Stepper>
+            </CardContent>
+          </Card>
+        </Box>
+
+        {/* Configuration Content */}
+        <Grid item xs={12} md={8}>
+          {/* Step 1: Model Selection */}
+          {activeStep === 0 && (
+            <Card>
+              <CardContent>
+                <Typography variant="h5" gutterBottom>
+                  <Psychology sx={{ mr: 1, verticalAlign: 'middle' }} />
+                  Select Prediction Models
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                  Choose one or more models. Running multiple models allows comparison and ensemble predictions.
+                </Typography>
+
+                <Grid container spacing={2}>
+                  {models.map((model) => (
+                    <Grid item xs={12} sm={6} key={model.id}>
+                      <Card
+                        variant="outlined"
+                        sx={{
+                          cursor: 'pointer',
+                          border: selectedModels.includes(model.id) ? 2 : 1,
+                          borderColor: selectedModels.includes(model.id) ? 'primary.main' : 'divider',
+                          bgcolor: selectedModels.includes(model.id) ? 'primary.50' : 'background.paper',
+                          '&:hover': { boxShadow: 2 }
+                        }}
+                        onClick={() => handleModelToggle(model.id)}
+                      >
+                        <CardContent>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                            <Typography variant="h6">
+                              {model.name}
+                              {model.recommended && (
+                                <Chip label="Recommended" size="small" color="success" sx={{ ml: 1 }} />
+                              )}
+                            </Typography>
+                            {selectedModels.includes(model.id) && (
+                              <CheckCircle color="primary" />
+                            )}
+                          </Box>
+                          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                            {model.description}
+                          </Typography>
+                          <Box sx={{ display: 'flex', gap: 1 }}>
+                            <Chip
+                              label={`Speed: ${model.speed}`}
+                              size="small"
+                              color={getSpeedColor(model.speed) as any}
+                            />
+                            <Chip
+                              label={`Accuracy: ${model.accuracy}`}
+                              size="small"
+                              color="info"
+                            />
+                          </Box>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  ))}
+                </Grid>
+
+                <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>
+                  <Button
+                    variant="contained"
+                    onClick={() => setActiveStep(1)}
+                    disabled={selectedModels.length === 0}
+                  >
+                    Next: Configure Parameters
+                  </Button>
+                </Box>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Step 2: Parameters */}
+          {activeStep === 1 && (
+            <Card>
+              <CardContent>
+                <Typography variant="h5" gutterBottom>
+                  <Settings sx={{ mr: 1, verticalAlign: 'middle' }} />
+                  Configure Parameters
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                  Fine-tune the prediction parameters based on your needs.
+                </Typography>
+
+                <Grid container spacing={3}>
+                  <Grid item xs={12} md={6}>
+                    <TextField
+                      fullWidth
+                      label="Prediction Periods"
+                      type="number"
+                      value={periods}
+                      onChange={(e) => setPeriods(parseInt(e.target.value))}
+                      helperText="Number of future periods to predict"
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} md={6}>
+                    <FormControl fullWidth>
+                      <InputLabel>Frequency</InputLabel>
+                      <Select
+                        value={frequency}
+                        onChange={(e) => setFrequency(e.target.value)}
+                      >
+                        <MenuItem value="daily">Daily</MenuItem>
+                        <MenuItem value="weekly">Weekly</MenuItem>
+                        <MenuItem value="monthly">Monthly</MenuItem>
+                        <MenuItem value="quarterly">Quarterly</MenuItem>
+                      </Select>
+                    </FormControl>
+                  </Grid>
+
+                  <Grid item xs={12}>
+                    <Typography gutterBottom>
+                      Confidence Interval: {confidence}%
+                    </Typography>
+                    <Slider
+                      value={confidence}
+                      onChange={(_, value) => setConfidence(value as number)}
+                      min={80}
+                      max={99}
+                      step={5}
+                      marks={[
+                        { value: 80, label: '80%' },
+                        { value: 90, label: '90%' },
+                        { value: 95, label: '95%' },
+                        { value: 99, label: '99%' }
+                      ]}
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} md={6}>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={useSeasonality}
+                          onChange={(e) => setUseSeasonality(e.target.checked)}
+                        />
+                      }
+                      label="Include Seasonality"
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} md={6}>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={useTrend}
+                          onChange={(e) => setUseTrend(e.target.checked)}
+                        />
+                      }
+                      label="Include Trend Analysis"
+                    />
+                  </Grid>
+                </Grid>
+
+                <Box sx={{ mt: 3, display: 'flex', justifyContent: 'space-between' }}>
+                  <Button onClick={() => setActiveStep(0)}>
+                    Back
+                  </Button>
+                  <Button
+                    variant="contained"
+                    onClick={() => setActiveStep(2)}
+                  >
+                    Next: Review
+                  </Button>
+                </Box>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Step 3: Review */}
+          {activeStep === 2 && (
+            <Card>
+              <CardContent>
+                <Typography variant="h5" gutterBottom>
+                  <TrendingUp sx={{ mr: 1, verticalAlign: 'middle' }} />
+                  Review Configuration
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                  Review your settings before running the prediction.
+                </Typography>
+
+                <Grid container spacing={3}>
+                  <Grid item xs={12}>
+                    <Paper variant="outlined" sx={{ p: 2 }}>
+                      <Typography variant="subtitle1" gutterBottom>
+                        Selected Models ({selectedModels.length})
+                      </Typography>
+                      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                        {selectedModels.map(modelId => {
+                          const model = models.find(m => m.id === modelId);
+                          return (
+                            <Chip
+                              key={modelId}
+                              label={model?.name}
+                              color="primary"
+                              variant="outlined"
+                            />
+                          );
+                        })}
+                      </Box>
+                    </Paper>
+                  </Grid>
+
+                  <Grid item xs={12} md={6}>
+                    <Paper variant="outlined" sx={{ p: 2 }}>
+                      <Typography variant="subtitle1" gutterBottom>
+                        Forecast Settings
+                      </Typography>
+                      <Typography variant="body2">
+                        Periods: {periods} {frequency}
+                      </Typography>
+                      <Typography variant="body2">
+                        Confidence: {confidence}%
+                      </Typography>
+                    </Paper>
+                  </Grid>
+
+                  <Grid item xs={12} md={6}>
+                    <Paper variant="outlined" sx={{ p: 2 }}>
+                      <Typography variant="subtitle1" gutterBottom>
+                        Advanced Options
+                      </Typography>
+                      <Typography variant="body2">
+                        Seasonality: {useSeasonality ? 'Enabled' : 'Disabled'}
+                      </Typography>
+                      <Typography variant="body2">
+                        Trend Analysis: {useTrend ? 'Enabled' : 'Disabled'}
+                      </Typography>
+                    </Paper>
+                  </Grid>
+                </Grid>
+
+                <Alert severity="info" sx={{ mt: 3 }}>
+                  <strong>Estimated Runtime:</strong> 2-5 minutes depending on selected models
+                </Alert>
+
+                <Box sx={{ mt: 3, display: 'flex', justifyContent: 'space-between' }}>
+                  <Button onClick={() => setActiveStep(1)}>
+                    Back
+                  </Button>
+                  <Button
+                    variant="contained"
+                    size="large"
+                    startIcon={<PlayArrow />}
+                    onClick={runPrediction}
+                  >
+                    Start Prediction
+                  </Button>
+                </Box>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Step 4: Running */}
+          {activeStep === 3 && (
+            <Card>
+              <CardContent>
+                <Typography variant="h5" gutterBottom>
+                  <Timeline sx={{ mr: 1, verticalAlign: 'middle' }} />
+                  Generating Predictions
+                </Typography>
+
+                {running ? (
+                  <>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                      Please wait while we generate your predictions...
+                    </Typography>
+
+                    <Box sx={{ mb: 3 }}>
+                      <Typography variant="body2" gutterBottom>
+                        Progress: {progress}%
+                      </Typography>
+                      <LinearProgress variant="determinate" value={progress} />
+                    </Box>
+
+                    <Paper variant="outlined" sx={{ p: 2 }}>
+                      <Typography variant="body2">
+                        {progress < 30 && "Preprocessing data and checking patterns..."}
+                        {progress >= 30 && progress < 60 && "Training prediction models..."}
+                        {progress >= 60 && progress < 90 && "Generating forecasts and confidence intervals..."}
+                        {progress >= 90 && "Finalizing results and preparing visualization..."}
+                      </Typography>
+                    </Paper>
+                  </>
+                ) : (
+                  <Alert severity="success">
+                    <Typography variant="h6">Prediction Complete!</Typography>
+                    <Typography>
+                      Your predictions have been generated successfully. Redirecting to results...
+                    </Typography>
+                  </Alert>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </Grid>
+      </Grid>
+    </Box>
+  );
+};
+
+export default PredictionRunner;

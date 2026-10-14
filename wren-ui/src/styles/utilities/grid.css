@@ -1,0 +1,83 @@
+/* Grid columns 1-6 */
+.grid-columns-1 {
+  grid-template-columns: repeat(1, 1fr) !important;
+}
+.grid-columns-2 {
+  grid-template-columns: repeat(2, 1fr) !important;
+}
+.grid-columns-3 {
+  grid-template-columns: repeat(3, 1fr) !important;
+}
+.grid-columns-4 {
+  grid-template-columns: repeat(4, 1fr) !important;
+}
+.grid-columns-5 {
+  grid-template-columns: repeat(5, 1fr) !important;
+}
+.grid-columns-6 {
+  grid-template-columns: repeat(6, 1fr) !important;
+}
+
+/* Grid gap utilities (4px base). .g-N sets both; .gx-N column-gap; .gy-N row-gap. */
+.g-1 {
+  column-gap: 4px !important;
+  row-gap: 4px !important;
+}
+.g-2 {
+  column-gap: 8px !important;
+  row-gap: 8px !important;
+}
+.g-3 {
+  column-gap: 12px !important;
+  row-gap: 12px !important;
+}
+.g-4 {
+  column-gap: 16px !important;
+  row-gap: 16px !important;
+}
+.g-5 {
+  column-gap: 20px !important;
+  row-gap: 20px !important;
+}
+.g-6 {
+  column-gap: 24px !important;
+  row-gap: 24px !important;
+}
+
+.gx-1 {
+  column-gap: 4px !important;
+}
+.gx-2 {
+  column-gap: 8px !important;
+}
+.gx-3 {
+  column-gap: 12px !important;
+}
+.gx-4 {
+  column-gap: 16px !important;
+}
+.gx-5 {
+  column-gap: 20px !important;
+}
+.gx-6 {
+  column-gap: 24px !important;
+}
+
+.gy-1 {
+  row-gap: 4px !important;
+}
+.gy-2 {
+  row-gap: 8px !important;
+}
+.gy-3 {
+  row-gap: 12px !important;
+}
+.gy-4 {
+  row-gap: 16px !important;
+}
+.gy-5 {
+  row-gap: 20px !important;
+}
+.gy-6 {
+  row-gap: 24px !important;
+}

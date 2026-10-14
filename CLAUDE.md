@@ -1,0 +1,209 @@
+---
+description:
+alwaysApply: true
+---
+
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What This Repo Is
+
+This is **KDAPT's fork of WrenAI** — an open-source GenBI (Generative Business Intelligence) agent. The fork adds custom "Smart Charts" (ECharts/Visx), Oracle database support, an externalized prompts system, a prediction service, and a live prompt-editing UI.
+
+The system is multi-service and runs entirely via Docker Compose in production. The `docker/` directory contains the primary compose file.
+
+---
+
+## Services
+
+| Service                    | Technology                             | Purpose                                  |
+| -------------------------- | -------------------------------------- | ---------------------------------------- |
+| `wren-ui`                  | Next.js 14, Apollo GraphQL, Ant Design | Web frontend                             |
+| `wren-ai-service`          | Python FastAPI, Haystack, Hamilton     | AI/LLM orchestration                     |
+| `wren-engine`              | Java (Trino parser) / Rust             | MDL semantic SQL rewriting               |
+| `ibis-server`              | Python, Ibis                           | Data source execution (Oracle, PG, etc.) |
+| `qdrant`                   | Qdrant                                 | Vector store for RAG                     |
+| `prompt-edit`              | Web UI                                 | Live editing of LLM prompts (port 8081)  |
+| `kdapt-prediction-service` | Python, gRPC                           | ML time-series forecasting               |
+| `postgres-kdapt`           | PostgreSQL                             | Stores kdapt metadata                    |
+| `kdapt-auth`               | Python FastAPI, JWT, Postgres          | Identity provider (signup/login/JWT) for multi-user/RBAC (port 8090) |
+
+---
+
+## Running the Stack
+
+From the `docker/` directory:
+
+```bash
+# Copy and configure env
+cp .env.example .env           # edit with LLM API key etc.
+cp config.example.yaml config.yaml  # edit LLM provider config
+
+# Start all services
+docker-compose --env-file .env up -d
+
+# Stop all services
+docker-compose --env-file .env down
+
+# View logs for a specific service
+docker-compose logs -f wren-ai-service
+docker-compose logs -f wren-engine
+docker-compose logs -f ibis-server
+```
+
+> **Critical**: The compose file uses locally-built Oracle-patched images (`wren-engine:Oracle21`, `wren-engine-ibis:Oracle21`). These must be built locally before first use via `rebuild_wren_engine_oracle.bat`.
+
+---
+
+## wren-ui (Next.js Frontend)
+
+Requires Node 18, uses Yarn 4.
+
+```bash
+cd wren-ui
+
+yarn                    # install deps
+yarn migrate            # run DB migrations (SQLite by default)
+yarn dev                # dev server at http://localhost:3000
+
+yarn test               # run Jest unit tests
+yarn test -- --testPathPattern=path/to/test  # run a single test file
+yarn lint               # tsc type check + eslint
+yarn generate-gql       # regenerate GraphQL types from schema
+yarn rollback           # rollback last migration
+```
+
+The UI defaults to SQLite. For PostgreSQL, set `DB_TYPE=pg` and `PG_URL=postgres://...`.
+
+**Feature flags** are passed as `NEXT_PUBLIC_*` env vars (and build args):
+
+- `NEXT_PUBLIC_NEW_CHARTS_TAB_ENABLED` — shows Smart Charts tab
+- `NEXT_PUBLIC_SMART_CHARTS_ENABLED` — enables the Ant Design Plots smart-chart renderer (pre-2026-04 this was `NEXT_PUBLIC_SMART_CHARTS_VISX_ENABLED` when the renderer was Visx)
+- `NEXT_PUBLIC_SMART_CHARTS_GEO_ENABLED` — enables geo/choropleth maps
+- `NEXT_PUBLIC_SMART_CHARTS_DEBUG` — logs chart selection events to console
+
+---
+
+## wren-ai-service (Python AI Service)
+
+Requires Python 3.12, Poetry 1.8.3, and `just` (task runner).
+
+```bash
+cd wren-ai-service
+
+poetry install          # install deps
+just init               # generate .env.dev and config.yaml
+just up                 # start Qdrant + supporting containers
+just start              # run the FastAPI service locally
+
+just test               # run all tests
+just down               # stop containers
+```
+
+API docs are available at `http://localhost:5556` when running locally.
+
+---
+
+## wren-engine (Java/Rust)
+
+The Java legacy engine lives inside `wren-engine/wren-engine-47ca29ebba291100ba5d70ce1790f9887eaed7a0/wren-core-legacy/`.
+
+```bash
+# Run a specific Java test
+cd wren-engine/wren-engine-47ca29ebba291100ba5d70ce1790f9887eaed7a0/wren-core-legacy
+mvn test -Dtest=TestOracleFetchSyntax
+
+# Run all tests
+mvn test
+```
+
+---
+
+## Architecture: Request Flow
+
+```
+Browser → wren-ui (Next.js + Apollo GraphQL)
+               ↓
+         wren-ai-service (FastAPI)
+          ├── Qdrant (vector search for schema/SQL)
+          └── LLM (text-to-SQL, chart gen, etc.)
+               ↓
+         wren-engine (Java — MDL semantic SQL rewriting)
+               ↓
+         ibis-server (Python — executes SQL on data source)
+               ↓
+         Oracle / PostgreSQL / etc.
+```
+
+### wren-ai-service Internal Structure
+
+The AI service has four layers (defined in `wren-ai-service/src/`):
+
+1. **API routers** (`web/v1/routers/`) — FastAPI endpoints. All heavy ops use `background_tasks`; clients poll for completion.
+2. **Services** (`web/v1/services/`) — Business logic composition (e.g., `AskService`, `ChartService`).
+3. **Pipelines** (`pipelines/`) — Hamilton DAG-based RAG pipelines, split into `indexing/`, `retrieval/`, and `generation/`.
+4. **Providers** (`providers/`) — Adapters for LLMs, embedders, Qdrant, and the Wren engine.
+
+Startup wires everything in `globals.py` → `create_service_container()`.
+
+### wren-ui Internal Structure
+
+- `src/apollo/server/` — GraphQL server (resolvers, services, repositories)
+- `src/apollo/client/graphql/` — Generated Apollo client hooks (from `yarn generate-gql`)
+- `src/components/pages/home/promptThread/` — Chat/query UI components
+- `src/pages/api/` — Next.js API routes (including `v1/geocode.ts`, `v1/export_csv.ts`)
+- `src/apollo/server/backgrounds/` — Background polling trackers for async AI tasks
+
+---
+
+## KDAPT-Specific Features
+
+### Smart Charts ("New Charts")
+
+A parallel chart system alongside upstream's Vega-Lite charts. Key files:
+
+- **AI**: `wren-ai-service/src/pipelines/generation/new_chart_generation.py` and `new_chart_adjustment.py`
+- **AI routers**: `wren-ai-service/src/web/v1/routers/new_chart.py` and `new_chart_adjustment.py`
+- **UI component**: `wren-ui/src/components/pages/home/promptThread/NewChartAnswer.tsx`
+- **UI chart renderer**: `wren-ui/src/components/pages/home/promptThread/VisxSmartChart.tsx`
+- **DB schema**: `wren-ui/migrations/20260214100000_add_new_chart_detail_to_thread_response.js` (adds `new_chart_detail` column)
+
+The pipeline returns ECharts `option` JSON plus optional `geo_mapping` for geographic data. The UI handles geo point and choropleth resolution via `/api/v1/geocode`.
+
+### Externalized Prompts System
+
+All LLM system prompts live in `prompts/generation/` as `.txt` files and are hot-mounted into the container. Edit `.txt` files and restart the service (or set `PROMPT_RELOAD_ALWAYS=true` in env to skip restarts during development).
+
+Pattern for adding a new prompt to a pipeline:
+
+```python
+from src.utils.prompt_loader import load_prompt
+
+_FALLBACK = """..."""  # hardcoded backup
+
+system_prompt = load_prompt("generation/my_prompt_system.txt", fallback=_FALLBACK)
+```
+
+The `prompt-edit` service (port 8081) provides a browser UI for editing these files live.
+
+### Oracle Support
+
+Custom Oracle patches applied to `wren-engine`. The key fixes are in:
+
+- `ibis-server/app/model/metadata/oracle.py` — Oracle metadata queries
+- `wren-core-legacy/.../sqlrewrite/WrenPlanner.java` — SQL transformation logging
+- `prompts/generation/sql/text_to_sql_rules.txt` — Oracle-specific SQL rules for the LLM
+
+See `ORACLE_NESTED_SELECT_FIX.md` and `ORACLE_FIX_SUMMARY_V2.md` for current status.
+
+---
+
+## Important Configuration Notes
+
+- `docker/config.yaml` — LLM provider and pipeline config for the AI service
+- `docker/.env` — Ports, API keys, platform settings
+- The AI service source (`wren-ai-service/src`) is **hot-mounted** in Docker, so Python code changes are reflected without rebuild. Restart the container to pick up changes.
+- Prompt files (`prompts/`) are also hot-mounted. With `PROMPT_RELOAD_ALWAYS=true`, prompts reload on every request.
+- Setting `PROMPT_LOG_ENABLED=true` and `PROMPT_LOG_DIR` in the AI service env logs all LLM prompts/responses to disk.
+- **Drilldown / Full Report row cache** (`fullReportRowsCache` in `wren-ui/src/apollo/server/services/askingService.ts`) holds the up-to-25,000-row result set **in-process, in-memory** keyed by `responseId`. It is **single-replica only** — scaling `wren-ui` horizontally makes each replica keep its own copy (SQL re-runs per replica). Cap is `MAX_FULL_REPORT_ROWS` (default 25000); TTL is `FULL_REPORT_CACHE_TTL_MS` (env, ms, default 10 min). The rows are never persisted to a DB — only drilldown *config* lives in `thread_response.drill_down_detail`. Opening a **saved** drilldown restores the saved pivot config via `restoreThreadResponseDrillDown` (pure DB write, no LLM call).

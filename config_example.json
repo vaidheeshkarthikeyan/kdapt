@@ -1,0 +1,5 @@
+{
+  "user": "YOUR_DB_USER",
+  "password": "YOUR_DB_PASSWORD",
+  "dsn": "HOSTNAME:1521/SERVICE_NAME"
+}

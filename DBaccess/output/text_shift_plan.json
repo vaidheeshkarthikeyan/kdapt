@@ -1,0 +1,853 @@
+{
+  "database": "KDAPT_AX2014_DB_v2",
+  "generated_at": "2026-05-18T21:58:07Z",
+  "shift_years": 12,
+  "columns": [
+    {
+      "schema": "AX_DB",
+      "table": "CURRENCY",
+      "column": "MODIFIEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 348,
+      "real": 6,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2014-01-18"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceJour",
+      "column": "INVOICEDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "11/25/2012 12:00:00 AM",
+        "11/25/2012 12:00:00 AM",
+        "11/25/2012 12:00:00 AM"
+      ],
+      "non_null": 878,
+      "real": 878,
+      "unparseable": 0,
+      "min": "2011-01-15",
+      "max": "2014-01-17"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceJour",
+      "column": "DUEDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "12/25/2012 12:00:00 AM",
+        "12/25/2012 12:00:00 AM",
+        "11/25/2012 12:00:00 AM"
+      ],
+      "non_null": 878,
+      "real": 878,
+      "unparseable": 0,
+      "min": "2011-01-15",
+      "max": "2014-02-16"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceJour",
+      "column": "CASHDISCDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 878,
+      "real": 50,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2013-01-13"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceJour",
+      "column": "DOCUMENTDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 878,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceJour",
+      "column": "FIXEDDUEDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 878,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceJour",
+      "column": "RECEIPTDATECONFIRMED_ES",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 878,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceJour",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 878,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceJour",
+      "column": "CASHDISCBASEDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 878,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceJour",
+      "column": "MODIFIEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "11/25/2012 12:29:02 PM",
+        "11/25/2012 12:29:03 PM",
+        "11/25/2012 12:29:04 PM"
+      ],
+      "non_null": 878,
+      "real": 878,
+      "unparseable": 0,
+      "min": "2011-01-15",
+      "max": "2014-01-17"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "CustInvoiceJour",
+      "column": "CREATEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "11/25/2012 12:29:02 PM",
+        "11/25/2012 12:29:03 PM",
+        "11/25/2012 12:29:03 PM"
+      ],
+      "non_null": 878,
+      "real": 878,
+      "unparseable": 0,
+      "min": "2011-01-15",
+      "max": "2014-01-17"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventLocation",
+      "column": "MODIFIEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 22,
+      "real": 5,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2014-04-07"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventLocation",
+      "column": "CREATEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 22,
+      "real": 4,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2014-02-07"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTable",
+      "column": "MODIFIEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/6/2009 3:27:55 PM",
+        "1/6/2009 3:29:12 PM",
+        "11/2/2012 3:43:10 PM"
+      ],
+      "non_null": 107,
+      "real": 107,
+      "unparseable": 0,
+      "min": "2009-01-06",
+      "max": "2014-05-02"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "InventTable",
+      "column": "CREATEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "9/27/2012 7:33:55 AM",
+        "9/20/2012 11:32:44 AM",
+        "9/20/2012 12:34:34 PM"
+      ],
+      "non_null": 107,
+      "real": 107,
+      "unparseable": 0,
+      "min": "2012-09-20",
+      "max": "2014-05-02"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "ACKNOWLEDGEMENTDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 15068,
+      "unparseable": 0,
+      "min": "2011-01-01",
+      "max": "2014-02-27"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "TRANSDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 15068,
+      "unparseable": 0,
+      "min": "2011-01-01",
+      "max": "2014-02-27"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "DOCUMENTDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 4047,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2012-12-31"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "DUE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM",
+        "12/15/2011 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 10356,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2014-01-21"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "DATECASHDISC",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 1,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2012-11-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "LOADINGDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "FILECREATED",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 1732,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2012-12-14"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "LASTTRANSFERRED",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "11/30/2012 12:00:00 AM",
+        "11/30/2012 12:00:00 AM",
+        "11/30/2012 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 9163,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2012-12-31"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "TRANSFERREDON",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 96,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2012-11-29"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "IMPORTDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "INVOICERELEASEDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "REVERSEDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "RELEASEDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "LEDGERJOURNALDLVDATE_ES",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "CORRECTEDINVOICEDATE_RU",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "VATDUEDATE_W",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 1,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2012-10-22"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "CASHDISCBASEDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "RECEIPTDATE_W",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 15068,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "LedgerJournalTrans",
+      "column": "MODIFIEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "11/30/2012 11:36:27 PM",
+        "11/30/2012 11:36:27 PM",
+        "11/30/2012 11:36:27 PM"
+      ],
+      "non_null": 15068,
+      "real": 15068,
+      "unparseable": 0,
+      "min": "2012-11-26",
+      "max": "2014-02-27"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceTrans",
+      "column": "INVOICEDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM"
+      ],
+      "non_null": 5478,
+      "real": 5478,
+      "unparseable": 0,
+      "min": "2011-01-01",
+      "max": "2014-01-17"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceTrans",
+      "column": "TAX1099DATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 5478,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceTrans",
+      "column": "INVENTDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM",
+        "5/13/2012 12:00:00 AM"
+      ],
+      "non_null": 5478,
+      "real": 5478,
+      "unparseable": 0,
+      "min": "2011-01-01",
+      "max": "2014-01-17"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceTrans",
+      "column": "CREDITNOTEDATE_IN",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 5478,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceTrans",
+      "column": "INTRASTATFULFILLMENTDATE_HU",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 5478,
+      "real": 0,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "1900-01-01"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceTrans",
+      "column": "MODIFIEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "11/28/2012 3:47:35 PM",
+        "11/28/2012 3:47:35 PM",
+        "11/28/2012 3:47:35 PM"
+      ],
+      "non_null": 5478,
+      "real": 5478,
+      "unparseable": 0,
+      "min": "2012-11-25",
+      "max": "2014-01-17"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "VendInvoiceTrans",
+      "column": "CREATEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "11/28/2012 3:47:34 PM",
+        "11/28/2012 3:47:34 PM",
+        "11/28/2012 3:47:34 PM"
+      ],
+      "non_null": 5478,
+      "real": 5478,
+      "unparseable": 0,
+      "min": "2012-11-25",
+      "max": "2014-01-17"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSPickingRoute",
+      "column": "STARTDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM"
+      ],
+      "non_null": 60,
+      "real": 58,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2014-01-14"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSPickingRoute",
+      "column": "ENDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM",
+        "12/13/2012 9:45:19 AM"
+      ],
+      "non_null": 60,
+      "real": 55,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2014-01-14"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSPickingRoute",
+      "column": "ACTIVATIONDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "12/13/2012 9:44:32 AM",
+        "12/13/2012 9:44:32 AM",
+        "12/13/2012 9:44:32 AM"
+      ],
+      "non_null": 60,
+      "real": 60,
+      "unparseable": 0,
+      "min": "2012-12-13",
+      "max": "2014-01-14"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSPickingRoute",
+      "column": "DLVDATE",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "12/15/2012 12:00:00 AM",
+        "12/15/2012 12:00:00 AM",
+        "12/15/2012 12:00:00 AM"
+      ],
+      "non_null": 60,
+      "real": 60,
+      "unparseable": 0,
+      "min": "2012-12-15",
+      "max": "2014-01-14"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSPickingRoute",
+      "column": "MODIFIEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 60,
+      "real": 1,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2014-01-14"
+    },
+    {
+      "schema": "AX_DB",
+      "table": "WMSPickingRoute",
+      "column": "CREATEDDATETIME",
+      "is_date": true,
+      "format": "%m/%d/%Y %I:%M:%S %p",
+      "reason": "",
+      "sample": [
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM",
+        "1/1/1900 12:00:00 AM"
+      ],
+      "non_null": 60,
+      "real": 1,
+      "unparseable": 0,
+      "min": "1900-01-01",
+      "max": "2014-01-14"
+    }
+  ]
+}

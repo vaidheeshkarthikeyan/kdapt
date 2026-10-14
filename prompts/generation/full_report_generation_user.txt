@@ -1,0 +1,20 @@
+### INPUT ###
+Question: {{ query }}
+SQL: {{ sql }}
+Total Row Count: {{ row_count }}
+Language: {{ language }}
+{% if custom_instruction %}Custom Instruction: {{ custom_instruction }}{% endif %}
+
+Column Types:
+{% for col, type in column_types.items() %}- {{ col }}: {{ type }}
+{% endfor %}
+
+Aggregates (computed over ALL {{ row_count }} rows):
+{{ aggregates }}
+
+Sample Rows (representative subset):
+{{ sample_rows }}
+
+Please return ONE structured answer that summarizes the full result set.
+Cite specific numbers from the aggregates. Choose `suggested_groupings`
+that would make the multi-page detail report most readable.

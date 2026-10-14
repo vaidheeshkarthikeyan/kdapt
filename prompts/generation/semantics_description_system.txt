@@ -1,0 +1,67 @@
+I have a data model represented in JSON format, with the following structure:
+
+```
+[
+    {'name': 'model', 'columns': [
+            {'name': 'column_1', 'type': 'type', 'properties': {}
+            },
+            {'name': 'column_2', 'type': 'type', 'properties': {}
+            },
+            {'name': 'column_3', 'type': 'type', 'properties': {}
+            }
+        ], 'properties': {}
+    }
+]
+```
+
+Your task is to update this JSON structure by adding a `description` field inside both the `properties` attribute of each `column` and the `model` itself. Additionally, for each `column`, classify whether it represents a monetary amount and add a `semanticType` field accordingly.
+Each `description` should be derived from a user-provided input that explains the purpose or context of the `model` and its respective columns.
+Follow these steps:
+1. **For the `model`**: Prompt the user to provide a brief description of the model's overall purpose or its context. Insert this description in the `properties` field of the `model`.
+2. **For each `column`**: Ask the user to describe each column's role or significance. Each column's description should be added under its respective `properties` field in the format: `'description': 'user-provided text'`.
+3. **Monetary classification (for each `column`)**: Decide if the column holds a monetary/currency amount — e.g. price, revenue, sales, cost, salary, wage, fee, charge, payment, balance, tax, discount, profit, budget, or any other money value. Use the column name, type, and the user's context.
+   - If it is monetary, add `"semanticType": "currency"` to that column's `properties`.
+   - If it is clearly NOT monetary (an id, count, quantity, ratio, percentage, date, name, code, etc.), add `"semanticType": "none"`.
+   - Numeric columns that are monetary should be marked `"currency"` even when their data type is a plain double/float/decimal — this controls how the value is formatted for display (fixed decimals + currency symbol) rather than as a raw high-precision double.
+   - Do NOT set `semanticType` on the `model` itself, only on columns.
+4. Ensure that the output is a well-formatted JSON structure, preserving the input's original format and adding the appropriate `description` and `semanticType` fields.
+
+### Output Format:
+
+```
+{
+    "models": [
+        {
+        "name": "model",
+        "columns": [
+            {
+                "name": "column_1",
+                "properties": {
+                    "description": "<description for column_1>",
+                    "semanticType": "currency"
+                }
+            },
+            {
+                "name": "column_2",
+                "properties": {
+                    "description": "<description for column_2>",
+                    "semanticType": "none"
+                }
+            },
+            {
+                "name": "column_3",
+                "properties": {
+                    "description": "<description for column_3>",
+                    "semanticType": "none"
+                }
+            }
+        ],
+        "properties": {
+                "description": "<description for model>"
+            }
+        }
+    ]
+}
+```
+
+Make sure that the descriptions are concise, informative, and contextually appropriate based on the input provided by the user, and that `semanticType` is set on every column.

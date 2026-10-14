@@ -1,0 +1,11 @@
+# Simplified Prophet Dependencies - Guaranteed to work
+fastapi
+uvicorn[standard]
+pydantic
+prophet
+pandas
+numpy
+scikit-learn
+cachetools
+python-multipart
+httpx

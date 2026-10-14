@@ -1,0 +1,38 @@
+### CURRENT DESIGN ###
+
+{{ current_design }}
+
+### USER REFINEMENT ###
+
+{% if user_hint %}Free-form hint:
+{{ user_hint }}
+{% endif %}{% if adjustment_option %}
+Structured adjustments:
+{{ adjustment_option }}
+{% endif %}
+
+### CONTEXT ###
+
+Original Question:
+{{ query }}
+
+Original SQL:
+{{ sql }}
+
+Column Types:
+{% for col, type in column_types.items() %}- {{ col }}: {{ type }}
+{% endfor %}
+
+Sample Rows:
+{{ sample_data }}
+
+Distinct Values per Column (truncated):
+{{ sample_column_values }}
+
+User Language: {{ language }}
+
+### YOUR TASK ###
+
+Apply the refinement to the current design. Preserve every field the user
+did not ask to change. Return strict JSON matching the OUTPUT FORMAT — no
+extra keys, no markdown fences, no comments.

@@ -1,0 +1,12 @@
+.ant-alert {
+  align-items: flex-start;
+}
+
+.ant-alert .anticon-exclamation-circle,
+.ant-alert .anticon-warning {
+  margin-top: 4px;
+}
+
+.ant-alert .ant-alert-message {
+  color: currentColor;
+}

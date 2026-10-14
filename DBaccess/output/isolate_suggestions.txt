@@ -1,0 +1,187 @@
+====================================================================================================
+  ISOLATE-CONNECTION SUGGESTIONS  (32 isolates)
+====================================================================================================
+
+
+[AX_DB.ASSETCONDITION]   (6 cols)
+    Likely PK   : CONDITION  distinct=4/4 rows  dtype=character varying
+    No candidate referrers found in other tables.
+
+[AX_DB.ASSETLOCATION]   (7 cols)
+    Likely PK   : LOCATION  distinct=11/11 rows  dtype=character varying
+    SUGGESTED JOINS (high/medium-confidence):
+      [medium] AX_DB.AssetTable.LOCATION                                  overlap=0/0  reason=exact-name-match
+
+[AX_DB.ASSETPROPERTYGROUP]   (6 cols)
+    Likely PK   : ASSETPROPERTYGROUP  distinct=8/8 rows  dtype=character varying
+    No candidate referrers found in other tables.
+
+[AX_DB.AssetLedger]   (9 cols)
+    Likely PK   : POSTINGPROFILE  distinct=1/1 rows  dtype=character varying
+    SUGGESTED JOINS (high/medium-confidence):
+      [high  ] AX_DB.AssetBook.POSTINGPROFILE                             overlap=1/1  reason=exact-name-match
+      [high  ] AX_DB.AssetTrans.POSTINGPROFILE                            overlap=1/1  reason=exact-name-match
+      [medium] AX_DB.SalesQuotationTable.POSTINGPROFILE                   overlap=0/0  reason=exact-name-match
+    Partial-overlap candidates (low confidence):
+      [low   ] AX_DB.LedgerJournalTrans.POSTINGPROFILE                    overlap=1/2  reason=exact-name-match
+
+[AX_DB.AssetTable]   (98 cols)
+    No key-like column identified - skip.
+
+[AX_DB.BudgetSource]   (18 cols)
+    Likely PK   : SOURCEDOCUMENTLINE  distinct=103703/119293 rows  dtype=bigint
+    SUGGESTED JOINS (high/medium-confidence):
+      [medium] AX_DB.VendInvoiceTrans.SOURCEDOCUMENTLINE                  overlap=5323/5478  reason=exact-name-match
+      [medium] AX_DB.PurchReqLine.SOURCEDOCUMENTLINE                      overlap=0/0  reason=exact-name-match
+    Partial-overlap candidates (low confidence):
+      [low   ] AX_DB.PurchLine.SOURCEDOCUMENTLINE                         overlap=345/496  reason=exact-name-match
+
+[AX_DB.CURRENCY]   (18 cols)
+    Likely PK   : SYMBOL  distinct=3/5 rows  dtype=character varying
+    SUGGESTED JOINS (high/medium-confidence):
+      [medium] AX_DB.PurchReqLine.CURRENCYCODE                            overlap=0/0  reason=contains-table-name('CURRENCY')
+      [medium] AX_DB.SalesQuotationLine.CURRENCYCODE                      overlap=0/0  reason=contains-table-name('CURRENCY')
+      [medium] AX_DB.SalesQuotationTable.CURRENCYCODE                     overlap=0/0  reason=contains-table-name('CURRENCY')
+
+[AX_DB.DATAAREA]   (8 cols)
+    Likely PK   : ID  distinct=24/26 rows  dtype=character varying
+    SUGGESTED JOINS (high/medium-confidence):
+      [high  ] AX_DB.CustInvoiceJour.INTERCOMPANYCOMPANYID                overlap=1/1  reason=ends-with('ID')
+      [medium] AX_DB.AssetTable.ASSETID                                   overlap=0/0  reason=ends-with('ID')
+      [medium] AX_DB.ECORESPRODUCTTRANSLATION.LANGUAGEID                  overlap=0/0  reason=ends-with('ID')
+      [medium] AX_DB.PurchReqLine.ITEMID                                  overlap=0/0  reason=ends-with('ID')
+      [medium] AX_DB.PurchReqLine.INVENTDIMID                             overlap=0/0  reason=ends-with('ID')
+      [medium] AX_DB.PurchReqLine.LINEREFID                               overlap=0/0  reason=ends-with('ID')
+      [medium] AX_DB.PurchReqLine.ASSETGROUPDATAAREA                      overlap=0/0  reason=contains-table-name('DATAAREA')
+      [medium] AX_DB.PurchReqLine.INVENTDIMIDDATAAREA                     overlap=0/0  reason=contains-table-name('DATAAREA')
+      [medium] AX_DB.PurchReqLine.ITEMIDDATAAREA                          overlap=0/0  reason=contains-table-name('DATAAREA')
+      [medium] AX_DB.PurchReqLine.PURCHIDDATAAREA                         overlap=0/0  reason=contains-table-name('DATAAREA')
+      [medium] AX_DB.PurchReqLine.TAXGROUPDATAAREA                        overlap=0/0  reason=contains-table-name('DATAAREA')
+      [medium] AX_DB.PurchReqLine.VENDACCOUNTDATAAREA                     overlap=0/0  reason=contains-table-name('DATAAREA')
+    Partial-overlap candidates (low confidence):
+      [low   ] AX_DB.BudgetTransactionHeader.BUDGETMODELDATAAREAID        overlap=6/9  reason=ends-with('ID')
+      [low   ] AX_DB.CustPackingSlipJour.INTERCOMPANYCOMPANYID            overlap=1/2  reason=ends-with('ID')
+      [low   ] AX_DB.SalesTable.INTERCOMPANYCOMPANYID                     overlap=1/2  reason=ends-with('ID')
+
+[AX_DB.DirAddressBookPartyAllView]   (7 cols)
+    Likely PK   : PARTY  distinct=1557/1894 rows  dtype=bigint
+    SUGGESTED JOINS (high/medium-confidence):
+      [high  ] AX_DB.DirPartyView.PARTY                                   overlap=232/232  reason=exact-name-match
+      [high  ] AX_DB.VendTable.PARTY                                      overlap=47/47  reason=exact-name-match
+      [high  ] AX_DB.CustTable.PARTY                                      overlap=37/37  reason=exact-name-match
+      [high  ] AX_DB.ProjFundingSource.PARTY                              overlap=5/5  reason=exact-name-match
+
+[AX_DB.DirPartyView]   (7 cols)
+    Likely PK   : PARTY  distinct=232/237 rows  dtype=bigint
+    SUGGESTED JOINS (high/medium-confidence):
+      [high  ] AX_DB.VendTable.PARTY                                      overlap=47/47  reason=exact-name-match
+      [high  ] AX_DB.CustTable.PARTY                                      overlap=37/37  reason=exact-name-match
+      [high  ] AX_DB.ProjFundingSource.PARTY                              overlap=5/5  reason=exact-name-match
+
+[AX_DB.DlvTerm]   (15 cols)
+    Likely PK   : CODE  distinct=8/15 rows  dtype=character varying
+    SUGGESTED JOINS (high/medium-confidence):
+      [high  ] AX_DB.WMSPickingRoute.DLVTERMID                            overlap=2/2  reason=contains-table-name('DLVTERM')
+      [medium] AX_DB.AssetTable.BARCODE                                   overlap=0/0  reason=ends-with('CODE')
+      [medium] AX_DB.PurchReqLine.CURRENCYCODE                            overlap=0/0  reason=ends-with('CODE')
+      [medium] AX_DB.SalesQuotationLine.CURRENCYCODE                      overlap=0/0  reason=ends-with('CODE')
+      [medium] AX_DB.SalesQuotationTable.CURRENCYCODE                     overlap=0/0  reason=ends-with('CODE')
+
+[AX_DB.ECORESPRODUCTTRANSLATION]   (8 cols)
+    No key-like column identified - skip.
+
+[AX_DB.EXCHANGERATETYPE]   (5 cols)
+    No key-like column identified - skip.
+
+[AX_DB.EcoResAttribute]   (6 cols)
+    Likely PK   : ATTRIBUTETYPE  distinct=102/193 rows  dtype=bigint
+    No candidate referrers found in other tables.
+
+[AX_DB.EcoResCategoryHierarchy]   (9 cols)
+    Likely PK   : HIERARCHYMODIFIER  distinct=2/11 rows  dtype=integer
+    No candidate referrers found in other tables.
+
+[AX_DB.FiscalCalendar]   (7 cols)
+    Likely PK   : CALENDARID  distinct=8/8 rows  dtype=character varying
+
+[AX_DB.GeneralJournalEntry]   (23 cols)
+    Likely PK   : SUBLEDGERVOUCHER  distinct=60100/77034 rows  dtype=character varying
+    No candidate referrers found in other tables.
+
+[AX_DB.HcmWorker]   (9 cols)
+    Likely PK   : PERSON  distinct=652/652 rows  dtype=bigint
+    No candidate referrers found in other tables.
+
+[AX_DB.InventBuyerGroup]   (6 cols)
+    Likely PK   : GROUP_  distinct=3/4 rows  dtype=integer
+    No candidate referrers found in other tables.
+
+[AX_DB.LedgerChartOfAccounts]   (6 cols)
+    Likely PK   : MAINACCOUNTFORMATMASK  distinct=3/11 rows  dtype=character varying
+    No candidate referrers found in other tables.
+
+[AX_DB.LedgerEntryJournal]   (5 cols)
+    Likely PK   : JOURNALNUMBER  distinct=14435/16875 rows  dtype=character varying
+
+[AX_DB.PurchReqLine]   (107 cols)
+    No key-like column identified - skip.
+
+[AX_DB.PurchReqTable]   (27 cols)
+    No key-like column identified - skip.
+
+[AX_DB.SalesQuotationLine]   (127 cols)
+    No key-like column identified - skip.
+
+[AX_DB.SalesQuotationTable]   (115 cols)
+    No key-like column identified - skip.
+
+[AX_DB.TaxGroupHeading]   (23 cols)
+    Likely PK   : TAXGROUP  distinct=41/41 rows  dtype=character varying
+    SUGGESTED JOINS (high/medium-confidence):
+      [high  ] AX_DB.CustInvoiceJour.TAXGROUP                             overlap=16/16  reason=exact-name-match
+      [high  ] AX_DB.CustInvoiceTrans.TAXGROUP                            overlap=16/16  reason=exact-name-match
+      [high  ] AX_DB.CustTable.TAXGROUP                                   overlap=16/16  reason=exact-name-match
+      [high  ] AX_DB.SalesLine.TAXGROUP                                   overlap=16/16  reason=exact-name-match
+      [high  ] AX_DB.SalesTable.TAXGROUP                                  overlap=16/16  reason=exact-name-match
+      [high  ] AX_DB.PurchLine.TAXGROUP                                   overlap=5/5  reason=exact-name-match
+      [high  ] AX_DB.PurchTable.TAXGROUP                                  overlap=5/5  reason=exact-name-match
+      [high  ] AX_DB.VendInvoiceTrans.TAXGROUP                            overlap=5/5  reason=exact-name-match
+      [high  ] AX_DB.VendTable.TAXGROUP                                   overlap=5/5  reason=exact-name-match
+      [high  ] AX_DB.LedgerJournalTrans.TAXGROUP                          overlap=3/3  reason=exact-name-match
+      [medium] AX_DB.PurchReqLine.TAXGROUP                                overlap=0/0  reason=exact-name-match
+      [medium] AX_DB.SalesQuotationLine.TAXGROUP                          overlap=0/0  reason=exact-name-match
+    Partial-overlap candidates (low confidence):
+      [low   ] AX_DB.VendInvoiceJour.TAXGROUP                             overlap=5/6  reason=exact-name-match
+
+[AX_DB.TaxItemGroupHeading]   (10 cols)
+    Likely PK   : TAXITEMGROUP  distinct=8/8 rows  dtype=character varying
+    SUGGESTED JOINS (high/medium-confidence):
+      [high  ] AX_DB.VendInvoiceTrans.TAXITEMGROUP                        overlap=6/6  reason=exact-name-match
+      [high  ] AX_DB.CustInvoiceTrans.TAXITEMGROUP                        overlap=4/4  reason=exact-name-match
+      [high  ] AX_DB.PurchLine.TAXITEMGROUP                               overlap=4/4  reason=exact-name-match
+      [high  ] AX_DB.LedgerJournalTrans.TAXITEMGROUP                      overlap=3/3  reason=exact-name-match
+      [medium] AX_DB.PurchReqLine.TAXITEMGROUP                            overlap=0/0  reason=exact-name-match
+      [medium] AX_DB.SalesQuotationLine.TAXITEMGROUP                      overlap=0/0  reason=exact-name-match
+    Partial-overlap candidates (low confidence):
+      [low   ] AX_DB.SalesLine.TAXITEMGROUP                               overlap=4/5  reason=exact-name-match
+
+[AX_DB.UNITOFMEASURE]   (8 cols)
+    Likely PK   : SYMBOL  distinct=79/128 rows  dtype=character varying
+
+[AX_DB.VendLedgerAccounts]   (17 cols)
+    Likely PK   : CLEARINGLEDGERDIMENSION  distinct=4/9 rows  dtype=bigint
+    No candidate referrers found in other tables.
+
+[AX_DB.WHSInventStatus]   (9 cols)
+    Likely PK   : INVENTSTATUSID  distinct=2/2 rows  dtype=character varying
+    Partial-overlap candidates (low confidence):
+      [low   ] AX_DB.InventDim.INVENTSTATUSID                             overlap=1/2  reason=exact-name-match
+      [low   ] AX_DB.InventSite.DEFAULTINVENTSTATUSID                     overlap=1/2  reason=ends-with('INVENTSTATUSID')
+
+[AX_DB.WorkCalendarTable]   (8 cols)
+    Likely PK   : CALENDARID  distinct=4/4 rows  dtype=character varying
+    SUGGESTED JOINS (high/medium-confidence):
+      [high  ] AX_DB.CustTable.SALESCALENDARID                            overlap=2/2  reason=ends-with('CALENDARID')
+
+[AX_DB.ecoresproducttranslation]   (0 cols)
+    No key-like column identified - skip.

@@ -1,0 +1,211 @@
+# KDAPT retrieval-quality test set — KDAPT_AX2014_DB_v2
+#
+# Authored 2026-05-11 from the FK groupings in DBaccess/output/v2_groupings.txt.
+# Ground truth (required_tables) is the minimal table set needed to answer the
+# question; optional_tables are tables a reasonable retriever might also include
+# without being "wrong" (used to soften the precision metric).
+#
+# Tiers (by approximate join breadth, not difficulty of the SQL itself):
+#   easy        1-3  tables  -- single-table or one direct FK
+#   medium      4-7  tables  -- header/line + a few lookups
+#   hard        8-15 tables  -- multi-domain join
+#   very_hard   20+  tables  -- the "Customer 360" / "ops dashboard" class
+#                              this is the >=40-table ambition
+
+[meta]
+dataset_id    = "ax2014_v1"
+database      = "KDAPT_AX2014_DB_v2"
+created       = "2026-05-11"
+source        = "DBaccess/output/v2_groupings.txt"
+description   = "Hand-curated AX2014 retrieval-quality test set for the KDAPT WrenAI fork."
+# Stripped from retrieved-table names during comparison. wren-engine joins
+# schema and table with an underscore (e.g. "AX_DB_CustTable" appears in
+# `retrieved_tables`). CLI --schema-prefix overrides this.
+schema_prefix = "AX_DB_"
+
+# ----------------------------------------------------------------------------
+# EASY TIER  (1-3 tables)
+# ----------------------------------------------------------------------------
+
+[[questions]]
+id              = "q01"
+tier            = "easy"
+domain          = "Customer Master"
+question        = "List every customer master record we have."
+required_tables = ["CustTable"]
+optional_tables = []
+notes           = "Trivial single-table. Embedding must surface CustTable."
+
+[[questions]]
+id              = "q02"
+tier            = "easy"
+domain          = "Inventory Master"
+question        = "List every item in the inventory item master with its primary identifying columns."
+required_tables = ["InventTable"]
+optional_tables = []
+notes           = "Single-table baseline. Rephrased on 2026-05-11 from 'Show the inventory item catalog.' — original was classified as GENERAL by intent classifier."
+
+[[questions]]
+id              = "q03"
+tier            = "easy"
+domain          = "Vendor Master"
+question        = "List vendor groups along with the master vendors that belong to each group."
+required_tables = ["VendGroup", "VendTable"]
+optional_tables = []
+notes           = "Two-table direct FK. Tests pair recall."
+
+[[questions]]
+id              = "q04"
+tier            = "easy"
+domain          = "Banking"
+question        = "Show all the bank accounts we maintain."
+required_tables = []
+optional_tables = ["BankGroup"]
+notes           = "Single primary table; BankGroup is isolated in the FK graph but plausibly cited."
+
+[[questions]]
+id              = "q05"
+tier            = "easy"
+domain          = "HR"
+question        = "List employees and the work calendar each one follows."
+required_tables = ["HcmWorker", "WorkCalendarTable"]
+optional_tables = []
+notes           = "Two-table join through the InventTable component."
+
+# ----------------------------------------------------------------------------
+# MEDIUM TIER  (4-7 tables)
+# ----------------------------------------------------------------------------
+
+[[questions]]
+id              = "q06"
+tier            = "medium"
+domain          = "Sales Order Performance"
+question        = "Show sales orders with their line items, the customer who placed them, and the item being sold."
+required_tables = ["SalesTable", "SalesLine", "CustTable", "InventTable"]
+optional_tables = ["CustGroup"]
+notes           = "Classic header/line + two lookups."
+
+[[questions]]
+id              = "q07"
+tier            = "medium"
+domain          = "Procurement"
+question        = "List purchase orders with the vendor, the items purchased, and the payment terms agreed."
+required_tables = ["PurchTable", "PurchLine", "VendTable", "InventTable", "PAYMTERM"]
+optional_tables = ["VendGroup"]
+notes           = "Header/line + vendor + item + terms."
+
+[[questions]]
+id              = "q08"
+tier            = "medium"
+domain          = "Customer Invoicing"
+question        = "Show customer invoices with their invoice lines, the customer, and the tax groups applied."
+required_tables = ["CustInvoiceJour", "CustInvoiceTrans", "CustTable", "TaxGroupHeading", "TaxItemGroupHeading"]
+optional_tables = ["CustGroup", "PAYMTERM"]
+notes           = "Header/line + tax pair."
+
+[[questions]]
+id              = "q09"
+tier            = "medium"
+domain          = "Vendor Payables"
+question        = "Show the open vendor balances with aging — which vendors owe what and how old."
+required_tables = ["VendTable"]
+optional_tables = ["VendGroup", "VendTransOpen30Jan26"]
+notes           = "VendTrans and VendTransOpen are isolated in the FK graph -- pure embedding play, no graph help possible."
+
+[[questions]]
+id              = "q10"
+tier            = "medium"
+domain          = "Inventory Movement"
+question        = "List inventory journals with the item details and the underlying inventory transactions."
+required_tables = ["InventJournalTable", "InventJournalTrans", "InventTable", "InventTrans"]
+optional_tables = ["InventSum", "InventDimCombination"]
+notes           = "Inventory subgraph."
+
+[[questions]]
+id              = "q11"
+tier            = "medium"
+domain          = "Fixed Assets"
+question        = "Show fixed asset transactions with their depreciation books and ledger postings."
+required_tables = ["AssetTable"]
+optional_tables = ["AssetDepBook", "HcmWorker"]
+notes           = "Spans InventTable component (AssetTable) and AssetTrans component -- two FK islands."
+
+# ----------------------------------------------------------------------------
+# HARD TIER  (8-15 tables)
+# ----------------------------------------------------------------------------
+
+[[questions]]
+id              = "q12"
+tier            = "hard"
+domain          = "Order Fulfillment & Logistics"
+question        = "Trace sales orders end-to-end: from the order header, lines, customer, packing slip headers and lines, through warehouse picking and shipment, including item details."
+required_tables = ["SalesTable", "SalesLine", "CustTable", "CustPackingSlipJour", "CustPackingSlipTrans", "InventTable", "WMSOrderTrans", "WMSPickingRoute", "WMSShipment"]
+optional_tables = ["CustGroup", "InventDimCombination", "InventLocation", "WMSLocation"]
+notes           = "Sales-to-ship chain; multiple sub-systems."
+
+[[questions]]
+id              = "q13"
+tier            = "hard"
+domain          = "Procurement End-to-End"
+question        = "For each purchase order, return the order header and lines, the vendor master and group, the packing-slip receipt header and lines, the vendor invoice header and lines, the items purchased, the applicable tax groups and item-tax groups, the payment terms, and the payment mode."
+required_tables = ["PurchTable", "PurchLine", "VendTable", "VendGroup", "VendPackingSlipJour", "VendPackingSlipTrans", "VendInvoiceJour", "VendInvoiceTrans", "InventTable", "TaxGroupHeading", "TaxItemGroupHeading", "PAYMTERM", "VendPaymModeTable"]
+optional_tables = []
+notes           = "13 tables across procurement subgraph. Rephrased on 2026-05-11 with imperative 'For each X, return ...' phrasing — original noun-phrase was classified as GENERAL."
+
+[[questions]]
+id              = "q14"
+tier            = "hard"
+domain          = "Customer Invoicing & AR"
+question        = "Customer AR with everything: invoices and lines, all customer transactions including open balances and settlements, payment mode, packing slips, with tax and payment terms."
+required_tables = ["CustInvoiceJour", "CustInvoiceTrans", "CustTable", "CustTrans", "CustPaymModeTable", "CustPackingSlipJour", "CustPackingSlipTrans", "PAYMTERM", "TaxGroupHeading"]
+optional_tables = ["CustGroup", "TaxItemGroupHeading", "CustTransCashDisc", "PaymSched"]
+notes           = "CustTransOpen, CustSettlement, PAYMTERM are FK isolates relative to CustTrans -- embedding-only recall."
+
+[[questions]]
+id              = "q15"
+tier            = "hard"
+domain          = "Banking"
+question        = "Bank operations report: bank accounts and their transactions, cheque payments, transaction types, plus the vendor banking relationships."
+required_tables = ["BankTransType", "VendBankAccount", "VendTable"]
+optional_tables = ["BankGroup", "CURRENCY"]
+notes           = "Bank component (3 tables) + Vendor link. BankGroup is isolated."
+
+[[questions]]
+id              = "q16"
+tier            = "hard"
+domain          = "Open AR (narrow)"
+question        = "What is the open accounts receivable balance for each customer?"
+required_tables = ["CustTable", "CustTrans"]
+optional_tables = ["CustGroup", "CURRENCY"]
+notes           = "PRECISION STRESS: AR sounds broad but the correct join is narrow. A naive retriever will pull dozens of customer-adjacent tables -- this question should reward precision."
+
+# ----------------------------------------------------------------------------
+# VERY HARD TIER  (20+ tables -- the >=40-table ambition)
+# ----------------------------------------------------------------------------
+
+[[questions]]
+id              = "q17"
+tier            = "very_hard"
+domain          = "Customer 360"
+question        = "Build a complete customer 360 report: customer master and group, every kind of customer transaction (invoices header and lines, packing slips header and lines, all customer trans, open balances, settlements, payments mode), all their sales orders and lines and quotations, the items on those orders, project funding the customer is tied to, the workers assigned, warehouse activity for their orders, plus the tax groups, payment terms, and work calendars in effect."
+required_tables = ["CustTable", "CustGroup", "CustTrans", "CustInvoiceJour", "CustInvoiceTrans", "CustPackingSlipJour", "CustPackingSlipTrans", "CustPaymModeTable", "SalesTable", "SalesLine", "SalesQuotationTable", "InventTable", "InventTrans", "ProjTable", "ProjFundingSource", "HcmWorker", "WMSOrderTrans", "WMSPickingRoute", "WMSShipment", "PAYMTERM", "TaxGroupHeading", "TaxItemGroupHeading", "WorkCalendarTable"]
+optional_tables = ["SalesQuotationLine", "InventSum", "InventDimCombination", "ProjCategory", "ProjCostTrans", "CustTransCashDisc", "PaymSched"]
+notes           = "25-table report. Will fail under top_k=10 today."
+
+[[questions]]
+id              = "q18"
+tier            = "very_hard"
+domain          = "Vendor 360"
+question        = "For each vendor, return the vendor master and group, every vendor transaction (invoice header and lines, packing slip header and lines, vendor trans, open balances, settlements, payment mode), the bank account details including cheque payments and transaction types, every purchase order header and line with the items purchased, the ledger postings, the applicable tax groups and item-tax groups, the payment terms, and the workers handling them."
+required_tables = ["VendTable", "VendGroup", "VendInvoiceJour", "VendInvoiceTrans", "VendPackingSlipJour", "VendPackingSlipTrans", "VendPaymModeTable", "VendBankAccount", "BankTransType", "PurchTable", "PurchLine", "InventTable", "LedgerJournalTable", "LedgerJournalTrans", "PAYMTERM", "TaxGroupHeading", "TaxItemGroupHeading", "HcmWorker"]
+optional_tables = ["BankGroup", "VendLedger", "VendLedgerAccounts", "MainAccount"]
+notes           = "24-table report mirroring q17 but vendor-side. Rephrased on 2026-05-11 with imperative 'For each vendor, return ...' phrasing — original noun-phrase was classified as GENERAL."
+
+[[questions]]
+id              = "q19"
+tier            = "very_hard"
+domain          = "Operations Dashboard (InventTable component)"
+question        = "For every inventory item, return: the item master, all inventory transactions and summary and journals and item dimensions; every sales order header and line and quotation header; every purchase order header and line; all customer invoices and packing slips with their lines; all vendor invoices and packing slips with their lines; the masters and groups for both customers and vendors; the vendor bank accounts; the payment terms and tax groups (item and header); the warehouse orders, picking routes, and shipments; the production orders; the BOMs; the fixed asset master; the project funding and master; the workers; the bank transaction types; the ledger journal headers and lines; the customer payment mode and vendor payment mode; the customer transactions; and the work calendars."
+required_tables = ["BOMTable", "BankTransType", "CustGroup", "CustInvoiceJour", "CustInvoiceTrans", "CustTable", "CustPackingSlipJour", "CustPackingSlipTrans", "CustPaymModeTable", "CustTrans", "AssetTable", "HcmWorker", "InventDimCombination", "InventTable", "InventJournalTable", "InventJournalTrans", "InventSum", "InventTrans", "LedgerJournalTable", "LedgerJournalTrans", "PAYMTERM", "ProdTable", "ProjFundingSource", "ProjTable", "PurchLine", "PurchTable", "SalesLine", "SalesTable", "SalesQuotationTable", "TaxGroupHeading", "TaxItemGroupHeading", "VendBankAccount", "VendGroup", "VendInvoiceJour", "VendInvoiceTrans", "VendPackingSlipJour", "VendPackingSlipTrans", "VendPaymModeTable", "VendTable", "WMSOrderTrans", "WMSPickingRoute", "WMSShipment", "WorkCalendarTable"]
+optional_tables = []
+notes           = "THE 43-TABLE GOAL. Exactly Component 1 from v2_groupings.txt. Rephrased on 2026-05-11 with imperative 'For every X, return ...' phrasing — original 'I need a dashboard...' was classified as GENERAL."

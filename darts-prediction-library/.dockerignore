@@ -1,0 +1,14 @@
+output/
+sample_data/*.csv
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.git
+.gitignore
+README.md

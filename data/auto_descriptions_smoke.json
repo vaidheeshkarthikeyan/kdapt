@@ -1,0 +1,7 @@
+{
+  "AX_DB_ASSETCONDITION": "Master list of asset condition codes describing the status or state of fixed assets.",
+  "AX_DB_ASSETLOCATION": "Asset location master records defining physical or logical locations where fixed assets are stored or used.",
+  "AX_DB_ASSETGROUP": "Asset groups master defining categories of fixed assets with attributes like capitalization thresholds, asset types, replacement cost factors, and insurance value factors.",
+  "AX_DB_ASSETPROPERTYGROUP": "Asset property groups defining categories or sets of attributes for fixed assets.",
+  "AX_DB_ASSETMAJORTYPE": "Asset major types represent categories of fixed assets used for classification and reporting purposes."
+}

@@ -1,0 +1,728 @@
+{
+  "target_db": "KDAPT_AX2014_DB_v2",
+  "completed_at": "2026-05-09T20:21:32Z",
+  "tables": {
+    "AX_DB.ASSETCONDITION": {
+      "method": "bulk",
+      "inserted": 4,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.ASSETLOCATION": {
+      "method": "bulk",
+      "inserted": 11,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.ASSETMAJORTYPE": {
+      "method": "bulk",
+      "inserted": 11,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.ASSETPROPERTYGROUP": {
+      "method": "bulk",
+      "inserted": 8,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.AssetBookTable": {
+      "method": "bulk",
+      "inserted": 10,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.AssetDepBook": {
+      "method": "bulk",
+      "inserted": 84,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.AssetLedger": {
+      "method": "bulk",
+      "inserted": 1,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.AssetTable": {
+      "method": "bulk",
+      "inserted": 0,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.BOMTable": {
+      "method": "bulk",
+      "inserted": 42,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.BankAccountTable": {
+      "method": "bulk",
+      "inserted": 5,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.BankGroup": {
+      "method": "bulk",
+      "inserted": 4,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.BankTransType": {
+      "method": "bulk",
+      "inserted": 24,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.BudgetModel": {
+      "method": "bulk",
+      "inserted": 5,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.BudgetSource": {
+      "method": "bulk",
+      "inserted": 119293,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.BudgetTransactionHeader": {
+      "method": "bulk",
+      "inserted": 97,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.BudgetTransactionLine": {
+      "method": "bulk",
+      "inserted": 13723,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CURRENCY": {
+      "method": "bulk",
+      "inserted": 348,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustLedger": {
+      "method": "bulk",
+      "inserted": 4,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustSettlement": {
+      "method": "bulk",
+      "inserted": 1882,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustTransCashDisc": {
+      "method": "bulk",
+      "inserted": 244,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustTransOpen": {
+      "method": "bulk",
+      "inserted": 147,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustVendItemGroup": {
+      "method": "bulk",
+      "inserted": 2,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.DATAAREA": {
+      "method": "bulk",
+      "inserted": 26,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.DIMENSIONATTRIBUTEVALUESET": {
+      "method": "bulk",
+      "inserted": 2327,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.DLVMODE": {
+      "method": "bulk",
+      "inserted": 18,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.DimensionAttributeSet": {
+      "method": "bulk",
+      "inserted": 33,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.DimensionAttributeValueCombination": {
+      "method": "bulk",
+      "inserted": 46803,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.DirAddressBookPartyAllView": {
+      "method": "bulk",
+      "inserted": 1894,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.DirPartyView": {
+      "method": "bulk",
+      "inserted": 237,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.DlvTerm": {
+      "method": "bulk",
+      "inserted": 15,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.ECORESPRODUCTTRANSLATION": {
+      "method": "bulk",
+      "inserted": 1,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.EXCHANGERATETYPE": {
+      "method": "bulk",
+      "inserted": 10,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.EcoResAttribute": {
+      "method": "bulk",
+      "inserted": 193,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.EcoResAttributeValue": {
+      "method": "bulk",
+      "inserted": 20628,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.EcoResCategory": {
+      "method": "bulk",
+      "inserted": 549,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.EcoResCategoryHierarchy": {
+      "method": "bulk",
+      "inserted": 11,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.EcoResProduct": {
+      "method": "bulk",
+      "inserted": 5622,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.EcoResProductAttributeValue": {
+      "method": "bulk",
+      "inserted": 5853,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.EcoResProductCategory": {
+      "method": "bulk",
+      "inserted": 1252,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.FiscalCalendar": {
+      "method": "bulk",
+      "inserted": 8,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.FiscalCalendarPeriod": {
+      "method": "bulk",
+      "inserted": 1764,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.FiscalCalendarYear": {
+      "method": "bulk",
+      "inserted": 123,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.GeneralJournalEntry": {
+      "method": "bulk",
+      "inserted": 77034,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.HcmWorker": {
+      "method": "bulk",
+      "inserted": 652,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.InventBuyerGroup": {
+      "method": "bulk",
+      "inserted": 4,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.InventDim": {
+      "method": "bulk",
+      "inserted": 473,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.InventJournalTable": {
+      "method": "bulk",
+      "inserted": 53,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.InventLocation": {
+      "method": "bulk",
+      "inserted": 22,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.InventSite": {
+      "method": "bulk",
+      "inserted": 7,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.InventTable": {
+      "method": "bulk",
+      "inserted": 107,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.LEDGER": {
+      "method": "bulk",
+      "inserted": 24,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.LedgerChartOfAccounts": {
+      "method": "bulk",
+      "inserted": 11,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.LedgerEntryJournal": {
+      "method": "bulk",
+      "inserted": 16875,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.LedgerJournalName": {
+      "method": "bulk",
+      "inserted": 51,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.LedgerJournalTable": {
+      "method": "bulk",
+      "inserted": 569,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.MainAccount": {
+      "method": "bulk",
+      "inserted": 4014,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.MainAccountCategory": {
+      "method": "bulk",
+      "inserted": 219,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.PAYMTERM": {
+      "method": "bulk",
+      "inserted": 20,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.PaymSched": {
+      "method": "bulk",
+      "inserted": 4,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.PriceDiscGroup": {
+      "method": "bulk",
+      "inserted": 62,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.ProjCategory": {
+      "method": "bulk",
+      "inserted": 14,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.ProjInvoiceTable": {
+      "method": "bulk",
+      "inserted": 181,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.PurchReqLine": {
+      "method": "bulk",
+      "inserted": 0,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.PurchReqTable": {
+      "method": "bulk",
+      "inserted": 0,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.SalesQuotationLine": {
+      "method": "bulk",
+      "inserted": 0,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.SalesQuotationTable": {
+      "method": "bulk",
+      "inserted": 0,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.SourceDocumentHeader": {
+      "method": "bulk",
+      "inserted": 52067,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.SourceDocumentLine": {
+      "method": "bulk",
+      "inserted": 1246013,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.SuppItemGroup": {
+      "method": "bulk",
+      "inserted": 6,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.TaxGroupHeading": {
+      "method": "bulk",
+      "inserted": 41,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.TaxItemGroupHeading": {
+      "method": "bulk",
+      "inserted": 8,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.UNITOFMEASURE": {
+      "method": "bulk",
+      "inserted": 128,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendLedger": {
+      "method": "bulk",
+      "inserted": 4,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendLedgerAccounts": {
+      "method": "bulk",
+      "inserted": 9,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendSettlement": {
+      "method": "bulk",
+      "inserted": 7143,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendTrans": {
+      "method": "bulk",
+      "inserted": 4605,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendTransOpen30Jan26": {
+      "method": "bulk",
+      "inserted": 86,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.WHSInventStatus": {
+      "method": "bulk",
+      "inserted": 2,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.WMSLocation": {
+      "method": "bulk",
+      "inserted": 1734,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.WMSPickingRoute": {
+      "method": "bulk",
+      "inserted": 60,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.WorkCalendarTable": {
+      "method": "bulk",
+      "inserted": 4,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.ecoresproducttranslation": {
+      "method": "individual",
+      "inserted": 0,
+      "rejected": 1,
+      "by_class": {
+        "SyntaxError": 1
+      }
+    },
+    "AX_DB.ASSETGROUP": {
+      "method": "bulk",
+      "inserted": 8,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.AssetBook": {
+      "method": "bulk",
+      "inserted": 84,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.AssetTrans": {
+      "method": "bulk",
+      "inserted": 1485,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.BankAccountTrans": {
+      "method": "bulk",
+      "inserted": 13007,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.BankChequePaymTrans": {
+      "method": "bulk",
+      "inserted": 492,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustGroup": {
+      "method": "bulk",
+      "inserted": 13,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustPaymModeTable": {
+      "method": "bulk",
+      "inserted": 9,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.InventDimCombination": {
+      "method": "bulk",
+      "inserted": 70,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.InventJournalTrans": {
+      "method": "bulk",
+      "inserted": 502,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.InventSum": {
+      "method": "bulk",
+      "inserted": 284,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.InventTrans": {
+      "method": "bulk",
+      "inserted": 11465,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.ProdTable": {
+      "method": "bulk",
+      "inserted": 219,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.ProjCostTrans": {
+      "method": "bulk",
+      "inserted": 144,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendGroup": {
+      "method": "bulk",
+      "inserted": 10,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendPackingSlipTrans": {
+      "method": "bulk",
+      "inserted": 440,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendPaymModeTable": {
+      "method": "bulk",
+      "inserted": 8,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendTransOpen": {
+      "method": "individual",
+      "inserted": 86,
+      "rejected": 47,
+      "by_class": {
+        "NotNullViolation": 47
+      }
+    },
+    "AX_DB.WMSOrderTrans": {
+      "method": "bulk",
+      "inserted": 170,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.WMSShipment": {
+      "method": "bulk",
+      "inserted": 60,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustTable": {
+      "method": "bulk",
+      "inserted": 37,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.LedgerJournalTrans": {
+      "method": "bulk",
+      "inserted": 15068,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendTable": {
+      "method": "bulk",
+      "inserted": 48,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustTrans": {
+      "method": "bulk",
+      "inserted": 1965,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.ProjFundingSource": {
+      "method": "bulk",
+      "inserted": 181,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.ProjTable": {
+      "method": "bulk",
+      "inserted": 180,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.PurchLine": {
+      "method": "bulk",
+      "inserted": 496,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.PurchTable": {
+      "method": "bulk",
+      "inserted": 38,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.SalesTable": {
+      "method": "bulk",
+      "inserted": 919,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendBankAccount": {
+      "method": "bulk",
+      "inserted": 3,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendInvoiceJour": {
+      "method": "bulk",
+      "inserted": 621,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendPackingSlipJour": {
+      "method": "bulk",
+      "inserted": 45,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustInvoiceJour": {
+      "method": "bulk",
+      "inserted": 878,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustInvoiceTrans": {
+      "method": "bulk",
+      "inserted": 7382,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustPackingSlipJour": {
+      "method": "bulk",
+      "inserted": 2140,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.CustPackingSlipTrans": {
+      "method": "bulk",
+      "inserted": 7415,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.SalesLine": {
+      "method": "bulk",
+      "inserted": 7678,
+      "rejected": 0,
+      "by_class": {}
+    },
+    "AX_DB.VendInvoiceTrans": {
+      "method": "bulk",
+      "inserted": 5478,
+      "rejected": 0,
+      "by_class": {}
+    }
+  },
+  "totals": {
+    "inserted": 1714750,
+    "rejected": 48
+  }
+}

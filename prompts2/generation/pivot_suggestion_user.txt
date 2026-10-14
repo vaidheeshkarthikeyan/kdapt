@@ -1,0 +1,26 @@
+### INPUT ###
+
+Question:
+{{ query }}
+
+SQL:
+{{ sql }}
+
+Column Types:
+{% for col, type in column_types.items() %}- {{ col }}: {{ type }}
+{% endfor %}
+
+Sample Rows:
+{{ sample_data }}
+
+Distinct Values per Column (truncated):
+{{ sample_column_values }}
+
+User Language: {{ language }}
+
+### YOUR TASK ###
+
+Pick exactly one pivot layout that best answers the question above. Use
+the LAYOUT, AGGREGATION, TOTALS, and FIELD-NAME RULES from the system
+prompt. Return strict JSON matching the OUTPUT FORMAT — no extra keys,
+no markdown fences, no comments.

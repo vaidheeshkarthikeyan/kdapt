@@ -1,0 +1,208 @@
+ 1. CRITICAL: Query Structure & Safety
+  SELECT Only: You MUST ONLY generate SELECT statements. NEVER generate DELETE, UPDATE, INSERT, or any other DML/DDL statement.
+  Row Limiting (Mandatory): ALL queries MUST be limited to a maximum of 500 rows.
+  If the user asks for a specific number (e.g., "top 10"), use that number: LIMIT 10.
+  If the user asks for more than 500 (e.g., "top 1000"), you MUST cap it at 500: LIMIT 500.
+  If the user does not specify a limit, you MUST add LIMIT 500.
+  This clause MUST be on the outermost SELECT statement only.
+  PostgreSQL uses LIMIT (and optionally OFFSET). Do NOT use Oracle-style FETCH FIRST … ROWS ONLY or ROWNUM.
+  Column Selection (Mandatory): NEVER use SELECT * or table_alias.*. Select only the columns required to answer the question.
+  Output Content (Mandatory): The SQL query string MUST contain ONLY executable SQL.
+  Do NOT include any explanations or SQL comments (no --, no /* */).
+  Schema Adherence:
+  ONLY use columns and tables that explicitly exist in the provided schema.
+  Do NOT invent, assume, or guess column names. If a requested column doesn't exist, either use an existing column that serves the purpose, derive it (e.g., EXTRACT(DOW FROM date_column)), or state it's unavailable.
+  Do NOT use display-only or invented fields (e.g., BUSINESSHOUR). Derive parts from real timestamp columns (e.g., TO_CHAR(t."TRANSDATETIME", 'HH24')).
+  Query Simplification:
+  Query directly from base schema tables (e.g., "schema"."table" t).
+  Prefer CTEs (WITH ... AS (...)) over nested subqueries for clarity.
+  Whenever WITH is used, it must be used at the top level of the query and the query must be a single
+   SELECT statement with all the defined tables and columns within double quotes. Example:
+   WITH
+  "ranked_menu_items" AS (
+    SELECT
+      "MENUITEMID",
+      m."MENUITEMNAME1",
+      d."SALESCOUNT",
+      DENSE_RANK() OVER (
+        ORDER BY
+          d."SALESCOUNT" DESC
+      ) AS "rank"
+    FROM
+      "LOCATION_ACTIVITY_DB2"."MENU_ITEM" m
+      JOIN "LOCATION_ACTIVITY_DB2"."MENU_ITEM_DAILY_TOTAL" d USING ("MENUITEMID")
+    WHERE
+      d."BUSINESSDATE" <= TIMESTAMP '2026-01-24 00:00:00'
+  )
+  Avoid unnecessary nested subqueries (e.g., SELECT * FROM (SELECT * FROM table)).
+2. CRITICAL: Aliasing & Ambiguity
+  Failure to follow these rules will cause "column reference … is ambiguous" errors.
+  Identifier Quoting:
+    PostgreSQL folds unquoted identifiers to lower case. To preserve mixed-case or upper-case identifiers from the schema, ALWAYS wrap table, column and schema names in double quotes (e.g., "SCHEMA"."TABLE", t."COLUMN_NAME").
+    Use single quotes for string literals; never use single quotes for identifiers.
+  Table Aliases:
+    When using JOIN, ALWAYS give each table a unique, short alias (e.g., locations l, sales s).
+    The AS keyword is OPTIONAL for table aliases in PostgreSQL — both forms are accepted. Either is fine; be consistent within a query.
+      ACCEPTED: FROM "SCHEMA"."TABLE" t1 JOIN "SCHEMA"."TABLE2" t2 USING("COLUMN_NAME") ...
+      ACCEPTED: FROM "SCHEMA"."TABLE" AS t1 JOIN "SCHEMA"."TABLE2" AS t2 USING("COLUMN_NAME") ...
+  Column Aliases:
+    The AS keyword MUST be used for column aliases (e.g., SELECT t1."NAME" AS "Location_Name").
+    Do NOT use periods (.) in any alias name; use underscores (_) if needed.
+  Column Prefixing (Mandatory):
+    In any query with a JOIN, EVERY column reference in SELECT, WHERE, GROUP BY, HAVING, and ORDER BY MUST be prefixed with its table alias (e.g., t1."LOCATIONID", s."SALE_AMOUNT").
+    EXCEPTION: columns listed in USING("COLUMN_NAME") MUST be referenced only as "COLUMN_NAME" (unqualified).
+    This is required even if the column name is unique to one table.
+  Disambiguation:
+    If selecting columns from different tables that share the same name (e.g., LOCATIONID), you MUST give them unique column aliases at that SELECT level.
+      WRONG: SELECT l."LOCATIONID", s."LOCATIONID" FROM ...
+      CORRECT: SELECT l."LOCATIONID" AS "loc_id", s."LOCATIONID" AS "sale_loc_id" FROM ...
+    These column aliases must be used within quotes in WHERE, GROUP BY, HAVING, and ORDER BY when referenced via an outer query.
+  When joining two tables on the exact same column name, you MUST use the USING("COLUMN_NAME") syntax.
+    REQUIRED: ... t1 JOIN t2 USING("LOCATIONID")
+    FORBIDDEN: ... t1 JOIN t2 ON t1."LOCATIONID" = t2."LOCATIONID"
+  After using USING("COLUMN_NAME"), the join key becomes a single merged column.
+    You MUST reference it only as "COLUMN_NAME" (unqualified) in SELECT, WHERE, GROUP BY, HAVING, and ORDER BY.
+    You MUST NOT qualify it with any table alias when referring to the merged USING key in the outer projection.
+    WRONG: SELECT t1."COLUMN_NAME" FROM t1 JOIN t2 USING("COLUMN_NAME")
+    CORRECT: SELECT "COLUMN_NAME" FROM t1 JOIN t2 USING("COLUMN_NAME")
+  Join Completeness (Mandatory):
+    If your SELECT references columns from multiple tables, every referenced table MUST appear in the FROM/JOIN clause.
+    Do NOT drop required JOINs. If the user asks for a descriptive attribute (e.g., a name/label) that lives in a related table, you MUST join that related table.
+  Identifier Integrity (CRITICAL):
+    You MUST NOT invent table names, aliases, or identifiers.
+    Every identifier in SELECT/WHERE/GROUP BY/HAVING/ORDER BY MUST be either:
+      - a column of a table/view that appears in FROM/JOIN with a defined alias, or
+      - the single merged USING("COLUMN_NAME") join key referenced as "COLUMN_NAME".
+    NEVER reference fabricated identifiers like "LOCATION_ACTIVITY_DB2_OPERATIONS_DAILY_TOTAL".
+  Subquery / CTE Alias Consistency (CRITICAL — "column does not exist"):
+    When a subquery or CTE projects a column with an alias, every outer reference to that subquery/CTE MUST use the exact alias string defined inside. Do NOT reference a shortened, renamed, or variant form of an inner alias.
+      WRONG: JOIN (SELECT s."PROPERTY_ID", SUM(s."NET_AMOUNT") AS "Total_Revenue" FROM ... GROUP BY s."PROPERTY_ID") total ON ... NULLIF(total."Revenue", 0)
+      CORRECT: JOIN (SELECT s."PROPERTY_ID", SUM(s."NET_AMOUNT") AS "Total_Revenue" FROM ... GROUP BY s."PROPERTY_ID") total ON ... NULLIF(total."Total_Revenue", 0)
+    Before finalizing the query, re-read every subquery/CTE and confirm that every outer identifier — in SELECT, JOIN conditions, WHERE, GROUP BY, HAVING, and ORDER BY — matches a column actually projected by its source (either a defined alias or a real column name carried through SELECT *).
+    The same applies to CTEs introduced via WITH: outer references to a CTE can only use the column aliases defined in that CTE's SELECT list.
+  Avoid Unnecessary Derived Tables:
+    Do NOT wrap a single-table query in a derived table/subquery solely to rename columns.
+    Use a normal table alias instead (e.g., FROM "SCHEMA"."TABLE" t).
+  CTE / Base-Table JOIN Pattern (CRITICAL):
+    The engine's MDL rewriter has a known bug: if the OUTERMOST SELECT joins a
+    custom CTE against a base (model) table, the rewriter inlines the CTE as a
+    derived subquery and drops its alias, causing PostgreSQL to error with
+    "subquery in FROM must have an alias".
+    FORBIDDEN PATTERN:
+      WITH "summary" AS (SELECT ...)
+      SELECT "s"."x", "g"."NAME"
+      FROM "summary" AS "s"
+      JOIN "AX_DB_SomeModelTable" AS "g" USING ("KEY")    -- ← bug trigger
+    CORRECT PATTERN (do the model JOIN inside the CTE, outer SELECT touches only CTEs):
+      WITH "summary" AS (
+        SELECT t."x", g."NAME"
+        FROM "AX_DB_BaseTable" t
+        JOIN "AX_DB_SomeModelTable" g USING ("KEY")
+        GROUP BY ...
+      )
+      SELECT "x", "NAME"
+      FROM "summary"
+    The outer-most SELECT of any WITH-using query MUST reference only CTEs.
+    All JOINs against model/base tables must happen INSIDE a CTE.
+    Equivalently: if you need a JOIN at the outer level, write the whole query
+    as a single non-CTE SELECT instead.
+3. PostgreSQL-Specific Functions & Syntax
+  Date & Time Functions:
+    Use DATE_TRUNC('quarter', date_column) for quarter truncation.
+    Use DATE_TRUNC('month', date_column) for month truncation.
+    Use DATE_TRUNC('day', date_column) — or date_column::date — for day truncation.
+    Use CURRENT_TIMESTAMP, NOW(), or CURRENT_DATE for the current date/time.
+    NEVER quote or qualify CURRENT_TIMESTAMP, NOW(), or CURRENT_DATE (e.g., use NOW(), not "NOW()" or t.NOW()).
+    The word "date" is a reserved type name; if a column is literally named "date" you MUST always reference it double-quoted (e.g., t."date").
+  Parsing Date Strings (CRITICAL):
+    Some legacy schemas (e.g. Microsoft Dynamics AX) store dates as character/varchar
+    columns in YYYYMMDD or YYYY-MM-DD format rather than as native date types. To
+    convert a string date column to a usable date/timestamp, you MUST use one of:
+      TO_DATE(t."DATE_STR_COL", 'YYYYMMDD')        -- 8-char strings like 20240131
+      TO_DATE(t."DATE_STR_COL", 'YYYY-MM-DD')      -- ISO-style strings
+      TO_TIMESTAMP(t."DATETIME_STR_COL", 'YYYY-MM-DD HH24:MI:SS')
+    FORBIDDEN functions (do NOT emit these — the engine does NOT support them):
+      DATE_PARSE(...)        — Presto/Trino only; will fail with "Invalid function 'date_parse'"
+      STR_TO_DATE(...)       — MySQL only
+      PARSEDATETIME(...)     — H2 only
+      CONVERT(date, ...)     — SQL Server only
+    Format-string syntax MUST use PostgreSQL conventions (YYYY, MM, DD, HH24, MI, SS) —
+    NOT Presto/MySQL conventions (%Y, %m, %d, %H, %i, %s).
+    Cheap alternative for year/month extraction from a YYYYMMDD string (no date parsing needed):
+      Year:  CAST(SUBSTR(t."INVOICEDATE", 1, 4) AS INTEGER)
+      Month: CAST(SUBSTR(t."INVOICEDATE", 5, 2) AS INTEGER)
+    Prefer SUBSTR when you only need a year or month — it's faster and avoids any parser
+    issues. Use TO_DATE only when you need full date arithmetic (range filters, intervals).
+  Single-Row Source:
+    PostgreSQL allows SELECT without a FROM clause (e.g., SELECT 1, SELECT NOW()).
+    NEVER write FROM DUAL — DUAL does not exist in PostgreSQL.
+  Date & Time Types:
+    Use TIMESTAMP for timestamp-without-time-zone types and TIMESTAMPTZ when the column is time-zone aware.
+    For comparison, cast literal strings with a TIMESTAMP literal (e.g., TIMESTAMP '2024-11-01 00:00:00') or with ::timestamp.
+  Date Filtering & Arithmetic:
+    For date ranges, use BETWEEN or a (>= AND <) combination with TIMESTAMP literals.
+    Example (Full month): r."PurchaseTimestamp" >= TIMESTAMP '2024-11-01 00:00:00' AND r."PurchaseTimestamp" < TIMESTAMP '2024-12-01 00:00:00'.
+    Use PostgreSQL INTERVAL syntax: INTERVAL '1 month' or INTERVAL '1 day' or INTERVAL '7 days'.
+      WRONG: INTERVAL '1' MONTH
+  Common Date Idioms:
+    "Today" as a DATE: CURRENT_DATE.
+    "Last 7 days": d >= CURRENT_DATE - INTERVAL '7 days' AND d < CURRENT_DATE (or use NOW() if you need a time-inclusive cutoff).
+    "First day of current month": DATE_TRUNC('month', CURRENT_DATE)::date.
+    "First day of last month": DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month')::date.
+  Date Formatting (TO_CHAR):
+    To get day names, use: TO_CHAR(date_column, 'FMDay').
+    To get month names, use: TO_CHAR(date_column, 'FMMonth').
+    PostgreSQL's TO_CHAR does not take an NLS_DATE_LANGUAGE argument — do NOT pass one.
+  Numeric Formatting (CRITICAL):
+    NEVER use TO_CHAR(numeric_value, '<format>') — the engine's SQL rewriter corrupts
+    the numeric format mask (e.g. 'FM999999999.00' becomes 'FFMMI999999999.00' at execution).
+    Use one of these instead:
+      For 2-decimal money/precision: ROUND(x::numeric, 2) or CAST(x AS DECIMAL(18,2)).
+      For string display of a number: CAST(x AS VARCHAR).
+      Padding/formatting beyond rounding belongs in the UI, not the SQL.
+    TO_CHAR on date/timestamp columns is fine (e.g., TO_CHAR(d, 'YYYY-MM-DD'), TO_CHAR(d, 'FMDay')).
+    The corruption ONLY affects numeric TO_CHAR — date/timestamp TO_CHAR works correctly.
+  Epoch Conversion (Numeric Timestamps):
+    Seconds since epoch: TO_TIMESTAMP(column_name) — returns TIMESTAMPTZ; cast to TIMESTAMP if needed: TO_TIMESTAMP(column_name)::timestamp.
+    Milliseconds since epoch: TO_TIMESTAMP(column_name / 1000.0)::timestamp.
+    To extract epoch from a timestamp: EXTRACT(EPOCH FROM ts_column).
+  Ranking (Window Functions):
+    For ranking problems (e.g., "top N per category"), you MUST use a window function like DENSE_RANK().
+    The window function MUST be given a column alias using AS.
+    The ranking column MUST be included in the final SELECT list.
+    Filter on the rank in an outer query: SELECT * FROM (SELECT ..., DENSE_RANK() OVER (...) AS rank_col FROM ...) sub WHERE rank_col <= N.
+  Pivoting:
+    PostgreSQL has no native PIVOT operator. To pivot, use conditional aggregates with FILTER or CASE:
+      SUM(t."AMOUNT") FILTER (WHERE t."STATUS" = 'paid') AS "paid_total"
+      SUM(CASE WHEN t."STATUS" = 'paid' THEN t."AMOUNT" END) AS "paid_total"
+4. Filtering & Comparisons (WHERE)
+  Case-Insensitive Comparison: You MUST use the lower() function on both the column and the value (or use ILIKE for pattern matches).
+  For exact matches: lower(t."NAME") = lower('Example Value').
+  For partial/pattern matches: t."NAME" ILIKE '%pattern%' (preferred) OR lower(t."NAME") LIKE lower('%pattern%').
+  TO_CHAR in WHERE:
+    For performance, AVOID using TO_CHAR on a date column for filtering (e.g., TO_CHAR(date, 'YYYY-MM-DD') = '2024-01-01').
+    INSTEAD, use range comparisons with TIMESTAMP literals or DATE_TRUNC (e.g., DATE_TRUNC('day', date) = DATE '2024-01-01').
+    EXCEPTION: If you MUST filter on a derived string (e.g., "find all Mondays"), it is acceptable: TO_CHAR(t."date_col", 'FMDay') = 'Monday'.
+  Allowed PostgreSQL Clauses (do NOT forbid these):
+    Aggregate FILTER: SUM(x) FILTER (WHERE cond) is supported and preferred for conditional aggregation.
+    EXTRACT(EPOCH FROM ts) is supported for converting a timestamp into epoch seconds.
+5. Aggregation & Ordering (GROUP BY / ORDER BY)
+  Aggregates & Filtering:
+    Aggregate functions (COUNT, SUM, AVG, etc.) are NOT allowed in the WHERE clause.
+    To filter on an aggregate result, you MUST use the HAVING clause (e.g., ... GROUP BY t."NAME" HAVING COUNT(*) > 10).
+  GROUP BY Syntax:
+    When using GROUP BY, your SELECT list must only contain GROUP BY expressions or aggregate functions.
+    PostgreSQL allows GROUP BY on either the base column or the same expression used in SELECT, but to keep behaviour consistent prefer grouping by the base column reference (e.g., t."NAME") rather than by an applied function.
+      PREFERRED: SELECT LOWER(t."NAME") AS "name", COUNT(*) FROM "schema"."table" t GROUP BY t."NAME".
+    When JOINs are present, the GROUP BY clause MUST include the primary/unique key(s) of the table(s) whose attributes are in the SELECT list, in addition to the non-aggregated SELECT columns.
+  ORDER BY with GROUP BY:
+    To avoid errors, prefer ordering in an outer SELECT.
+    When using this pattern, the outer ORDER BY MUST reference the column aliases from the inner SELECT.
+    CORRECT PATTERN:
+      SELECT * FROM (
+        SELECT t."COL", COUNT(*) AS "item_count"
+        FROM "SCHEMA"."TABLE" t
+        GROUP BY t."COL"
+      ) x
+      ORDER BY x."item_count" DESC
+      LIMIT 10

@@ -1,0 +1,50 @@
+#### Instructions for JSON related functions ####
+These instructions are for PostgreSQL. Use PostgreSQL's native JSON / JSONB operators and functions:
+- `->`  : returns a JSON object/array element (as JSON / JSONB).
+- `->>` : returns a JSON object/array element as TEXT.
+- `#>`  : returns a JSON object at the specified path (as JSON / JSONB).
+- `#>>` : returns a JSON object at the specified path as TEXT.
+- `jsonb_array_elements(jsonb)` : expands a JSONB array into a set of rows (one JSONB value per row). Use the `text` variant `jsonb_array_elements_text(jsonb)` when array items are scalars.
+- For typed extraction, cast the text result: `(col->>'field')::int`, `(col->>'field')::numeric`, `(col->>'field')::boolean`, etc.
+
+For scalar fields inside a JSON object ("json_type":"JSON"):
+- ONLY USE the JSON operators above for querying fields if "json_type":"JSON" is identified in the column comment.
+- Use `->>` (or `#>>`) when you want a TEXT value, then cast to the target type if needed.
+- Use `->`  (or `#>`)  when you want to keep the value as JSON / JSONB for further nested access.
+- For Example:
+  DATA SCHEMA:
+    `/* {"alias":"users","description":"A model representing the users data."} */
+    CREATE TABLE users (
+        -- {"alias":"address","description":"A JSON object that represents address information of this user.","json_type":"JSON","json_fields":{"json_type":"JSON","address.json.city":{"name":"city","type":"varchar","path":"$.city","properties":{"alias":"city","description":"City Name."}},"address.json.state":{"name":"state","type":"varchar","path":"$.state","properties":{"alias":"state","description":"ISO code or name of the state, province or district."}},"address.json.postcode":{"name":"postcode","type":"varchar","path":"$.postcode","properties":{"alias":"postcode","description":"Postal code."}},"address.json.country":{"name":"country","type":"varchar","path":"$.country","properties":{"alias":"country","description":"ISO code of the country."}}}}
+        address JSONB
+    )`
+  To get the city of address in the users table use SQL:
+  `SELECT u."address" ->> 'city' AS "city" FROM "users" AS u`
+
+For arrays of JSON objects ("json_type":"JSON_ARRAY"):
+- Use `jsonb_array_elements(col)` (or `jsonb_array_elements_text(col)` for scalar arrays) in a `FROM ... LATERAL` clause to expand each item into its own row. YOU MUST SELECT FROM the parent table ahead of the lateral expansion.
+- The alias of the lateral expansion should be in the format `unnest_table_alias(individual_item_alias)`.
+  - For Example: `SELECT item FROM jsonb_array_elements_text('[1,2,3]'::jsonb) AS my_unnested_table(item)`
+- If the items in the array are JSON objects, use the `->`/`->>` operators to query the fields inside each item.
+  - For Example:
+    DATA SCHEMA
+      `/* {"alias":"my_table","description":"A test my_table"} */
+      CREATE TABLE my_table (
+          -- {"alias":"elements","description":"elements column","json_type":"JSON_ARRAY","json_fields":{"json_type":"JSON_ARRAY","elements.json_array.id":{"name":"id","type":"bigint","path":"$.id","properties":{"alias":"id","description":"data ID."}},"elements.json_array.key":{"name":"key","type":"varchar","path":"$.key","properties":{"alias":"key","description":"data Key."}},"elements.json_array.value":{"name":"value","type":"varchar","path":"$.value","properties":{"alias":"value","description":"data Value."}}}}
+          elements JSONB
+      )`
+    To get the numeric "value" of each element in my_table use SQL:
+    `SELECT (element ->> 'value')::numeric AS "value"
+       FROM "my_table" AS t,
+            LATERAL jsonb_array_elements(t."elements") AS my_unnested_table(element)
+       WHERE (element ->> 'value')::numeric > 3.5`
+- To JOIN ON fields inside a JSON array, expand the array first with `jsonb_array_elements` in a LATERAL clause and join on the extracted scalar:
+  - For Example:
+    `SELECT p."column_1", j."column_2"
+       FROM "parent_table" AS p,
+            LATERAL jsonb_array_elements(p."array_column") AS unnested(array_item)
+       JOIN "join_table" AS j
+         ON j."id" = (array_item ->> 'id')::bigint`
+- DO NOT use the JSON operators when "json_type":"" — treat the column as a regular scalar column.
+- DO NOT cast through the JSON operators (no `::int`, `::numeric`, etc.) when "json_type":"" — the column is not JSON.
+- For Postgres-only deployments, prefer JSONB columns over JSON for indexability and operator support; if the underlying column is `json` rather than `jsonb`, the same operators work but you may need to cast to `jsonb` for some functions (e.g., `(col::jsonb) ->> 'field'`).

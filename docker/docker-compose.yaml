@@ -1,0 +1,312 @@
+version: "3"
+
+volumes:
+  data:
+  kdapt_pgdata:
+
+networks:
+  wren:
+    driver: bridge
+
+services:
+  bootstrap:
+    image: ghcr.io/canner/wren-bootstrap:${WREN_BOOTSTRAP_VERSION}
+    restart: on-failure
+    platform: ${PLATFORM}
+    environment:
+      DATA_PATH: /app/data
+    volumes:
+      - data:/app/data
+    command: /bin/sh /app/init.sh
+
+  wren-engine:
+    image: ghcr.io/canner/wren-engine:${WREN_ENGINE_VERSION}
+    restart: on-failure
+    platform: ${PLATFORM}
+    expose:
+      - ${WREN_ENGINE_PORT}
+      - ${WREN_ENGINE_SQL_PORT}
+    ports:
+      - ${WREN_ENGINE_PORT}
+      - ${WREN_ENGINE_SQL_PORT}
+    volumes:
+      - data:/usr/src/app/etc
+      - ${PROJECT_DIR}/data:/usr/src/app/data
+    networks:
+      - wren
+    depends_on:
+      - bootstrap
+
+  ibis-server:
+    image: ghcr.io/canner/wren-engine-ibis:${IBIS_SERVER_VERSION}
+    restart: on-failure
+    platform: ${PLATFORM}
+    expose:
+      - ${IBIS_SERVER_PORT}
+    environment:
+      WREN_ENGINE_ENDPOINT: http://wren-engine:${WREN_ENGINE_PORT}
+      WREN_RAW_SQL_MODE: "true"
+      WREN_DISABLE_LIMIT: "true"
+    volumes:
+      - ${LOCAL_STORAGE:-.}:/usr/src/app/data
+      # KDAPT patch: fix mixed-type CASE in _formater that caused
+      # arrow-cast panic on DECIMAL result columns. Overlays only the
+      # single file; remove this mount if the upstream image is rebuilt
+      # with the fix baked in.
+      - ./patches/ibis/util.py:/app/app/util.py:ro
+      # KDAPT patch (2026-05-13): defensive Presto/MySQL -> PostgreSQL
+      # dialect rewrite at the v3 query entry. Translates DATE_PARSE,
+      # STR_TO_DATE, FORMAT_DATETIME, etc. before the wren-engine planner
+      # sees them. Idempotent; only fires when an offending function is
+      # detected. Remove this mount if the upstream image bakes in an
+      # equivalent translation layer.
+      - ./patches/ibis_v3_connector.py:/app/app/routers/v3/connector.py:ro
+      # KDAPT patch (2026-10-14): composite-FK discovery. Upstream paired FK
+      # columns by constraint name only, so a 3-column AX FK produced 9
+      # bogus relationships (BOOKID = DATAAREAID, ...). Patched query pairs
+      # columns by position and returns one constraint per FK with the full
+      # column lists (dto adds optional constraintColumns/constraintedColumns).
+      - ./patches/ibis/metadata_postgres.py:/app/app/model/metadata/postgres.py:ro
+      - ./patches/ibis/metadata_dto.py:/app/app/model/metadata/dto.py:ro
+    networks:
+      - wren
+
+  wren-ai-service:
+    build:
+      context: ../wren-ai-service
+      dockerfile: docker/Dockerfile
+    image: newmultimodel-wren-ai-service:local
+    restart: on-failure
+    platform: ${PLATFORM}
+    expose:
+      - ${WREN_AI_SERVICE_PORT}
+    ports:
+      - ${AI_SERVICE_FORWARD_PORT}:${WREN_AI_SERVICE_PORT}
+    environment:
+      # using PYTHONUNBUFFERED: 1 can fix this
+      PYTHONUNBUFFERED: 1
+      CONFIG_PATH: /app/config.yaml
+      PROMPT_LOG_DIR: /app/prompt-logs
+      PROMPT_LOG_ENABLED: "true"
+      PROMPT_LOG_CALL_SITES_ENABLED: "false"
+      PROMPT_RELOAD_ALWAYS: "false"
+      SKIP_TRANSPILE: "false"
+      PROMPTS_DIR: /etc/kdapt/prompts
+      PYTHONPATH: /app
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: "6333"
+      DARTS_PREDICTION_ENDPOINT: http://darts-prediction:${DARTS_PREDICTION_PORT:-8100}
+      IBIS_SERVER_ENDPOINT: http://ibis-server:${IBIS_SERVER_PORT}
+      # SQL-fetch timeout used by sql_executor in chart/forecast/full-report
+      # pipelines. Default upstream is 30s — too short for long-running
+      # queries. Override via the host's .env (or here) to raise it.
+      ENGINE_TIMEOUT: ${ENGINE_TIMEOUT:-180}
+    env_file:
+      - ./.env
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ../data:/app/data:ro
+      # Mount over /src as well as /app/src — sys.path resolves ''(cwd=/) before
+      # /app, so /src wins; without this overlay our edits would be ignored.
+      - ../wren-ai-service/src:/src:ro
+      - ../wren-ai-service/src:/app/src:ro
+      - ../prompts2:/etc/kdapt/prompts:ro
+      - ../prompt-logs:/app/prompt-logs
+    networks:
+      - wren
+    depends_on:
+      - qdrant
+      - darts-prediction
+
+  darts-prediction:
+    build:
+      context: ../darts-prediction-library
+      dockerfile: Dockerfile
+    image: newmultimodel-darts-prediction:local
+    restart: on-failure
+    platform: ${PLATFORM}
+    expose:
+      - ${DARTS_PREDICTION_PORT:-8100}
+    environment:
+      DARTS_LOG_LEVEL: INFO
+    networks:
+      - wren
+
+  qdrant:
+    image: qdrant/qdrant:v1.11.0
+    restart: on-failure
+    expose:
+      - 6333
+      - 6334
+    volumes:
+      - data:/qdrant/storage
+    networks:
+      - wren
+
+  postgres-kdapt:
+    image: postgres:14-alpine
+    restart: on-failure
+    platform: ${PLATFORM}
+    environment:
+      POSTGRES_USER: wrenai
+      POSTGRES_PASSWORD: kdapt
+      POSTGRES_DB: kdapt
+    volumes:
+      - kdapt_pgdata:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    networks:
+      - wren
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wrenai -d kdapt"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  kdapt-auth:
+    build:
+      context: ../kdapt-auth
+      dockerfile: Dockerfile
+    image: newmultimodel-kdapt-auth:local
+    restart: on-failure
+    platform: ${PLATFORM}
+    environment:
+      KDAPT_AUTH_DATABASE_URL: postgresql+asyncpg://wrenai:kdapt@postgres-kdapt:5432/kdapt
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ALGORITHM: HS256
+      JWT_EXPIRY_MINUTES: ${JWT_EXPIRY_MINUTES:-60}
+      KDAPT_AUTH_CORS_ORIGINS: ${KDAPT_AUTH_CORS_ORIGINS:-*}
+      KDAPT_AUTH_BOOTSTRAP_ADMIN_EMAIL: ${KDAPT_AUTH_BOOTSTRAP_ADMIN_EMAIL:-}
+      KDAPT_AUTH_BOOTSTRAP_ADMIN_PASSWORD: ${KDAPT_AUTH_BOOTSTRAP_ADMIN_PASSWORD:-}
+    expose:
+      - "8090"
+    ports:
+      - ${KDAPT_AUTH_FORWARD_PORT:-8090}:8090
+    networks:
+      - wren
+    depends_on:
+      - postgres-kdapt
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; urllib.request.urlopen('http://localhost:8090/healthz', timeout=3); sys.exit(0)\" || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  wren-ui:
+    build:
+      context: ../wren-ui
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_NEW_CHARTS_TAB_ENABLED: "true"
+        NEXT_PUBLIC_SMART_CHARTS_ENABLED: "true"
+        NEXT_PUBLIC_SMART_CHARTS_GEO_ENABLED: "true"
+        NEXT_PUBLIC_FORECAST_ENABLED: "true"
+        NEXT_PUBLIC_REPORT_TAB_ENABLED: "true"
+        NEXT_PUBLIC_REPORTS_TAB_ENABLED: "true"
+        NEXT_PUBLIC_FULL_REPORT_TAB_ENABLED: "true"
+        NEXT_PUBLIC_FULL_REPORTS_PAGE_ENABLED: "true"
+        NEXT_PUBLIC_DRILL_DOWN_ENABLED: "true"
+        NEXT_PUBLIC_DRILL_DOWNS_PAGE_ENABLED: "true"
+        NEXT_PUBLIC_AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
+        # Monetary "amount" columns render as fixed-decimal currency instead
+        # of raw 6–8 decimal doubles. Symbol/decimals are a global default;
+        # an explicit MDL/AI per-column classification overrides them.
+        NEXT_PUBLIC_AMOUNT_FORMAT_ENABLED: ${AMOUNT_FORMAT_ENABLED:-true}
+        NEXT_PUBLIC_DEFAULT_CURRENCY_SYMBOL: ${DEFAULT_CURRENCY_SYMBOL:-}
+        NEXT_PUBLIC_AMOUNT_DECIMALS: ${AMOUNT_DECIMALS:-2}
+        # Date/datetime columns (typed or string-derived) render with a
+        # configurable, timezone-safe format. DATE_SHOW_TIME governs whether
+        # timestamps include the time component.
+        NEXT_PUBLIC_DATE_FORMAT_ENABLED: ${DATE_FORMAT_ENABLED:-true}
+        NEXT_PUBLIC_DATE_FORMAT: ${DATE_FORMAT:-YYYY-MM-DD}
+        NEXT_PUBLIC_DATETIME_FORMAT: ${DATETIME_FORMAT:-YYYY-MM-DD HH:mm}
+        NEXT_PUBLIC_DATE_SHOW_TIME: ${DATE_SHOW_TIME:-false}
+    image: newmultimodel-wren-ui:local
+    restart: on-failure
+    platform: ${PLATFORM}
+    environment:
+      DB_TYPE: sqlite
+      # /app is the working directory in the container
+      SQLITE_FILE: /app/data/db.sqlite3
+      WREN_ENGINE_ENDPOINT: http://wren-engine:${WREN_ENGINE_PORT}
+      WREN_AI_ENDPOINT: http://wren-ai-service:${WREN_AI_SERVICE_PORT}
+      IBIS_SERVER_ENDPOINT: http://ibis-server:${IBIS_SERVER_PORT}
+      # this is for telemetry to know the model, i think ai-service might be able to provide a endpoint to get the information
+      GENERATION_MODEL: ${GENERATION_MODEL}
+      WREN_ENGINE_PORT: ${WREN_ENGINE_PORT}
+      WREN_AI_SERVICE_VERSION: ${WREN_AI_SERVICE_VERSION}
+      WREN_UI_VERSION: ${WREN_UI_VERSION}
+      WREN_ENGINE_VERSION: ${WREN_ENGINE_VERSION}
+      USER_UUID: ${USER_UUID}
+      POSTHOG_API_KEY: ${POSTHOG_API_KEY}
+      POSTHOG_HOST: ${POSTHOG_HOST}
+      TELEMETRY_ENABLED: ${TELEMETRY_ENABLED}
+      # client side
+      NEXT_PUBLIC_USER_UUID: ${USER_UUID}
+      NEXT_PUBLIC_POSTHOG_API_KEY: ${POSTHOG_API_KEY}
+      NEXT_PUBLIC_POSTHOG_HOST: ${POSTHOG_HOST}
+      NEXT_PUBLIC_TELEMETRY_ENABLED: ${TELEMETRY_ENABLED}
+      NEXT_PUBLIC_NEW_CHARTS_TAB_ENABLED: "true"
+      NEXT_PUBLIC_SMART_CHARTS_ENABLED: "true"
+      NEXT_PUBLIC_SMART_CHARTS_GEO_ENABLED: "true"
+      NEXT_PUBLIC_SMART_CHARTS_DEBUG: "true"
+      NEXT_PUBLIC_FORECAST_ENABLED: "true"
+      NEXT_PUBLIC_REPORT_TAB_ENABLED: "true"
+      NEXT_PUBLIC_FULL_REPORT_TAB_ENABLED: "true"
+      NEXT_PUBLIC_FULL_REPORTS_PAGE_ENABLED: "true"
+      NEXT_PUBLIC_DRILL_DOWN_ENABLED: "true"
+      NEXT_PUBLIC_DRILL_DOWNS_PAGE_ENABLED: "true"
+      NEXT_PUBLIC_AMOUNT_FORMAT_ENABLED: ${AMOUNT_FORMAT_ENABLED:-true}
+      NEXT_PUBLIC_DEFAULT_CURRENCY_SYMBOL: ${DEFAULT_CURRENCY_SYMBOL:-}
+      NEXT_PUBLIC_AMOUNT_DECIMALS: ${AMOUNT_DECIMALS:-2}
+      NEXT_PUBLIC_DATE_FORMAT_ENABLED: ${DATE_FORMAT_ENABLED:-true}
+      NEXT_PUBLIC_DATE_FORMAT: ${DATE_FORMAT:-YYYY-MM-DD}
+      NEXT_PUBLIC_DATETIME_FORMAT: ${DATETIME_FORMAT:-YYYY-MM-DD HH:mm}
+      NEXT_PUBLIC_DATE_SHOW_TIME: ${DATE_SHOW_TIME:-false}
+      # Hard cap on rows sent to the Full Report pipeline (UI table + AI
+      # service input). Override here to tune for server RAM / browser
+      # tolerance. Default 25000.
+      MAX_FULL_REPORT_ROWS: ${MAX_FULL_REPORT_ROWS:-25000}
+      DARTS_PREDICTION_ENDPOINT: http://darts-prediction:${DARTS_PREDICTION_PORT:-8100}
+      # Optional server-side geocoding country bias (ISO 3166-1 alpha-2, comma-separated)
+      # Example: "us" or "us,ca,mx"
+      SMART_CHARTS_GEOCODE_COUNTRY_BIAS: ${SMART_CHARTS_GEOCODE_COUNTRY_BIAS:-us,ca,mx}
+      EXPERIMENTAL_ENGINE_RUST_VERSION: ${EXPERIMENTAL_ENGINE_RUST_VERSION}
+      # configs
+      WREN_PRODUCT_VERSION: ${WREN_PRODUCT_VERSION}
+      # Auth integration — wren-ui calls Kdapt-Auth to verify JWTs and look
+      # up users. Required once AUTH_REQUIRED=true; otherwise UI runs in
+      # legacy single-user anonymous mode.
+      KDAPT_AUTH_ENDPOINT: http://kdapt-auth:8090
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
+      JWT_SECRET: ${JWT_SECRET}
+      NEXT_PUBLIC_AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
+      NEXT_PUBLIC_KDAPT_AUTH_ENDPOINT: http://localhost:${KDAPT_AUTH_FORWARD_PORT:-8090}
+    ports:
+      # HOST_PORT is the port you want to expose to the host machine
+      - ${HOST_PORT}:3000
+    volumes:
+      - data:/app/data
+    networks:
+      - wren
+    depends_on:
+      - wren-ai-service
+      - wren-engine
+      - kdapt-auth
+
+  prompt-edit:
+    build:
+      context: ../prompt-edit
+      dockerfile: Dockerfile
+    image: newmultimodel-prompt-edit:local
+    restart: on-failure
+    platform: ${PLATFORM}
+    environment:
+      PROMPTS_DIR: /srv
+    ports:
+      - ${PROMPT_EDIT_PORT:-8081}:8080
+    volumes:
+      # Make prompts editable from the web UI (read-write)
+      - ../prompts2:/srv:rw
+    networks:
+      - wren

@@ -1,0 +1,342 @@
+{
+  "generated": "2026-05-19T02:24:05.839376Z",
+  "database": "KDAPT_AX2014_DB_v2",
+  "columns": [
+    {
+      "col": "AX_DB.CURRENCY.MODIFIEDDATETIME",
+      "status": "ok",
+      "nonempty": 348,
+      "date_shaped": 348,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.CustInvoiceJour.INVOICEDATE",
+      "status": "ok",
+      "nonempty": 878,
+      "date_shaped": 878,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.CustInvoiceJour.DUEDATE",
+      "status": "ok",
+      "nonempty": 878,
+      "date_shaped": 878,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.CustInvoiceJour.CASHDISCDATE",
+      "status": "ok",
+      "nonempty": 878,
+      "date_shaped": 878,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.CustInvoiceJour.DOCUMENTDATE",
+      "status": "ok",
+      "nonempty": 878,
+      "date_shaped": 878,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.CustInvoiceJour.FIXEDDUEDATE",
+      "status": "ok",
+      "nonempty": 878,
+      "date_shaped": 878,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.CustInvoiceJour.RECEIPTDATECONFIRMED_ES",
+      "status": "ok",
+      "nonempty": 878,
+      "date_shaped": 878,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.CustInvoiceJour.INTRASTATFULFILLMENTDATE_HU",
+      "status": "ok",
+      "nonempty": 878,
+      "date_shaped": 878,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.CustInvoiceJour.CASHDISCBASEDATE",
+      "status": "ok",
+      "nonempty": 878,
+      "date_shaped": 878,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.CustInvoiceJour.MODIFIEDDATETIME",
+      "status": "ok",
+      "nonempty": 878,
+      "date_shaped": 878,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.CustInvoiceJour.CREATEDDATETIME",
+      "status": "ok",
+      "nonempty": 878,
+      "date_shaped": 878,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.InventLocation.MODIFIEDDATETIME",
+      "status": "ok",
+      "nonempty": 22,
+      "date_shaped": 22,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.InventLocation.CREATEDDATETIME",
+      "status": "ok",
+      "nonempty": 22,
+      "date_shaped": 22,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.InventTable.MODIFIEDDATETIME",
+      "status": "ok",
+      "nonempty": 107,
+      "date_shaped": 107,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.InventTable.CREATEDDATETIME",
+      "status": "ok",
+      "nonempty": 107,
+      "date_shaped": 107,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.ACKNOWLEDGEMENTDATE",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.TRANSDATE",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.DOCUMENTDATE",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.DUE",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.DATECASHDISC",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.LOADINGDATE",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.FILECREATED",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.LASTTRANSFERRED",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.TRANSFERREDON",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.IMPORTDATE",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.INVOICERELEASEDATE",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.REVERSEDATE",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.RELEASEDATE",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.LEDGERJOURNALDLVDATE_ES",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.CORRECTEDINVOICEDATE_RU",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.VATDUEDATE_W",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.CASHDISCBASEDATE",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.RECEIPTDATE_W",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.LedgerJournalTrans.MODIFIEDDATETIME",
+      "status": "ok",
+      "nonempty": 15068,
+      "date_shaped": 15068,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.VendInvoiceTrans.INVOICEDATE",
+      "status": "ok",
+      "nonempty": 5478,
+      "date_shaped": 5478,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.VendInvoiceTrans.TAX1099DATE",
+      "status": "ok",
+      "nonempty": 5478,
+      "date_shaped": 5478,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.VendInvoiceTrans.INVENTDATE",
+      "status": "ok",
+      "nonempty": 5478,
+      "date_shaped": 5478,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.VendInvoiceTrans.CREDITNOTEDATE_IN",
+      "status": "ok",
+      "nonempty": 5478,
+      "date_shaped": 5478,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.VendInvoiceTrans.INTRASTATFULFILLMENTDATE_HU",
+      "status": "ok",
+      "nonempty": 5478,
+      "date_shaped": 5478,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.VendInvoiceTrans.MODIFIEDDATETIME",
+      "status": "ok",
+      "nonempty": 5478,
+      "date_shaped": 5478,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.VendInvoiceTrans.CREATEDDATETIME",
+      "status": "ok",
+      "nonempty": 5478,
+      "date_shaped": 5478,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.WMSPickingRoute.STARTDATETIME",
+      "status": "ok",
+      "nonempty": 60,
+      "date_shaped": 60,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.WMSPickingRoute.ENDDATETIME",
+      "status": "ok",
+      "nonempty": 60,
+      "date_shaped": 60,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.WMSPickingRoute.ACTIVATIONDATETIME",
+      "status": "ok",
+      "nonempty": 60,
+      "date_shaped": 60,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.WMSPickingRoute.DLVDATE",
+      "status": "ok",
+      "nonempty": 60,
+      "date_shaped": 60,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.WMSPickingRoute.MODIFIEDDATETIME",
+      "status": "ok",
+      "nonempty": 60,
+      "date_shaped": 60,
+      "will_null_nonempty": 0
+    },
+    {
+      "col": "AX_DB.WMSPickingRoute.CREATEDDATETIME",
+      "status": "ok",
+      "nonempty": 60,
+      "date_shaped": 60,
+      "will_null_nonempty": 0
+    }
+  ],
+  "dependencies": {
+    "views": [
+      "AX_DB.ACCOUNT_ACTIVITY_VIEW uses AX_DB.LedgerJournalTrans.TRANSDATE",
+      "AX_DB.GL_REV_EXP_VIEW uses AX_DB.LedgerJournalTrans.TRANSDATE"
+    ],
+    "constraints": []
+  }
+}

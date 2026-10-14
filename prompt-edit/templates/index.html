@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>PromptEdit - Browse</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      a {
+        text-decoration: none;
+      }
+      ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+      .crumbs a {
+        margin-right: 6px;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .new-file {
+        margin-left: 12px;
+      }
+      code {
+        background: #f3f3f3;
+        padding: 2px 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h2>PromptEdit</h2>
+      <div>Root: <code>prompts/</code></div>
+    </div>
+    <div style="margin: 6px 0; color: #666">
+      Resolved base_dir: <code>{{ base_dir }}</code>
+    </div>
+
+    <div class="crumbs">
+      {% for c in breadcrumbs %}
+      <a href="/?path={{ c.rel }}">{{ c.name }}</a>
+      {% endfor %}
+    </div>
+
+    <h3>Directory: {{ current or '/' }}</h3>
+    <ul>
+      {% for e in entries %} {% if e.is_dir %}
+      <li>📁 <a href="/?path={{ e.rel }}">{{ e.name }}</a></li>
+      {% else %}
+      <li>📄 <a href="/edit?path={{ e.rel }}">{{ e.name }}</a></li>
+      {% endif %} {% endfor %} {% if not entries %}
+      <li><em>No files found in this directory.</em></li>
+      {% endif %}
+    </ul>
+  </body>
+</html>

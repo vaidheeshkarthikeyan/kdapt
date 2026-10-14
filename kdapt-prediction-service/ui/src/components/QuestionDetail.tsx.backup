@@ -1,0 +1,604 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import {
+  Box,
+  Grid,
+  Card,
+  CardContent,
+  Typography,
+  Button,
+  Paper,
+  Chip,
+  Divider,
+  Alert,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  TextField,
+  LinearProgress,
+  CircularProgress,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+} from '@mui/material';
+import {
+  ArrowBack,
+  Code,
+  TrendingUp,
+  Psychology,
+  DataObject,
+  Settings,
+  PlayArrow,
+  ExpandMore,
+  CheckCircle,
+  Timeline,
+  Assessment,
+} from '@mui/icons-material';
+
+interface QuestionData {
+  id: number;
+  project_id: number;
+  question: string;
+  sql: string;
+  status: string;
+  created_at: string;
+  response?: {
+    success: boolean;
+    rows: number;
+    data?: any[];
+  };
+}
+
+interface PreprocessedData {
+  id: number;
+  original_question: string;
+  suggested_prediction_question: string;
+  confidence_score: number;
+  status: string;
+  processed_at: string;
+  prediction_config: {
+    suggested_models: string[];
+    default_periods: number;
+    frequency: string;
+  };
+  data_analysis: any;
+}
+
+interface PredictionRequest {
+  id: number;
+  session_id: string;
+  status: string;
+  progress_percentage: number;
+  started_at: string;
+  completed_at?: string;
+  prediction_results?: any;
+}
+
+const QuestionDetail: React.FC = () => {
+  const { questionId } = useParams<{ questionId: string }>();
+  const navigate = useNavigate();
+
+  const [questionData, setQuestionData] = useState<QuestionData | null>(null);
+  const [preprocessedData, setPreprocessedData] = useState<PreprocessedData | null>(null);
+  const [predictions, setPredictions] = useState<PredictionRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [predictionDialogOpen, setPredictionDialogOpen] = useState(false);
+  const [selectedModels, setSelectedModels] = useState<string[]>(['sarima', 'prophet']);
+  const [periods, setPeriods] = useState(30);
+  const [frequency, setFrequency] = useState('daily');
+  const [runningPrediction, setRunningPrediction] = useState(false);
+
+  // Mock data for demonstration
+  const mockQuestionData: QuestionData = {
+    id: parseInt(questionId || '1'),
+    project_id: 1,
+    question: "What were the sales trends for the last 6 months?",
+    sql: `SELECT
+  DATE_TRUNC('month', order_date) as month,
+  SUM(total_amount) as monthly_sales,
+  COUNT(*) as order_count,
+  AVG(total_amount) as avg_order_value
+FROM sales_orders
+WHERE order_date >= CURRENT_DATE - INTERVAL '6 months'
+GROUP BY DATE_TRUNC('month', order_date)
+ORDER BY month`,
+    status: "completed",
+    created_at: "2024-10-25T10:30:00Z",
+    response: {
+      success: true,
+      rows: 6,
+      data: [
+        { month: '2024-05', monthly_sales: 125000, order_count: 450, avg_order_value: 277.78 },
+        { month: '2024-06', monthly_sales: 135000, order_count: 480, avg_order_value: 281.25 },
+        { month: '2024-07', monthly_sales: 142000, order_count: 520, avg_order_value: 273.08 },
+        { month: '2024-08', monthly_sales: 138000, order_count: 495, avg_order_value: 278.79 },
+        { month: '2024-09', monthly_sales: 155000, order_count: 550, avg_order_value: 281.82 },
+        { month: '2024-10', monthly_sales: 162000, order_count: 580, avg_order_value: 279.31 }
+      ]
+    }
+  };
+
+  const mockPreprocessedData: PreprocessedData = {
+    id: 1,
+    original_question: "What were the sales trends for the last 6 months?",
+    suggested_prediction_question: "Predict future sales/revenue trends based on historical patterns",
+    confidence_score: 1.0,
+    status: "ready",
+    processed_at: "2024-10-25T11:00:00Z",
+    prediction_config: {
+      suggested_models: ['sarima', 'prophet'],
+      default_periods: 30,
+      frequency: 'daily'
+    },
+    data_analysis: {
+      temporal_patterns: [
+        "Strong monthly seasonality detected",
+        "Positive growth trend identified",
+        "Regular business cycles present"
+      ],
+      data_quality: "High - consistent data points with minimal gaps",
+      recommendation: "Excellent candidate for time series forecasting"
+    }
+  };
+
+  const mockPredictions: PredictionRequest[] = [
+    {
+      id: 1,
+      session_id: "demo_session_20241030_123412",
+      status: "completed",
+      progress_percentage: 100,
+      started_at: "2024-10-30T12:34:12Z",
+      completed_at: "2024-10-30T12:35:45Z",
+      prediction_results: {
+        predictions: [
+          {
+            model_name: "sarima",
+            values: [165000, 168000, 172000, 175000, 178000],
+            confidence_intervals: {
+              lower: [158000, 160000, 163000, 166000, 168000],
+              upper: [172000, 176000, 181000, 184000, 188000]
+            },
+            metrics: { mae: 5200, rmse: 7100, mape: 0.05 }
+          }
+        ]
+      }
+    }
+  ];
+
+  useEffect(() => {
+    loadQuestionData();
+  }, [questionId]);
+
+  const loadQuestionData = async () => {
+    setLoading(true);
+    try {
+      // In real implementation, these would be API calls
+      setTimeout(() => {
+        setQuestionData(mockQuestionData);
+        setPreprocessedData(mockPreprocessedData);
+        setPredictions(mockPredictions);
+        setLoading(false);
+      }, 1000);
+    } catch (err) {
+      setLoading(false);
+    }
+  };
+
+  const runPrediction = async () => {
+    setRunningPrediction(true);
+    setPredictionDialogOpen(false);
+
+    try {
+      // In real implementation: POST /api/predictions/create
+      const newPrediction: PredictionRequest = {
+        id: predictions.length + 1,
+        session_id: `session_${Date.now()}`,
+        status: 'running',
+        progress_percentage: 0,
+        started_at: new Date().toISOString()
+      };
+
+      setPredictions(prev => [newPrediction, ...prev]);
+
+      // Simulate progress
+      const progressInterval = setInterval(() => {
+        setPredictions(prev =>
+          prev.map(p =>
+            p.id === newPrediction.id && p.status === 'running'
+              ? { ...p, progress_percentage: Math.min(p.progress_percentage + 20, 90) }
+              : p
+          )
+        );
+      }, 500);
+
+      // Complete after 3 seconds
+      setTimeout(() => {
+        clearInterval(progressInterval);
+        setPredictions(prev =>
+          prev.map(p =>
+            p.id === newPrediction.id
+              ? {
+                  ...p,
+                  status: 'completed',
+                  progress_percentage: 100,
+                  completed_at: new Date().toISOString(),
+                  prediction_results: mockPredictions[0].prediction_results
+                }
+              : p
+          )
+        );
+        setRunningPrediction(false);
+      }, 3000);
+
+    } catch (err) {
+      setRunningPrediction(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
+        <CircularProgress size={60} />
+      </Box>
+    );
+  }
+
+  if (!questionData) {
+    return (
+      <Box sx={{ p: 3 }}>
+        <Alert severity="error">Question not found</Alert>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ p: 3 }}>
+      {/* Header */}
+      <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Button
+          startIcon={<ArrowBack />}
+          onClick={() => navigate('/questions')}
+          variant="outlined"
+        >
+          Back to Questions
+        </Button>
+        <Typography variant="h4" sx={{ flex: 1 }}>
+          Question Details
+        </Typography>
+        {preprocessedData && preprocessedData.confidence_score >= 0.7 && (
+          <Button
+            variant="contained"
+            startIcon={<TrendingUp />}
+            onClick={() => setPredictionDialogOpen(true)}
+            disabled={runningPrediction}
+          >
+            Generate Prediction
+          </Button>
+        )}
+      </Box>
+
+      <Grid container spacing={3}>
+        {/* Original Question */}
+        <Grid item xs={12}>
+          <Card>
+            <CardContent>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                <Code sx={{ mr: 2, color: 'primary.main' }} />
+                <Typography variant="h5">Original Question</Typography>
+                <Chip
+                  label={questionData.status}
+                  color="success"
+                  size="small"
+                  sx={{ ml: 'auto' }}
+                />
+              </Box>
+
+              <Typography variant="h6" sx={{ mb: 2 }}>
+                "{questionData.question}"
+              </Typography>
+
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Created: {new Date(questionData.created_at).toLocaleString()} •
+                Project ID: {questionData.project_id}
+              </Typography>
+
+              <Divider sx={{ my: 2 }} />
+
+              <Typography variant="subtitle1" gutterBottom>
+                SQL Query:
+              </Typography>
+              <Paper sx={{ p: 2, bgcolor: 'grey.50', mb: 2 }}>
+                <Typography
+                  sx={{
+                    fontFamily: 'monospace',
+                    fontSize: '0.9rem',
+                    whiteSpace: 'pre-wrap'
+                  }}
+                >
+                  {questionData.sql}
+                </Typography>
+              </Paper>
+
+              {questionData.response && (
+                <>
+                  <Typography variant="subtitle1" gutterBottom>
+                    Query Results: {questionData.response.rows} rows
+                  </Typography>
+                  {questionData.response.data && (
+                    <TableContainer component={Paper} sx={{ maxHeight: 300 }}>
+                      <Table size="small">
+                        <TableHead>
+                          <TableRow>
+                            {Object.keys(questionData.response.data[0]).map((key) => (
+                              <TableCell key={key}>{key}</TableCell>
+                            ))}
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {questionData.response.data.map((row, index) => (
+                            <TableRow key={index}>
+                              {Object.values(row).map((value, i) => (
+                                <TableCell key={i}>
+                                  {typeof value === 'number' ? value.toLocaleString() : String(value)}
+                                </TableCell>
+                              ))}
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  )}
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Preprocessed Analysis */}
+        {preprocessedData && (
+          <Grid item xs={12}>
+            <Card>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                  <Psychology sx={{ mr: 2, color: 'success.main' }} />
+                  <Typography variant="h5">Prediction Analysis</Typography>
+                  <Chip
+                    label={`${(preprocessedData.confidence_score * 100).toFixed(0)}% confidence`}
+                    color={preprocessedData.confidence_score >= 0.7 ? 'success' : 'warning'}
+                    sx={{ ml: 'auto' }}
+                  />
+                </Box>
+
+                <Typography variant="h6" sx={{ mb: 2, fontStyle: 'italic', color: 'success.main' }}>
+                  "{preprocessedData.suggested_prediction_question}"
+                </Typography>
+
+                <LinearProgress
+                  variant="determinate"
+                  value={preprocessedData.confidence_score * 100}
+                  sx={{ mb: 2 }}
+                />
+
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                  Processed: {new Date(preprocessedData.processed_at).toLocaleString()}
+                </Typography>
+
+                {/* Analysis Details */}
+                <Accordion>
+                  <AccordionSummary expandIcon={<ExpandMore />}>
+                    <Typography variant="subtitle1">Temporal Pattern Analysis</Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    {preprocessedData.data_analysis.temporal_patterns.map((pattern: string, index: number) => (
+                      <Box key={index} sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                        <CheckCircle sx={{ mr: 1, color: 'success.main', fontSize: 16 }} />
+                        <Typography variant="body2">{pattern}</Typography>
+                      </Box>
+                    ))}
+                  </AccordionDetails>
+                </Accordion>
+
+                <Accordion>
+                  <AccordionSummary expandIcon={<ExpandMore />}>
+                    <Typography variant="subtitle1">Recommended Configuration</Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Grid container spacing={2}>
+                      <Grid item xs={4}>
+                        <Typography variant="body2" color="text.secondary">Models:</Typography>
+                        <Typography variant="body2">
+                          {preprocessedData.prediction_config.suggested_models.join(', ')}
+                        </Typography>
+                      </Grid>
+                      <Grid item xs={4}>
+                        <Typography variant="body2" color="text.secondary">Periods:</Typography>
+                        <Typography variant="body2">
+                          {preprocessedData.prediction_config.default_periods}
+                        </Typography>
+                      </Grid>
+                      <Grid item xs={4}>
+                        <Typography variant="body2" color="text.secondary">Frequency:</Typography>
+                        <Typography variant="body2">
+                          {preprocessedData.prediction_config.frequency}
+                        </Typography>
+                      </Grid>
+                    </Grid>
+                    <Typography variant="body2" sx={{ mt: 2 }}>
+                      <strong>Quality:</strong> {preprocessedData.data_analysis.data_quality}
+                    </Typography>
+                    <Typography variant="body2">
+                      <strong>Recommendation:</strong> {preprocessedData.data_analysis.recommendation}
+                    </Typography>
+                  </AccordionDetails>
+                </Accordion>
+              </CardContent>
+            </Card>
+          </Grid>
+        )}
+
+        {/* Predictions History */}
+        <Grid item xs={12}>
+          <Card>
+            <CardContent>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                <Timeline sx={{ mr: 2, color: 'info.main' }} />
+                <Typography variant="h5">Prediction History</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ ml: 'auto' }}>
+                  {predictions.length} predictions
+                </Typography>
+              </Box>
+
+              {predictions.length === 0 ? (
+                <Alert severity="info">
+                  No predictions have been generated for this question yet.
+                </Alert>
+              ) : (
+                predictions.map((prediction) => (
+                  <Card key={prediction.id} variant="outlined" sx={{ mb: 2 }}>
+                    <CardContent>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                        <Typography variant="h6">
+                          Session: {prediction.session_id}
+                        </Typography>
+                        <Chip
+                          label={prediction.status}
+                          color={prediction.status === 'completed' ? 'success' :
+                                prediction.status === 'running' ? 'warning' : 'default'}
+                        />
+                      </Box>
+
+                      {prediction.status === 'running' && (
+                        <Box sx={{ mb: 2 }}>
+                          <Typography variant="body2" color="text.secondary" gutterBottom>
+                            Progress: {prediction.progress_percentage}%
+                          </Typography>
+                          <LinearProgress
+                            variant="determinate"
+                            value={prediction.progress_percentage}
+                          />
+                        </Box>
+                      )}
+
+                      <Typography variant="body2" color="text.secondary">
+                        Started: {new Date(prediction.started_at).toLocaleString()}
+                        {prediction.completed_at && (
+                          <> • Completed: {new Date(prediction.completed_at).toLocaleString()}</>
+                        )}
+                      </Typography>
+
+                      {prediction.prediction_results && (
+                        <Box sx={{ mt: 2 }}>
+                          <Typography variant="subtitle2" gutterBottom>
+                            Results Summary:
+                          </Typography>
+                          {prediction.prediction_results.predictions.map((result: any, index: number) => (
+                            <Box key={index} sx={{ ml: 2 }}>
+                              <Typography variant="body2">
+                                <strong>{result.model_name.toUpperCase()}:</strong> {result.values.length} predictions
+                              </Typography>
+                              <Typography variant="body2" color="text.secondary">
+                                MAE: {result.metrics.mae} • RMSE: {result.metrics.rmse} • MAPE: {(result.metrics.mape * 100).toFixed(1)}%
+                              </Typography>
+                            </Box>
+                          ))}
+                          <Button
+                            size="small"
+                            startIcon={<Assessment />}
+                            sx={{ mt: 1 }}
+                            onClick={() => navigate(`/analysis/${prediction.session_id}`)}
+                          >
+                            View Full Analysis
+                          </Button>
+                        </Box>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+
+      {/* Prediction Configuration Dialog */}
+      <Dialog open={predictionDialogOpen} onClose={() => setPredictionDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <Settings sx={{ mr: 2 }} />
+            Configure Prediction
+          </Box>
+        </DialogTitle>
+        <DialogContent>
+          <Box sx={{ pt: 2 }}>
+            <FormControl fullWidth sx={{ mb: 3 }}>
+              <InputLabel>Models</InputLabel>
+              <Select
+                multiple
+                value={selectedModels}
+                onChange={(e) => setSelectedModels(e.target.value as string[])}
+              >
+                <MenuItem value="sarima">SARIMA</MenuItem>
+                <MenuItem value="prophet">Prophet</MenuItem>
+                <MenuItem value="lstm">LSTM</MenuItem>
+                <MenuItem value="xgboost">XGBoost</MenuItem>
+              </Select>
+            </FormControl>
+
+            <TextField
+              fullWidth
+              label="Prediction Periods"
+              type="number"
+              value={periods}
+              onChange={(e) => setPeriods(parseInt(e.target.value))}
+              sx={{ mb: 3 }}
+            />
+
+            <FormControl fullWidth sx={{ mb: 3 }}>
+              <InputLabel>Frequency</InputLabel>
+              <Select
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value)}
+              >
+                <MenuItem value="daily">Daily</MenuItem>
+                <MenuItem value="weekly">Weekly</MenuItem>
+                <MenuItem value="monthly">Monthly</MenuItem>
+                <MenuItem value="quarterly">Quarterly</MenuItem>
+              </Select>
+            </FormControl>
+
+            <Alert severity="info">
+              Based on the analysis, we recommend using {preprocessedData?.prediction_config.suggested_models.join(' and ')} models
+              for this data pattern.
+            </Alert>
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPredictionDialogOpen(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<PlayArrow />}
+            onClick={runPrediction}
+            disabled={selectedModels.length === 0}
+          >
+            Start Prediction
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+};
+
+export default QuestionDetail;

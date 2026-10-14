@@ -1,0 +1,29 @@
+/* Master stylesheet. Loaded via src/pages/_app.tsx.
+ * Replaces the former Less-based index.less entry point.
+ * AntD 5 component styles are injected at runtime via CSS-in-JS (no static import). */
+
+/* Layouts (contains :root CSS custom properties — must load first) */
+@import './layouts/global.css';
+@import './layouts/main.css';
+
+/* Component overrides */
+@import './components/table.css';
+@import './components/avatar.css';
+@import './components/button.css';
+@import './components/transfer.css';
+@import './components/select.css';
+@import './components/alert.css';
+@import './components/tag.css';
+@import './components/driver.css';
+@import './components/chart.css';
+@import './components/scrollbar.css';
+
+/* Utilities */
+@import './utilities/animation.css';
+@import './utilities/display.css';
+@import './utilities/flex.css';
+@import './utilities/grid.css';
+@import './utilities/text.css';
+@import './utilities/color.css';
+@import './utilities/spacing.css';
+@import './utilities/border.css';

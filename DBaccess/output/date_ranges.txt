@@ -1,0 +1,262 @@
+====================================================================================================
+  DATABASE DATE-RANGE REPORT
+====================================================================================================
+Database  : KDAPT_AX2014_DB
+Host:Port : 192.168.3.251:7432
+Generated : 2026-05-09T13:54:25Z
+
+Temporal columns scanned : 288
+  with errors            : 0
+  with at least one row  : 288
+
+LAST REAL ACTIVITY  (newest CREATEDDATETIME / MODIFIEDDATETIME across all tables)
+  Most recent record       : 2026-05-11
+  Source column            : AX_DB.GeneralJournalEntry.CREATEDDATETIME
+  Data is                  : -2 days old  (~-0.0 years stale, as of 2026-05-09)
+
+OVERALL DATA SPAN  (sentinels < 1900-01-02 or > 2031-01-01 excluded)
+  Oldest real date in DB   : 2012-04-01
+  Newest real date in DB   : 2030-12-31
+  Total span               : 6,848 days  (~18.7 years)
+
+----------------------------------------------------------------------------------------------------
+PER-COLUMN RANGES  (sorted by most recent MAX first, sentinel-only columns excluded)
+----------------------------------------------------------------------------------------------------
+  TABLE.COLUMN                                                 MIN                  MAX                   NON-NULL ROWS
+  ------------------------------------------------------------ -------------------- -------------------- --------------
+  AX_DB.GeneralJournalEntry.ACCOUNTINGDATE                     2015-04-01 00:00:00  2104-01-15 00:00:00          77,034
+  AX_DB.FiscalCalendarPeriod.ENDDATE                           2013-04-01 00:00:00  2091-12-31 00:00:00           1,764
+  AX_DB.FiscalCalendarPeriod.STARTDATE                         2013-04-01 00:00:00  2091-12-01 00:00:00           1,764
+  AX_DB.FiscalCalendarYear.STARTDATE                           2012-04-01 00:00:00  2091-04-01 00:00:00             123
+  AX_DB.FiscalCalendarYear.ENDDATE                             2013-03-31 00:00:00  2091-03-31 00:00:00             123
+  AX_DB.VendTransOpen.DUEDATE                                  2024-10-31 00:00:00  2035-12-29 00:00:00             133
+  AX_DB.InventTrans.DATEEXPECTED                               2023-01-14 00:00:00  2026-07-15 00:00:00          11,465
+  AX_DB.InventTrans.DATESTATUS                                 2023-01-14 00:00:00  2026-07-15 00:00:00          11,465
+  AX_DB.BudgetTransactionHeader.DATE                           2023-01-01 00:00:00  2026-06-30 00:00:00              97
+  AX_DB.BudgetTransactionLine.DATE                             2023-01-01 00:00:00  2026-06-30 00:00:00          13,723
+  AX_DB.ProdTable.DLVDATE                                      2024-10-10 00:00:00  2026-06-27 00:00:00             219
+  AX_DB.ProdTable.SCHEDEND                                     2024-10-18 00:00:00  2026-06-27 00:00:00             219
+  AX_DB.ProdTable.BOMDATE                                      2024-11-01 00:00:00  2026-06-27 00:00:00             219
+  AX_DB.ProdTable.LATESTSCHEDDATE                              2024-10-18 00:00:00  2026-06-27 00:00:00             219
+  AX_DB.ProdTable.SCHEDSTART                                   2024-10-05 00:00:00  2026-06-20 00:00:00             219
+  AX_DB.GeneralJournalEntry.CREATEDDATETIME                    2023-01-15 13:00:51  2026-05-11 02:07:13          77,034
+  AX_DB.InventDim.MODIFIEDDATETIME                             2021-01-02 10:16:23  2026-05-06 02:15:52             473
+  AX_DB.InventJournalTable.POSTEDDATETIME                      2023-01-15 08:26:40  2026-05-06 02:18:06              53
+  AX_DB.InventJournalTrans.MODIFIEDDATETIME                    2023-01-15 17:08:53  2026-05-06 02:18:04             502
+  AX_DB.InventSum.MODIFIEDDATETIME                             2023-01-15 17:08:56  2026-05-06 02:18:06             284
+  AX_DB.InventTrans.MODIFIEDDATETIME                           2023-01-15 17:08:54  2026-05-06 02:18:05          11,465
+  AX_DB.InventJournalTrans.TRANSDATE                           2023-01-14 00:00:00  2026-05-05 00:00:00             502
+  AX_DB.ProdTable.CREATEDDATETIME                              2024-08-15 08:13:14  2026-05-03 00:59:23             219
+  AX_DB.BOMTable.MODIFIEDDATETIME                              2024-10-01 10:34:16  2026-05-02 20:54:25              42
+  AX_DB.CustTable.MODIFIEDDATETIME                             2025-06-06 18:38:16  2026-05-02 23:02:43              37
+  AX_DB.ProdTable.SCHEDDATE                                    2024-08-15 00:00:00  2026-05-02 00:00:00             219
+  AX_DB.ProdTable.CALCDATE                                     2024-08-15 00:00:00  2026-05-02 00:00:00             219
+  AX_DB.ProjTable.MODIFIEDDATETIME                             2025-06-23 07:34:55  2026-05-02 02:17:51             180
+  AX_DB.SalesTable.MODIFIEDDATETIME                            2025-06-06 18:38:20  2026-05-02 18:42:50             919
+  AX_DB.SourceDocumentHeader.CREATEDDATETIME                   2023-01-15 11:40:24  2026-05-02 21:40:38          52,067
+  AX_DB.BudgetTransactionHeader.MODIFIEDDATETIME               2024-11-25 23:26:27  2026-04-01 01:20:51              97
+  AX_DB.BudgetTransactionHeader.CREATEDDATETIME                2024-11-25 23:26:27  2026-04-01 01:20:51              97
+  AX_DB.BudgetTransactionLine.MODIFIEDDATETIME                 2024-11-25 23:26:27  2026-04-01 01:20:51          13,723
+  AX_DB.BudgetTransactionLine.CREATEDDATETIME                  2024-11-25 23:26:27  2026-04-01 01:20:51          13,723
+  AX_DB.EcoResCategory.MODIFIEDDATETIME                        2021-01-02 19:52:10  2026-03-28 16:50:55             549
+  AX_DB.EcoResCategory.CREATEDDATETIME                         2021-01-02 14:37:53  2026-03-28 16:50:44             549
+  AX_DB.EcoResProductCategory.MODIFIEDDATETIME                 2021-01-04 09:49:47  2026-03-28 16:13:17           1,252
+  AX_DB.HcmWorker.MODIFIEDDATETIME                             2021-01-02 15:53:14  2026-03-27 18:50:31             652
+  AX_DB.HcmWorker.CREATEDDATETIME                              2021-01-02 15:53:14  2026-03-27 18:50:31             652
+  AX_DB.LEDGER.MODIFIEDDATETIME                                2023-01-15 12:22:55  2026-03-17 13:02:51              24
+  AX_DB.PurchLine.DELIVERYDATE                                 2024-08-20 00:00:00  2026-02-28 00:00:00             496
+  AX_DB.PurchLine.MODIFIEDDATETIME                             2024-10-15 11:35:15  2026-02-28 22:32:51             496
+  AX_DB.PurchLine.CREATEDDATETIME                              2024-08-15 08:08:05  2026-02-28 22:32:42             496
+  AX_DB.PurchTable.DELIVERYDATE                                2024-08-20 00:00:00  2026-02-28 00:00:00              38
+  AX_DB.PurchTable.ACCOUNTINGDATE                              2024-08-15 00:00:00  2026-02-28 00:00:00              38
+  AX_DB.PurchTable.EXCHANGERATEDATE                            2024-08-15 00:00:00  2026-02-28 00:00:00              38
+  AX_DB.PurchTable.CREATEDDATETIME                             2024-08-15 08:08:04  2026-02-28 22:31:52              38
+  AX_DB.VendTable.MODIFIEDDATETIME                             2024-10-10 19:14:43  2026-02-28 23:44:19              48
+  AX_DB.SalesTable.CREATEDDATETIME                             2023-01-15 13:30:56  2026-02-20 16:38:56             919
+  AX_DB.SalesTable.DELIVERYDATE                                2023-01-15 00:00:00  2026-02-20 00:00:00             919
+  AX_DB.SalesTable.RECEIPTDATEREQUESTED                        2023-01-15 00:00:00  2026-02-20 00:00:00             919
+  AX_DB.SalesTable.SHIPPINGDATEREQUESTED                       2023-01-15 00:00:00  2026-02-20 00:00:00             919
+  AX_DB.CustTransOpen.DUEDATE                                  2024-08-30 00:00:00  2026-02-16 00:00:00             147
+  AX_DB.VendInvoiceJour.DUEDATE                                2023-01-31 00:00:00  2026-02-16 00:00:00             621
+  AX_DB.VendTransOpen30Jan26.DUEDATE                           2024-10-31 00:00:00  2026-02-16 00:00:00              86
+  AX_DB.DlvTerm.MODIFIEDDATETIME                               2024-09-18 11:07:56  2026-02-07 00:05:06              15
+  AX_DB.UNITOFMEASURE.MODIFIEDDATETIME                         2021-01-03 10:25:32  2026-02-07 13:20:22             128
+  AX_DB.InventDimCombination.CREATEDDATETIME                   2024-09-20 11:30:42  2026-02-06 20:15:41              70
+  AX_DB.SalesLine.RECEIPTDATEREQUESTED                         2023-01-15 00:00:00  2026-01-21 00:00:00           7,678
+  AX_DB.VendPackingSlipTrans.PURCHASELINEEXPECTEDDELIVERYDATE  2024-08-20 00:00:00  2026-01-21 00:00:00             440
+  AX_DB.CustPackingSlipTrans.SALESLINESHIPPINGDATEREQUESTED    2023-01-15 00:00:00  2026-01-20 00:00:00           7,415
+  AX_DB.SalesLine.CONFIRMEDDLV                                 2023-01-15 00:00:00  2026-01-20 00:00:00           7,678
+  AX_DB.SalesLine.SHIPPINGDATEREQUESTED                        2023-01-15 00:00:00  2026-01-20 00:00:00           7,678
+  AX_DB.WMSOrderTrans.DLVDATE                                  2024-12-15 00:00:00  2026-01-20 00:00:00             170
+  AX_DB.AssetBook.MODIFIEDDATETIME                             2024-11-26 23:19:27  2026-01-17 19:11:17              84
+  AX_DB.AssetDepBook.MODIFIEDDATETIME                          2024-11-26 23:19:27  2026-01-17 19:11:17              84
+  AX_DB.AssetTrans.MODIFIEDDATETIME                            2024-11-26 23:19:26  2026-01-17 19:11:17           1,485
+  AX_DB.BankAccountTrans.CREATEDDATETIME                       2024-11-26 21:06:19  2026-01-17 21:00:21          13,007
+  AX_DB.CustInvoiceTrans.INVOICEDATE                           2023-01-15 00:00:00  2026-01-17 00:00:00           7,382
+  AX_DB.CustInvoiceTrans.DLVDATE                               2023-01-15 00:00:00  2026-01-17 00:00:00           7,382
+  AX_DB.CustInvoiceTrans.MODIFIEDDATETIME                      2023-01-15 17:27:12  2026-01-17 11:49:37           7,382
+  AX_DB.CustInvoiceTrans.CREATEDDATETIME                       2023-01-15 17:27:12  2026-01-17 11:49:33           7,382
+  AX_DB.CustPackingSlipJour.DELIVERYDATE                       2023-01-15 00:00:00  2026-01-17 00:00:00           2,140
+  AX_DB.CustPackingSlipJour.CREATEDDATETIME                    2023-01-15 17:25:37  2026-01-17 11:46:37           2,140
+  AX_DB.CustPackingSlipTrans.DELIVERYDATE                      2023-01-15 00:00:00  2026-01-17 00:00:00           7,415
+  AX_DB.CustPackingSlipTrans.CREATEDDATETIME                   2023-01-15 17:25:38  2026-01-17 11:46:38           7,415
+  AX_DB.CustTrans.TRANSDATE                                    2023-01-03 00:00:00  2026-01-17 00:00:00           1,965
+  AX_DB.CustTrans.MODIFIEDDATETIME                             2024-08-15 09:56:50  2026-01-17 11:49:38           1,965
+  AX_DB.CustTrans.CREATEDDATETIME                              2023-01-15 17:27:15  2026-01-17 11:49:38           1,965
+  AX_DB.CustTransOpen.TRANSDATE                                2024-07-16 00:00:00  2026-01-17 00:00:00             147
+  AX_DB.SalesLine.MODIFIEDDATETIME                             2023-01-15 17:27:13  2026-01-17 11:49:36           7,678
+  AX_DB.VendInvoiceJour.INVOICEDATE                            2023-01-01 00:00:00  2026-01-17 00:00:00             621
+  AX_DB.VendInvoiceJour.MODIFIEDDATETIME                       2024-11-25 12:26:43  2026-01-17 19:31:12             621
+  AX_DB.VendInvoiceJour.CREATEDDATETIME                        2024-11-25 12:26:43  2026-01-17 19:31:12             621
+  AX_DB.VendPackingSlipJour.DELIVERYDATE                       2024-08-15 00:00:00  2026-01-17 00:00:00              45
+  AX_DB.VendPackingSlipTrans.DELIVERYDATE                      2024-08-15 00:00:00  2026-01-17 00:00:00             440
+  AX_DB.VendPackingSlipTrans.INVENTDATE                        2024-08-15 00:00:00  2026-01-17 00:00:00             440
+  AX_DB.VendPackingSlipTrans.ACCOUNTINGDATE                    2024-08-15 00:00:00  2026-01-17 00:00:00             440
+  AX_DB.VendSettlement.CREATEDDATETIME                         2024-11-27 14:59:57  2026-01-17 21:00:20           7,143
+  AX_DB.VendTrans.TRANSDATE                                    2023-01-01 00:00:00  2026-01-17 00:00:00           4,605
+  AX_DB.VendTrans.MODIFIEDDATETIME                             2024-11-25 12:26:59  2026-01-17 21:00:20           4,605
+  AX_DB.VendTrans.CREATEDDATETIME                              2024-11-25 12:26:52  2026-01-17 21:00:20           4,605
+  AX_DB.VendTransOpen.TRANSDATE                                2024-10-01 00:00:00  2026-01-17 00:00:00              86
+  AX_DB.VendTransOpen30Jan26.TRANSDATE                         2024-10-01 00:00:00  2026-01-17 00:00:00              86
+  AX_DB.WMSShipment.MODIFIEDDATETIME                           2024-12-13 09:45:19  2026-01-14 23:28:48              60
+  AX_DB.FiscalCalendarPeriod.MODIFIEDDATETIME                  2024-09-27 20:34:31  2026-01-13 18:14:58           1,764
+  AX_DB.FiscalCalendarYear.MODIFIEDDATETIME                    2024-09-11 23:56:35  2026-01-13 18:14:57             123
+  AX_DB.CustTransCashDisc.CASHDISCDATE                         2023-01-10 00:00:00  2026-01-10 00:00:00             244
+  AX_DB.ProjCostTrans.TRANSDATE                                2023-01-03 00:00:00  2025-12-17 00:00:00             144
+  AX_DB.ProjTable.CREATED                                      2023-01-03 00:00:00  2025-12-17 00:00:00             180
+  AX_DB.ProjTable.PSASCHEDSTARTDATE                            2023-01-03 00:00:00  2025-12-17 00:00:00             180
+  AX_DB.ProjTable.PSASCHEDENDDATE                              2023-01-03 00:00:00  2025-12-17 00:00:00             180
+  AX_DB.VendTable.CREATEDDATETIME                              2021-01-02 18:24:31  2025-12-16 22:08:17              48
+  AX_DB.WHSInventStatus.MODIFIEDDATETIME                       2025-08-30 13:58:05  2025-08-30 13:58:14               2
+  AX_DB.ProjCategory.MODIFIEDDATETIME                          2025-06-23 07:34:53  2025-06-23 07:34:53              14
+  AX_DB.EcoResCategoryHierarchy.MODIFIEDDATETIME               2021-01-02 14:37:53  2025-03-06 08:12:50              11
+  AX_DB.EcoResCategoryHierarchy.CREATEDDATETIME                2021-01-02 14:37:53  2025-03-06 08:12:50              11
+  AX_DB.FiscalCalendar.MODIFIEDDATETIME                        2024-09-11 23:51:58  2025-02-15 10:25:05               8
+  AX_DB.VendSettlement.DUEDATE                                 2023-01-31 00:00:00  2025-01-30 00:00:00           7,143
+  AX_DB.BankAccountTrans.TRANSDATE                             2023-01-01 00:00:00  2025-01-04 00:00:00          13,007
+  AX_DB.BankAccountTrans.ACKNOWLEDGEMENTDATE                   2023-01-01 00:00:00  2025-01-04 00:00:00          13,007
+  AX_DB.BankChequePaymTrans.TRANSDATE                          2023-02-02 00:00:00  2025-01-04 00:00:00             492
+  AX_DB.VendSettlement.TRANSDATE                               2023-01-31 00:00:00  2025-01-04 00:00:00           7,143
+  AX_DB.AssetTrans.TRANSDATE                                   2023-01-01 00:00:00  2024-12-31 00:00:00           1,485
+  AX_DB.BankChequePaymTrans.INVOICEDATE                        2023-01-03 00:00:00  2024-12-31 00:00:00             492
+  AX_DB.BankChequePaymTrans.INVOICETRANSDATE                   2023-01-03 00:00:00  2024-12-31 00:00:00             492
+  AX_DB.AssetBook.DEPRECIATIONSTARTDATE                        2023-01-01 00:00:00  2024-12-18 00:00:00              84
+  AX_DB.AssetBook.ACQUISITIONDATE                              2023-01-01 00:00:00  2024-12-18 00:00:00              84
+  AX_DB.AssetBook.USEDFROMDATE                                 2023-01-01 00:00:00  2024-12-18 00:00:00              84
+  AX_DB.AssetDepBook.USEDFROMDATE                              2023-01-01 00:00:00  2024-12-18 00:00:00              84
+  AX_DB.AssetDepBook.ACQUISITIONDATE                           2023-01-01 00:00:00  2024-12-18 00:00:00              84
+  AX_DB.AssetDepBook.DEPRECIATIONSTARTDATE                     2023-01-01 00:00:00  2024-12-18 00:00:00              84
+  AX_DB.CustSettlement.TRANSDATE                               2023-01-26 00:00:00  2024-12-12 00:00:00           1,882
+  AX_DB.CustSettlement.DUEDATE                                 2023-01-15 00:00:00  2024-12-11 00:00:00           1,882
+  AX_DB.CustSettlement.CREATEDDATETIME                         2024-11-26 21:06:19  2024-12-01 03:29:26           1,882
+  AX_DB.VendBankAccount.MODIFIEDDATETIME                       2024-11-29 21:01:55  2024-11-29 21:03:46               3
+  AX_DB.VendBankAccount.CREATEDDATETIME                        2024-11-29 21:01:55  2024-11-29 21:03:46               3
+  AX_DB.ProjCostTrans.MODIFIEDDATETIME                         2024-11-26 22:09:00  2024-11-26 22:58:01             144
+  AX_DB.ProjCostTrans.CREATEDDATETIME                          2024-11-26 22:09:00  2024-11-26 22:58:01             144
+  AX_DB.VendLedgerAccounts.MODIFIEDDATETIME                    2024-09-14 14:35:10  2024-10-08 21:23:15               9
+  AX_DB.CustTable.CREATEDDATETIME                              2021-01-03 11:58:40  2024-10-01 10:58:34              37
+  AX_DB.VendGroup.CREATEDDATETIME                              2024-09-18 12:20:21  2024-09-18 13:37:54              10
+  AX_DB.AssetLedger.CREATEDDATETIME                            2024-09-14 17:56:11  2024-09-14 17:56:11               1
+  AX_DB.CustLedger.CREATEDDATETIME                             2024-09-14 18:54:57  2024-09-14 19:07:14               4
+  AX_DB.VendLedger.CREATEDDATETIME                             2024-09-14 14:19:10  2024-09-14 18:16:58               4
+
+----------------------------------------------------------------------------------------------------
+COLUMNS WITH ONLY SENTINEL DATES  (<= 1900-01-01 — i.e. AX 'no date')
+----------------------------------------------------------------------------------------------------
+  AX_DB.AssetBook.DISPOSALDATE                                 1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetBook.LASTDEPRECIATIONDATEEXTRAORD                 1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetBook.LVPTRANSFERDATE_AU                           1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetBook.REPLACEMENTDATE                              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetBook.ORIGACQUISITIONDATE_IN                       1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetBook.ASSETPURCHASEDATE_PL                         1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetBook.ALLOCATIONSTARTDATE_JP                       1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetBook.ASSETREVISEDACQUISITIONCOSTSTARTDATE_JP      1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetBook.CATEGORIZATIONDATE_CZ                        1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetBook.EQUALLYDIVIDEDSTARTDATE_JP                   1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetBook.LASTRESERVEALLOCATIONDATE_JP                 1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetDepBook.DISPOSALDATE                              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetDepBook.LASTDEPRECIATIONDATEEXTRAORD              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetDepBook.LVPTRANSFERDATE_AU                        1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetDepBook.REPLACEMENTDATE                           1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetDepBook.CATEGORIZATIONDATE_CZ                     1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetDepBook.ORIGACQUISITIONDATE_IN                    1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetDepBook.ALLOCATIONSTARTDATE_JP                    1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetDepBook.ASSETREVISEDACQUISITIONCOSTSTARTDATE_JP   1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetDepBook.EQUALLYDIVIDEDSTARTDATE_JP                1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetDepBook.LASTRESERVEALLOCATIONDATE_JP              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.AssetTrans.DOCUMENTDATE_W                              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.BankAccountTable.ACTIVEFROM                            1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.BankAccountTable.ACTIVETO                              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustInvoiceTrans.RETURNARRIVALDATE                     1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustInvoiceTrans.RETURNCLOSEDDATE                      1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustInvoiceTrans.INTRASTATFULFILLMENTDATE_HU           1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustPackingSlipJour.DOCUMENTDATE                       1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustPackingSlipJour.INTRASTATFULFILLMENTDATE_HU        1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustPackingSlipJour.INVOICEISSUEDUEDATE_W              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustPackingSlipTrans.INTRASTATFULFILLMENTDATE_HU       1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustPaymModeTable.LASTSEQUENCENUMDATE                  1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustSettlement.LASTINTERESTDATE                        1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustTable.BIRTHDATE_IT                                 1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustTrans.PAYMMANLACKDATE                              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustTransOpen.LASTINTERESTDATE                         1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustTransOpen.BANKDISCNOTICEDEADLINE                   1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.CustTransOpen.SETTLEMENTPRIORITYCASHDISCDATE           1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.DirAddressBookPartyAllView.VALIDTO                     1900-01-01 00:00:00 .. 2154-12-31 23:59:59
+  AX_DB.InventJournalTrans.RELEASEDATE                         1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.InventJournalTrans.INTRASTATFULFILLMENTDATE_HU         1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.InventTrans.DATECLOSEDSECCUR_RU                        1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.LedgerJournalTable.REVERSEDATE                         1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.ProdTable.RELEASEDDATE                                 1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.ProjInvoiceTable.PSACONTRACTDATE                       1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.ProjTable.STARTDATE                                    1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.ProjTable.ENDDATE                                      1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.ProjTable.CONTRACTDATE_SA                              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.ProjTable.PROJECTEDSTARTDATE                           1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.ProjTable.PROJECTEDENDDATE                             1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.ProjTable.EXTENSIONDATE                                1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.ProjTable.PSASCHEDCONSTRAINTDATE                       1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.ProjTable.PSASCHEDDEFAULTDATE                          1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchLine.SHIPPINGDATEREQUESTED                        1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchLine.SHIPPINGDATECONFIRMED                        1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchLine.DEPRECIATIONSTARTDATE                        1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchLine.INTRASTATFULFILLMENTDATE_HU                  1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchLine.SERVICEDATE                                  1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchTable.FIXEDDUEDATE                                1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchTable.FINALIZECLOSINGDATE                         1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchTable.INTRASTATFULFILLMENTDATE_HU                 1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchTable.SERVICEDATE                                 1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchTable.CONFIRMEDDLV                                1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchTable.CROSSDOCKINGDATE                            1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchTable.AVAILSALESDATE                              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.PurchTable.LOCALDELIVERYDATE                           1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.SalesLine.RETURNDEADLINE                               1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.SalesLine.RETURNARRIVALDATE                            1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.SalesLine.RETURNCLOSEDDATE                             1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.SalesLine.CUSTOMSDOCDATE_MX                            1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.SalesLine.INTRASTATFULFILLMENTDATE_HU                  1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.SalesLine.PRICEAGREEMENTDATE_RU                        1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.SalesTable.DEADLINE                                    1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.SalesTable.FIXEDDUEDATE                                1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.SalesTable.RETURNDEADLINE                              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.SalesTable.INTRASTATFULFILLMENTDATE_HU                 1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.SalesTable.CASHDISCBASEDATE                            1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendBankAccount.EXPIRYDATE                             1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendBankAccount.ACTIVEDATE                             1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendInvoiceJour.PURCHRECEIPTDATE_W                     1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendInvoiceJour.CORRECTEDINVOICEDATE_RU                1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendInvoiceJour.INTRASTATFULFILLMENTDATE_HU            1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendInvoiceJour.ATTORNEYDATE_RU                        1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendPackingSlipJour.INTRASTATFULFILLMENTDATE_HU        1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendPackingSlipJour.INVOICEISSUEDUEDATE_W              1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendPackingSlipTrans.INTRASTATFULFILLMENTDATE_HU       1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendSettlement.LASTINTERESTDATEDUMMY                   1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendTable.BIRTHDATE                                    1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendTable.BLOCKEDRELEASEDATE                           1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendTable.CISVERIFICATIONDATE                          1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendTrans.TAX1099DATE                                  1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendTrans.INVOICERELEASEDATE                           1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendTransOpen.BANKDISCNOTICEDEADLINE                   1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.VendTransOpen30Jan26.BANKDISCNOTICEDEADLINE            1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.WMSLocation.LASTCOUNTEDUTCDATETIME                     1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.WMSShipment.DELIVERYDATE_RU                            1900-01-01 00:00:00 .. 1900-01-01 00:00:00
+  AX_DB.WMSShipment.REQUESTEDSHIPDATE                          1900-01-01 00:00:00 .. 1900-01-01 00:00:00

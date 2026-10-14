@@ -1,0 +1,17 @@
+FROM ghcr.io/canner/wren-engine-ibis:0.20.2
+
+# Apply KDAPT Oracle patches
+COPY app/model/metadata/oracle.py /app/app/model/metadata/oracle.py
+# Oracle-aware rewriter: bypasses wren-engine MDL planning for Oracle queries,
+# applies schema alias mapping, and handles Oracle SQL transformations.
+# NOTE: rewriter.py contains a try/except shim for InternalServerError /
+# UnprocessableEntityError so it works with both the v0.20.2 base image
+# and newer local builds.
+COPY app/mdl/rewriter.py /app/app/mdl/rewriter.py
+# Oracle-aware connector: uses raw_sql() for Oracle queries instead of
+# connection.sql().limit() which generates ROWNUM subqueries that fail
+# in Oracle 12c+ contexts (ORA-00904: "ROWNUM" invalid identifier).
+# Also avoids CREATE VIEW schema inference (ORA-00923 on FETCH FIRST).
+COPY app/model/connector.py /app/app/model/connector.py
+# v3 router: forces skip_transpile=True for Oracle and bypasses pushdown_limit
+COPY app/routers/v3/connector.py /app/app/routers/v3/connector.py

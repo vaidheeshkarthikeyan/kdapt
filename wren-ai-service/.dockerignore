@@ -1,0 +1,6 @@
+*
+!src
+!prompts
+!entrypoint.sh
+!pyproject.toml
+src/eval

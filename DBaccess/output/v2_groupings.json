@@ -1,0 +1,919 @@
+{
+  "target_db": "KDAPT_AX2014_DB_v2",
+  "n_tables": 120,
+  "n_fk_edges": 84,
+  "n_isolates": 64,
+  "components": [
+    {
+      "size": 43,
+      "hub": "AX_DB.InventTable",
+      "tables": [
+        "AX_DB.AssetTable",
+        "AX_DB.BOMTable",
+        "AX_DB.BankTransType",
+        "AX_DB.CustGroup",
+        "AX_DB.CustInvoiceJour",
+        "AX_DB.CustInvoiceTrans",
+        "AX_DB.CustPackingSlipJour",
+        "AX_DB.CustPackingSlipTrans",
+        "AX_DB.CustPaymModeTable",
+        "AX_DB.CustTable",
+        "AX_DB.CustTrans",
+        "AX_DB.HcmWorker",
+        "AX_DB.InventDimCombination",
+        "AX_DB.InventJournalTable",
+        "AX_DB.InventJournalTrans",
+        "AX_DB.InventSum",
+        "AX_DB.InventTable",
+        "AX_DB.InventTrans",
+        "AX_DB.LedgerJournalTable",
+        "AX_DB.LedgerJournalTrans",
+        "AX_DB.PAYMTERM",
+        "AX_DB.ProdTable",
+        "AX_DB.ProjFundingSource",
+        "AX_DB.ProjTable",
+        "AX_DB.PurchLine",
+        "AX_DB.PurchTable",
+        "AX_DB.SalesLine",
+        "AX_DB.SalesQuotationTable",
+        "AX_DB.SalesTable",
+        "AX_DB.TaxGroupHeading",
+        "AX_DB.TaxItemGroupHeading",
+        "AX_DB.VendBankAccount",
+        "AX_DB.VendGroup",
+        "AX_DB.VendInvoiceJour",
+        "AX_DB.VendInvoiceTrans",
+        "AX_DB.VendPackingSlipJour",
+        "AX_DB.VendPackingSlipTrans",
+        "AX_DB.VendPaymModeTable",
+        "AX_DB.VendTable",
+        "AX_DB.WMSOrderTrans",
+        "AX_DB.WMSPickingRoute",
+        "AX_DB.WMSShipment",
+        "AX_DB.WorkCalendarTable"
+      ]
+    },
+    {
+      "size": 4,
+      "hub": "AX_DB.AssetTrans",
+      "tables": [
+        "AX_DB.AssetBook",
+        "AX_DB.AssetBookTable",
+        "AX_DB.AssetLedger",
+        "AX_DB.AssetTrans"
+      ]
+    },
+    {
+      "size": 3,
+      "hub": "AX_DB.BankAccountTable",
+      "tables": [
+        "AX_DB.BankAccountTable",
+        "AX_DB.BankAccountTrans",
+        "AX_DB.BankChequePaymTrans"
+      ]
+    },
+    {
+      "size": 2,
+      "hub": "AX_DB.ASSETMAJORTYPE",
+      "tables": [
+        "AX_DB.ASSETGROUP",
+        "AX_DB.ASSETMAJORTYPE"
+      ]
+    },
+    {
+      "size": 2,
+      "hub": "AX_DB.ProjCategory",
+      "tables": [
+        "AX_DB.ProjCategory",
+        "AX_DB.ProjCostTrans"
+      ]
+    },
+    {
+      "size": 2,
+      "hub": "AX_DB.VendTransOpen30Jan26",
+      "tables": [
+        "AX_DB.VendTransOpen",
+        "AX_DB.VendTransOpen30Jan26"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.ASSETCONDITION",
+      "tables": [
+        "AX_DB.ASSETCONDITION"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.ASSETLOCATION",
+      "tables": [
+        "AX_DB.ASSETLOCATION"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.ASSETPROPERTYGROUP",
+      "tables": [
+        "AX_DB.ASSETPROPERTYGROUP"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.AssetDepBook",
+      "tables": [
+        "AX_DB.AssetDepBook"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.BankGroup",
+      "tables": [
+        "AX_DB.BankGroup"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.BudgetModel",
+      "tables": [
+        "AX_DB.BudgetModel"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.BudgetSource",
+      "tables": [
+        "AX_DB.BudgetSource"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.BudgetTransactionHeader",
+      "tables": [
+        "AX_DB.BudgetTransactionHeader"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.BudgetTransactionLine",
+      "tables": [
+        "AX_DB.BudgetTransactionLine"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.CURRENCY",
+      "tables": [
+        "AX_DB.CURRENCY"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.CustLedger",
+      "tables": [
+        "AX_DB.CustLedger"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.CustSettlement",
+      "tables": [
+        "AX_DB.CustSettlement"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.CustTransCashDisc",
+      "tables": [
+        "AX_DB.CustTransCashDisc"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.CustTransOpen",
+      "tables": [
+        "AX_DB.CustTransOpen"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.CustVendItemGroup",
+      "tables": [
+        "AX_DB.CustVendItemGroup"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.DATAAREA",
+      "tables": [
+        "AX_DB.DATAAREA"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.DIMENSIONATTRIBUTEVALUESET",
+      "tables": [
+        "AX_DB.DIMENSIONATTRIBUTEVALUESET"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.DLVMODE",
+      "tables": [
+        "AX_DB.DLVMODE"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.DimensionAttributeSet",
+      "tables": [
+        "AX_DB.DimensionAttributeSet"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.DimensionAttributeValueCombination",
+      "tables": [
+        "AX_DB.DimensionAttributeValueCombination"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.DirAddressBookPartyAllView",
+      "tables": [
+        "AX_DB.DirAddressBookPartyAllView"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.DirPartyView",
+      "tables": [
+        "AX_DB.DirPartyView"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.DlvTerm",
+      "tables": [
+        "AX_DB.DlvTerm"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.ECORESPRODUCTTRANSLATION",
+      "tables": [
+        "AX_DB.ECORESPRODUCTTRANSLATION"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.EXCHANGERATETYPE",
+      "tables": [
+        "AX_DB.EXCHANGERATETYPE"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.EcoResAttribute",
+      "tables": [
+        "AX_DB.EcoResAttribute"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.EcoResAttributeValue",
+      "tables": [
+        "AX_DB.EcoResAttributeValue"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.EcoResCategory",
+      "tables": [
+        "AX_DB.EcoResCategory"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.EcoResCategoryHierarchy",
+      "tables": [
+        "AX_DB.EcoResCategoryHierarchy"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.EcoResProduct",
+      "tables": [
+        "AX_DB.EcoResProduct"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.EcoResProductAttributeValue",
+      "tables": [
+        "AX_DB.EcoResProductAttributeValue"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.EcoResProductCategory",
+      "tables": [
+        "AX_DB.EcoResProductCategory"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.FiscalCalendar",
+      "tables": [
+        "AX_DB.FiscalCalendar"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.FiscalCalendarPeriod",
+      "tables": [
+        "AX_DB.FiscalCalendarPeriod"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.FiscalCalendarYear",
+      "tables": [
+        "AX_DB.FiscalCalendarYear"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.GeneralJournalEntry",
+      "tables": [
+        "AX_DB.GeneralJournalEntry"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.InventBuyerGroup",
+      "tables": [
+        "AX_DB.InventBuyerGroup"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.InventDim",
+      "tables": [
+        "AX_DB.InventDim"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.InventLocation",
+      "tables": [
+        "AX_DB.InventLocation"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.InventSite",
+      "tables": [
+        "AX_DB.InventSite"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.LEDGER",
+      "tables": [
+        "AX_DB.LEDGER"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.LedgerChartOfAccounts",
+      "tables": [
+        "AX_DB.LedgerChartOfAccounts"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.LedgerEntryJournal",
+      "tables": [
+        "AX_DB.LedgerEntryJournal"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.LedgerJournalName",
+      "tables": [
+        "AX_DB.LedgerJournalName"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.MainAccount",
+      "tables": [
+        "AX_DB.MainAccount"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.MainAccountCategory",
+      "tables": [
+        "AX_DB.MainAccountCategory"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.PaymSched",
+      "tables": [
+        "AX_DB.PaymSched"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.PriceDiscGroup",
+      "tables": [
+        "AX_DB.PriceDiscGroup"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.ProjInvoiceTable",
+      "tables": [
+        "AX_DB.ProjInvoiceTable"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.PurchReqLine",
+      "tables": [
+        "AX_DB.PurchReqLine"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.PurchReqTable",
+      "tables": [
+        "AX_DB.PurchReqTable"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.SalesQuotationLine",
+      "tables": [
+        "AX_DB.SalesQuotationLine"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.SourceDocumentHeader",
+      "tables": [
+        "AX_DB.SourceDocumentHeader"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.SourceDocumentLine",
+      "tables": [
+        "AX_DB.SourceDocumentLine"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.SuppItemGroup",
+      "tables": [
+        "AX_DB.SuppItemGroup"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.UNITOFMEASURE",
+      "tables": [
+        "AX_DB.UNITOFMEASURE"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.VendLedger",
+      "tables": [
+        "AX_DB.VendLedger"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.VendLedgerAccounts",
+      "tables": [
+        "AX_DB.VendLedgerAccounts"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.VendSettlement",
+      "tables": [
+        "AX_DB.VendSettlement"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.VendTrans",
+      "tables": [
+        "AX_DB.VendTrans"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.WHSInventStatus",
+      "tables": [
+        "AX_DB.WHSInventStatus"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.WMSLocation",
+      "tables": [
+        "AX_DB.WMSLocation"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "AX_DB.ecoresproducttranslation",
+      "tables": [
+        "AX_DB.ecoresproducttranslation"
+      ]
+    },
+    {
+      "size": 1,
+      "hub": "public._migration_exceptions",
+      "tables": [
+        "public._migration_exceptions"
+      ]
+    }
+  ],
+  "isolates": [
+    "AX_DB.ASSETCONDITION",
+    "AX_DB.ASSETLOCATION",
+    "AX_DB.ASSETPROPERTYGROUP",
+    "AX_DB.AssetDepBook",
+    "AX_DB.BankGroup",
+    "AX_DB.BudgetModel",
+    "AX_DB.BudgetSource",
+    "AX_DB.BudgetTransactionHeader",
+    "AX_DB.BudgetTransactionLine",
+    "AX_DB.CURRENCY",
+    "AX_DB.CustLedger",
+    "AX_DB.CustSettlement",
+    "AX_DB.CustTransCashDisc",
+    "AX_DB.CustTransOpen",
+    "AX_DB.CustVendItemGroup",
+    "AX_DB.DATAAREA",
+    "AX_DB.DIMENSIONATTRIBUTEVALUESET",
+    "AX_DB.DLVMODE",
+    "AX_DB.DimensionAttributeSet",
+    "AX_DB.DimensionAttributeValueCombination",
+    "AX_DB.DirAddressBookPartyAllView",
+    "AX_DB.DirPartyView",
+    "AX_DB.DlvTerm",
+    "AX_DB.ECORESPRODUCTTRANSLATION",
+    "AX_DB.EXCHANGERATETYPE",
+    "AX_DB.EcoResAttribute",
+    "AX_DB.EcoResAttributeValue",
+    "AX_DB.EcoResCategory",
+    "AX_DB.EcoResCategoryHierarchy",
+    "AX_DB.EcoResProduct",
+    "AX_DB.EcoResProductAttributeValue",
+    "AX_DB.EcoResProductCategory",
+    "AX_DB.FiscalCalendar",
+    "AX_DB.FiscalCalendarPeriod",
+    "AX_DB.FiscalCalendarYear",
+    "AX_DB.GeneralJournalEntry",
+    "AX_DB.InventBuyerGroup",
+    "AX_DB.InventDim",
+    "AX_DB.InventLocation",
+    "AX_DB.InventSite",
+    "AX_DB.LEDGER",
+    "AX_DB.LedgerChartOfAccounts",
+    "AX_DB.LedgerEntryJournal",
+    "AX_DB.LedgerJournalName",
+    "AX_DB.MainAccount",
+    "AX_DB.MainAccountCategory",
+    "AX_DB.PaymSched",
+    "AX_DB.PriceDiscGroup",
+    "AX_DB.ProjInvoiceTable",
+    "AX_DB.PurchReqLine",
+    "AX_DB.PurchReqTable",
+    "AX_DB.SalesQuotationLine",
+    "AX_DB.SourceDocumentHeader",
+    "AX_DB.SourceDocumentLine",
+    "AX_DB.SuppItemGroup",
+    "AX_DB.UNITOFMEASURE",
+    "AX_DB.VendLedger",
+    "AX_DB.VendLedgerAccounts",
+    "AX_DB.VendSettlement",
+    "AX_DB.VendTrans",
+    "AX_DB.WHSInventStatus",
+    "AX_DB.WMSLocation",
+    "AX_DB.ecoresproducttranslation",
+    "public._migration_exceptions"
+  ],
+  "proposed_domains": [
+    {
+      "name": "Sales Order Performance",
+      "what": "How are we selling? What's our pipeline, fulfillment, and product mix? Top customers, top items, win rate.",
+      "core_present": [
+        "SalesTable",
+        "SalesLine"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "CustTable",
+        "CustGroup",
+        "InventTable",
+        "InventDim",
+        "InventLocation",
+        "InventSite",
+        "TaxGroupHeading",
+        "TaxItemGroupHeading",
+        "DLVMODE",
+        "DlvTerm",
+        "PAYMTERM",
+        "CURRENCY",
+        "PriceDiscGroup",
+        "WorkCalendarTable"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "Order Fulfillment & Logistics",
+      "what": "Sales order -> packing slip -> shipment chain. Late deliveries, picking efficiency, warehouse activity.",
+      "core_present": [
+        "SalesTable",
+        "SalesLine",
+        "CustPackingSlipJour",
+        "CustPackingSlipTrans"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "CustTable",
+        "InventTable",
+        "InventDim",
+        "InventLocation",
+        "WMSOrderTrans",
+        "WMSPickingRoute",
+        "WMSShipment",
+        "WMSLocation"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "Customer Invoicing & AR",
+      "what": "Receivables. Customer invoices, settlements, open AR, DSO. Joins from invoice header through to journal entries.",
+      "core_present": [
+        "CustInvoiceJour",
+        "CustInvoiceTrans",
+        "CustTrans",
+        "CustTransOpen",
+        "CustSettlement"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "CustTable",
+        "CustGroup",
+        "CustPaymModeTable",
+        "PAYMTERM",
+        "PaymSched",
+        "CURRENCY",
+        "TaxGroupHeading",
+        "TaxItemGroupHeading",
+        "LedgerJournalTrans"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "Procurement & Vendor Management",
+      "what": "Purchase orders, vendor performance, spend by category. From PO line to receipt to invoice.",
+      "core_present": [
+        "PurchTable",
+        "PurchLine",
+        "VendPackingSlipJour",
+        "VendPackingSlipTrans",
+        "VendInvoiceJour",
+        "VendInvoiceTrans"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "VendTable",
+        "VendGroup",
+        "InventTable",
+        "InventDim",
+        "InventLocation",
+        "TaxGroupHeading",
+        "TaxItemGroupHeading",
+        "VendPaymModeTable",
+        "PAYMTERM"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "Vendor Payables & Cash-out",
+      "what": "Payables. Vendor invoice -> open trans -> payment -> settlement. Aging, payment runs, cash-out forecasting.",
+      "core_present": [
+        "VendInvoiceJour",
+        "VendInvoiceTrans",
+        "VendTrans",
+        "VendTransOpen",
+        "VendSettlement"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "VendTable",
+        "VendGroup",
+        "VendPaymModeTable",
+        "VendBankAccount",
+        "BankAccountTable",
+        "BankAccountTrans",
+        "BankChequePaymTrans",
+        "BankGroup",
+        "PAYMTERM",
+        "CURRENCY"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "General Ledger & Posting",
+      "what": "Journal-entry-level analytics. Account-by-account drill-in. Posting profile, period close, reconciliations.",
+      "core_present": [
+        "LedgerJournalTable",
+        "LedgerJournalTrans",
+        "LedgerJournalName",
+        "MainAccount",
+        "MainAccountCategory"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "AssetLedger",
+        "TaxGroupHeading",
+        "TaxItemGroupHeading",
+        "DimensionAttributeSet",
+        "DimensionAttributeValueCombination",
+        "FiscalCalendarPeriod",
+        "FiscalCalendarYear",
+        "GeneralJournalEntry",
+        "LedgerEntryJournal",
+        "LEDGER"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "Banking & Cash Operations",
+      "what": "Bank account balances, cheque runs, cash transactions, bank statements.",
+      "core_present": [
+        "BankAccountTable",
+        "BankAccountTrans",
+        "BankChequePaymTrans"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "BankGroup",
+        "BankTransType",
+        "VendBankAccount",
+        "CURRENCY"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "Inventory & Stock Movement",
+      "what": "Stock-on-hand, transactions, valuation, item movement history. Journals for adjustments, transfers, counts.",
+      "core_present": [
+        "InventTable",
+        "InventTrans",
+        "InventSum",
+        "InventJournalTable",
+        "InventJournalTrans"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "InventDim",
+        "InventDimCombination",
+        "InventLocation",
+        "InventSite",
+        "WMSLocation",
+        "EcoResProduct",
+        "EcoResProductCategory"
+      ],
+      "supporting_missing": [
+        "Inventory_Avg_Monthly_Consumption"
+      ]
+    },
+    {
+      "name": "Production & BOM",
+      "what": "Production orders, BOM expansion, manufacturing schedule.",
+      "core_present": [
+        "ProdTable",
+        "BOMTable"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "InventTable",
+        "InventDim",
+        "InventLocation"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "Fixed Assets",
+      "what": "Asset register, depreciation, asset transactions and ledger postings.",
+      "core_present": [
+        "AssetBook",
+        "AssetBookTable",
+        "AssetDepBook",
+        "AssetTrans",
+        "AssetLedger"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "HcmWorker"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "Projects & Cost Tracking",
+      "what": "Project profitability, project costs, funding sources, project invoicing.",
+      "core_present": [
+        "ProjTable",
+        "ProjCostTrans",
+        "ProjInvoiceTable",
+        "ProjFundingSource",
+        "ProjCategory"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "CustTable",
+        "HcmWorker"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "Budgeting",
+      "what": "Budget vs actuals, budget transactions and lines.",
+      "core_present": [
+        "BudgetTransactionHeader",
+        "BudgetTransactionLine",
+        "BudgetModel"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "MainAccount",
+        "DimensionAttributeValueCombination"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "Customer 360",
+      "what": "All known facts about a customer: master, address, group, transactions, invoices, payments, projects, sales history.",
+      "core_present": [
+        "CustTable"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "CustGroup",
+        "CustTrans",
+        "CustTransOpen",
+        "CustInvoiceJour",
+        "CustInvoiceTrans",
+        "CustPackingSlipJour",
+        "CustSettlement",
+        "SalesTable",
+        "SalesLine",
+        "ProjTable",
+        "ProjFundingSource",
+        "DirPartyView",
+        "DirAddressBookPartyAllView",
+        "WorkCalendarTable",
+        "TaxGroupHeading"
+      ],
+      "supporting_missing": []
+    },
+    {
+      "name": "Vendor 360",
+      "what": "All known facts about a vendor: master, group, transactions, invoices, payments, banking details.",
+      "core_present": [
+        "VendTable"
+      ],
+      "core_missing": [],
+      "supporting_present": [
+        "VendGroup",
+        "VendTrans",
+        "VendTransOpen",
+        "VendInvoiceJour",
+        "VendInvoiceTrans",
+        "VendPackingSlipJour",
+        "VendSettlement",
+        "VendPaymModeTable",
+        "VendBankAccount",
+        "PurchTable",
+        "PurchLine",
+        "DirPartyView",
+        "DirAddressBookPartyAllView"
+      ],
+      "supporting_missing": [
+        "Vendor_Growth_View"
+      ]
+    }
+  ]
+}

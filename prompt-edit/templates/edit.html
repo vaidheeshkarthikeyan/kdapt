@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>PromptEdit - Edit</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      textarea {
+        width: 100%;
+        height: 70vh;
+        font-family: Consolas, monospace;
+        font-size: 14px;
+      }
+      a {
+        text-decoration: none;
+      }
+      .toolbar {
+        margin-bottom: 10px;
+      }
+      .toolbar a,
+      .toolbar button {
+        margin-right: 8px;
+      }
+      code {
+        background: #f3f3f3;
+        padding: 2px 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <a href="/">← Back</a>
+      <strong>{{ filename }}</strong>
+    </div>
+
+    <form method="post" action="/save">
+      <input type="hidden" name="path" value="{{ path }}" />
+      <textarea name="content">{{ content }}</textarea>
+      <div style="margin-top: 10px">
+        <button type="submit">Save</button>
+        <a href="/?path={{ parent_rel }}" style="margin-left: 8px">Cancel</a>
+      </div>
+    </form>
+  </body>
+</html>

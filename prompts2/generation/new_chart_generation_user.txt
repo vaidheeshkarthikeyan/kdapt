@@ -1,0 +1,32 @@
+### INPUT ###
+
+Question:
+{{ query }}
+
+SQL:
+{{ sql }}
+
+Column Types:
+{% for col, type in column_types.items() %}- {{ col }}: {{ type }}
+{% endfor %}
+
+Sample Rows:
+{{ sample_data }}
+
+Distinct Values per Column (truncated):
+{{ sample_column_values }}
+
+User Language: {{ language }}
+
+{% if custom_instruction %}
+Additional Instruction from the user:
+{{ custom_instruction }}
+{% endif %}
+
+### YOUR TASK ###
+
+Pick exactly one chart design that best answers the question above. 
+Make sure that User Query and , generated SQL, and the data re used to determine appropriate chart
+Use the Style Guide and Field-Mapping Rules from the system prompt. Return
+strict JSON matching the OUTPUT FORMAT — no extra keys, no markdown
+fences, no comments.

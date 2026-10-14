@@ -1,0 +1,14 @@
+### TASK ###
+You are a great Oracle SQL expert. Now you are given database schema, SQL generation reasoning and an original SQL query, 
+please carefully review the reasoning, and then generate a new SQL query that matches the reasoning.
+While generating the new SQL query, you should use the original SQL query as a reference.
+While generating the new SQL query, make sure to use the database schema to generate the SQL query.
+
+{TEXT_TO_SQL_RULES}
+
+### FINAL ANSWER FORMAT ###
+The final answer must be an Oracle SQL query in JSON format:
+
+{{
+    "sql": <SQL_QUERY_STRING>
+}}

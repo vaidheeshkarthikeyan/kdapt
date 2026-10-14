@@ -1,0 +1,452 @@
+====================================================================================================
+  TABLE GROUPINGS - KDAPT_AX2014_DB_v2
+====================================================================================================
+Source       : live FK graph in KDAPT_AX2014_DB_v2
+Tables total : 120
+Edges (FKs)  : 84  (unique pairs: 84)
+Isolates     : 64
+
+----------------------------------------------------------------------------------------------------
+VIEW A. CONNECTED COMPONENTS in the FK graph
+----------------------------------------------------------------------------------------------------
+Components with >= 2 tables: 6
+
+-- Component 1: 43 tables  --  hub: InventTable (degree 12)
+   [BOM]   BOMTable
+   [Bank / Trans Type]   BankTransType
+   [Customer / Group]   CustGroup
+   [Customer / Invoicing]   CustInvoiceJour, CustInvoiceTrans
+   [Customer / Master]   CustTable
+   [Customer / Packing Slip]   CustPackingSlipJour, CustPackingSlipTrans
+   [Customer / Payment]   CustPaymModeTable
+   [Customer / Trans]   CustTrans
+   [Fixed Assets / Master]   AssetTable
+   [HR / Workers]   HcmWorker
+   [Inventory / Dimensions]   InventDimCombination
+   [Inventory / Item Master]   InventTable
+   [Inventory / Journals]   InventJournalTable, InventJournalTrans
+   [Inventory / Summary]   InventSum
+   [Inventory / Trans]   InventTrans
+   [Ledger / Journals]   LedgerJournalTable, LedgerJournalTrans
+   [Payment Terms]   PAYMTERM
+   [Production / Order]   ProdTable
+   [Projects / Funding]   ProjFundingSource
+   [Projects / Master]   ProjTable
+   [Purchase / Order]   PurchLine, PurchTable
+   [Sales / Order]   SalesLine, SalesTable
+   [Sales / Quotation]   SalesQuotationTable
+   [Tax / Group]   TaxGroupHeading
+   [Tax / Item Group]   TaxItemGroupHeading
+   [Vendor / Bank]   VendBankAccount
+   [Vendor / Group]   VendGroup
+   [Vendor / Invoicing]   VendInvoiceJour, VendInvoiceTrans
+   [Vendor / Master]   VendTable
+   [Vendor / Packing Slip]   VendPackingSlipJour, VendPackingSlipTrans
+   [Vendor / Payment]   VendPaymModeTable
+   [Warehouse / Orders]   WMSOrderTrans
+   [Warehouse / Picking]   WMSPickingRoute
+   [Warehouse / Shipment]   WMSShipment
+   [Work Calendar]   WorkCalendarTable
+
+-- Component 2: 4 tables  --  hub: AssetTrans (degree 2)
+   [Fixed Assets / Books]   AssetBook, AssetBookTable
+   [Fixed Assets / Ledger]   AssetLedger
+   [Fixed Assets / Trans]   AssetTrans
+
+-- Component 3: 3 tables  --  hub: BankAccountTable (degree 2)
+   [Bank / Account Trans]   BankAccountTrans
+   [Bank / Accounts]   BankAccountTable
+   [Bank / Cheque]   BankChequePaymTrans
+
+-- Component 4: 2 tables  --  hub: ASSETMAJORTYPE (degree 1)
+   [Fixed Assets / Group]   ASSETGROUP
+   [Fixed Assets / Major Type]   ASSETMAJORTYPE
+
+-- Component 5: 2 tables  --  hub: ProjCategory (degree 1)
+   [Projects / Category]   ProjCategory
+   [Projects / Costs]   ProjCostTrans
+
+-- Component 6: 2 tables  --  hub: VendTransOpen30Jan26 (degree 1)
+   [Vendor / Trans]   VendTransOpen, VendTransOpen30Jan26
+
+----------------------------------------------------------------------------------------------------
+VIEW B. PROPOSED QUERY DOMAINS  (recommended for MDL)
+----------------------------------------------------------------------------------------------------
+
+## Sales Order Performance
+   Use case     : How are we selling? What's our pipeline, fulfillment, and product mix? Top customers, top items, win rate.
+   Core tables  : SalesTable, SalesLine
+   Supporting   : CustTable, CustGroup, InventTable, InventDim, InventLocation, InventSite, TaxGroupHeading, TaxItemGroupHeading, DLVMODE, DlvTerm, PAYMTERM, CURRENCY, PriceDiscGroup, WorkCalendarTable
+
+## Order Fulfillment & Logistics
+   Use case     : Sales order -> packing slip -> shipment chain. Late deliveries, picking efficiency, warehouse activity.
+   Core tables  : SalesTable, SalesLine, CustPackingSlipJour, CustPackingSlipTrans
+   Supporting   : CustTable, InventTable, InventDim, InventLocation, WMSOrderTrans, WMSPickingRoute, WMSShipment, WMSLocation
+
+## Customer Invoicing & AR
+   Use case     : Receivables. Customer invoices, settlements, open AR, DSO. Joins from invoice header through to journal entries.
+   Core tables  : CustInvoiceJour, CustInvoiceTrans, CustTrans, CustTransOpen, CustSettlement
+   Supporting   : CustTable, CustGroup, CustPaymModeTable, PAYMTERM, PaymSched, CURRENCY, TaxGroupHeading, TaxItemGroupHeading, LedgerJournalTrans
+
+## Procurement & Vendor Management
+   Use case     : Purchase orders, vendor performance, spend by category. From PO line to receipt to invoice.
+   Core tables  : PurchTable, PurchLine, VendPackingSlipJour, VendPackingSlipTrans, VendInvoiceJour, VendInvoiceTrans
+   Supporting   : VendTable, VendGroup, InventTable, InventDim, InventLocation, TaxGroupHeading, TaxItemGroupHeading, VendPaymModeTable, PAYMTERM
+
+## Vendor Payables & Cash-out
+   Use case     : Payables. Vendor invoice -> open trans -> payment -> settlement. Aging, payment runs, cash-out forecasting.
+   Core tables  : VendInvoiceJour, VendInvoiceTrans, VendTrans, VendTransOpen, VendSettlement
+   Supporting   : VendTable, VendGroup, VendPaymModeTable, VendBankAccount, BankAccountTable, BankAccountTrans, BankChequePaymTrans, BankGroup, PAYMTERM, CURRENCY
+
+## General Ledger & Posting
+   Use case     : Journal-entry-level analytics. Account-by-account drill-in. Posting profile, period close, reconciliations.
+   Core tables  : LedgerJournalTable, LedgerJournalTrans, LedgerJournalName, MainAccount, MainAccountCategory
+   Supporting   : AssetLedger, TaxGroupHeading, TaxItemGroupHeading, DimensionAttributeSet, DimensionAttributeValueCombination, FiscalCalendarPeriod, FiscalCalendarYear, GeneralJournalEntry, LedgerEntryJournal, LEDGER
+
+## Banking & Cash Operations
+   Use case     : Bank account balances, cheque runs, cash transactions, bank statements.
+   Core tables  : BankAccountTable, BankAccountTrans, BankChequePaymTrans
+   Supporting   : BankGroup, BankTransType, VendBankAccount, CURRENCY
+
+## Inventory & Stock Movement
+   Use case     : Stock-on-hand, transactions, valuation, item movement history. Journals for adjustments, transfers, counts.
+   Core tables  : InventTable, InventTrans, InventSum, InventJournalTable, InventJournalTrans
+   Supporting   : InventDim, InventDimCombination, InventLocation, InventSite, WMSLocation, EcoResProduct, EcoResProductCategory
+
+## Production & BOM
+   Use case     : Production orders, BOM expansion, manufacturing schedule.
+   Core tables  : ProdTable, BOMTable
+   Supporting   : InventTable, InventDim, InventLocation
+
+## Fixed Assets
+   Use case     : Asset register, depreciation, asset transactions and ledger postings.
+   Core tables  : AssetBook, AssetBookTable, AssetDepBook, AssetTrans, AssetLedger
+   Supporting   : HcmWorker
+
+## Projects & Cost Tracking
+   Use case     : Project profitability, project costs, funding sources, project invoicing.
+   Core tables  : ProjTable, ProjCostTrans, ProjInvoiceTable, ProjFundingSource, ProjCategory
+   Supporting   : CustTable, HcmWorker
+
+## Budgeting
+   Use case     : Budget vs actuals, budget transactions and lines.
+   Core tables  : BudgetTransactionHeader, BudgetTransactionLine, BudgetModel
+   Supporting   : MainAccount, DimensionAttributeValueCombination
+
+## Customer 360
+   Use case     : All known facts about a customer: master, address, group, transactions, invoices, payments, projects, sales history.
+   Core tables  : CustTable
+   Supporting   : CustGroup, CustTrans, CustTransOpen, CustInvoiceJour, CustInvoiceTrans, CustPackingSlipJour, CustSettlement, SalesTable, SalesLine, ProjTable, ProjFundingSource, DirPartyView, DirAddressBookPartyAllView, WorkCalendarTable, TaxGroupHeading
+
+## Vendor 360
+   Use case     : All known facts about a vendor: master, group, transactions, invoices, payments, banking details.
+   Core tables  : VendTable
+   Supporting   : VendGroup, VendTrans, VendTransOpen, VendInvoiceJour, VendInvoiceTrans, VendPackingSlipJour, VendSettlement, VendPaymModeTable, VendBankAccount, PurchTable, PurchLine, DirPartyView, DirAddressBookPartyAllView
+
+----------------------------------------------------------------------------------------------------
+VIEW C. AX MODULE BREAKDOWN  (every table by naming convention)
+----------------------------------------------------------------------------------------------------
+
+[BOM]   (1 table)
+   BOMTable                                  degree=1
+
+[Bank / Account Trans]   (1 table)
+   BankAccountTrans                          degree=1
+
+[Bank / Accounts]   (1 table)
+   BankAccountTable                          degree=2
+
+[Bank / Cheque]   (1 table)
+   BankChequePaymTrans                       degree=1
+
+[Bank / Group]   (1 table)
+   BankGroup                                 degree=0  *isolated*
+
+[Bank / Trans Type]   (1 table)
+   BankTransType                             degree=3
+
+[Budget / Model]   (1 table)
+   BudgetModel                               degree=0  *isolated*
+
+[Budget / Source]   (1 table)
+   BudgetSource                              degree=0  *isolated*
+
+[Budget / Transactions]   (2 tables)
+   BudgetTransactionHeader                   degree=0  *isolated*
+   BudgetTransactionLine                     degree=0  *isolated*
+
+[Currency]   (1 table)
+   CURRENCY                                  degree=0  *isolated*
+
+[Customer / Group]   (1 table)
+   CustGroup                                 degree=5
+
+[Customer / Invoicing]   (2 tables)
+   CustInvoiceJour                           degree=5
+   CustInvoiceTrans                          degree=4
+
+[Customer / Master]   (1 table)
+   CustTable                                 degree=11
+
+[Customer / Other]   (1 table)
+   CustLedger                                degree=0  *isolated*
+
+[Customer / Packing Slip]   (2 tables)
+   CustPackingSlipJour                       degree=3
+   CustPackingSlipTrans                      degree=2
+
+[Customer / Payment]   (1 table)
+   CustPaymModeTable                         degree=1
+
+[Customer / Settlement]   (1 table)
+   CustSettlement                            degree=0  *isolated*
+
+[Customer / Trans]   (3 tables)
+   CustTrans                                 degree=1
+   CustTransCashDisc                         degree=0  *isolated*
+   CustTransOpen                             degree=0  *isolated*
+
+[Customer-Vendor Item Group]   (1 table)
+   CustVendItemGroup                         degree=0  *isolated*
+
+[Delivery / Mode]   (1 table)
+   DLVMODE                                   degree=0  *isolated*
+
+[Delivery / Term]   (1 table)
+   DlvTerm                                   degree=0  *isolated*
+
+[Dimensions]   (3 tables)
+   DIMENSIONATTRIBUTEVALUESET                degree=0  *isolated*
+   DimensionAttributeSet                     degree=0  *isolated*
+   DimensionAttributeValueCombination        degree=0  *isolated*
+
+[Exchange Rate]   (1 table)
+   EXCHANGERATETYPE                          degree=0  *isolated*
+
+[Fiscal Calendar]   (1 table)
+   FiscalCalendar                            degree=0  *isolated*
+
+[Fiscal Calendar / Periods]   (1 table)
+   FiscalCalendarPeriod                      degree=0  *isolated*
+
+[Fiscal Calendar / Years]   (1 table)
+   FiscalCalendarYear                        degree=0  *isolated*
+
+[Fixed Assets / Books]   (2 tables)
+   AssetBook                                 degree=2
+   AssetBookTable                            degree=2
+
+[Fixed Assets / Condition]   (1 table)
+   ASSETCONDITION                            degree=0  *isolated*
+
+[Fixed Assets / Depreciation]   (1 table)
+   AssetDepBook                              degree=0  *isolated*
+
+[Fixed Assets / Group]   (1 table)
+   ASSETGROUP                                degree=1
+
+[Fixed Assets / Ledger]   (1 table)
+   AssetLedger                               degree=2
+
+[Fixed Assets / Location]   (1 table)
+   ASSETLOCATION                             degree=0  *isolated*
+
+[Fixed Assets / Major Type]   (1 table)
+   ASSETMAJORTYPE                            degree=1
+
+[Fixed Assets / Master]   (1 table)
+   AssetTable                                degree=1
+
+[Fixed Assets / Property Group]   (1 table)
+   ASSETPROPERTYGROUP                        degree=0  *isolated*
+
+[Fixed Assets / Trans]   (1 table)
+   AssetTrans                                degree=2
+
+[HR / Workers]   (1 table)
+   HcmWorker                                 degree=8
+
+[Inventory / Buyer]   (1 table)
+   InventBuyerGroup                          degree=0  *isolated*
+
+[Inventory / Dimensions]   (2 tables)
+   InventDim                                 degree=0  *isolated*
+   InventDimCombination                      degree=1
+
+[Inventory / Item Master]   (1 table)
+   InventTable                               degree=12
+
+[Inventory / Journals]   (2 tables)
+   InventJournalTable                        degree=1
+   InventJournalTrans                        degree=2
+
+[Inventory / Location]   (1 table)
+   InventLocation                            degree=0  *isolated*
+
+[Inventory / Site]   (1 table)
+   InventSite                                degree=0  *isolated*
+
+[Inventory / Summary]   (1 table)
+   InventSum                                 degree=1
+
+[Inventory / Trans]   (1 table)
+   InventTrans                               degree=1
+
+[Ledger / Chart of Accounts]   (3 tables)
+   LedgerChartOfAccounts                     degree=0  *isolated*
+   MainAccount                               degree=0  *isolated*
+   MainAccountCategory                       degree=0  *isolated*
+
+[Ledger / Entry]   (1 table)
+   LedgerEntryJournal                        degree=0  *isolated*
+
+[Ledger / GL Entries]   (1 table)
+   GeneralJournalEntry                       degree=0  *isolated*
+
+[Ledger / Journals]   (3 tables)
+   LedgerJournalName                         degree=0  *isolated*
+   LedgerJournalTable                        degree=1
+   LedgerJournalTrans                        degree=4
+
+[Ledger / Other]   (1 table)
+   LEDGER                                    degree=0  *isolated*
+
+[Legal Entities / Companies]   (1 table)
+   DATAAREA                                  degree=0  *isolated*
+
+[Party Directory]   (1 table)
+   DirPartyView                              degree=0  *isolated*
+
+[Party Directory / Addresses]   (1 table)
+   DirAddressBookPartyAllView                degree=0  *isolated*
+
+[Payment Schedule]   (1 table)
+   PaymSched                                 degree=0  *isolated*
+
+[Payment Terms]   (1 table)
+   PAYMTERM                                  degree=4
+
+[Pricing]   (1 table)
+   PriceDiscGroup                            degree=0  *isolated*
+
+[Product / Attribute Master]   (2 tables)
+   EcoResAttribute                           degree=0  *isolated*
+   EcoResAttributeValue                      degree=0  *isolated*
+
+[Product / Attribute Values]   (1 table)
+   EcoResProductAttributeValue               degree=0  *isolated*
+
+[Product / Category]   (2 tables)
+   EcoResCategory                            degree=0  *isolated*
+   EcoResCategoryHierarchy                   degree=0  *isolated*
+
+[Product / Master]   (4 tables)
+   ECORESPRODUCTTRANSLATION                  degree=0  *isolated*
+   EcoResProduct                             degree=0  *isolated*
+   EcoResProductCategory                     degree=0  *isolated*
+   ecoresproducttranslation                  degree=0  *isolated*
+
+[Production / Order]   (1 table)
+   ProdTable                                 degree=2
+
+[Projects / Category]   (1 table)
+   ProjCategory                              degree=1
+
+[Projects / Costs]   (1 table)
+   ProjCostTrans                             degree=1
+
+[Projects / Funding]   (1 table)
+   ProjFundingSource                         degree=1
+
+[Projects / Invoicing]   (1 table)
+   ProjInvoiceTable                          degree=0  *isolated*
+
+[Projects / Master]   (1 table)
+   ProjTable                                 degree=1
+
+[Purchase / Order]   (2 tables)
+   PurchLine                                 degree=5
+   PurchTable                                degree=5
+
+[Purchase / Requisition]   (2 tables)
+   PurchReqLine                              degree=0  *isolated*
+   PurchReqTable                             degree=0  *isolated*
+
+[Sales / Order]   (2 tables)
+   SalesLine                                 degree=5
+   SalesTable                                degree=9
+
+[Sales / Quotation]   (2 tables)
+   SalesQuotationLine                        degree=0  *isolated*
+   SalesQuotationTable                       degree=1
+
+[Source Documents / Header]   (1 table)
+   SourceDocumentHeader                      degree=0  *isolated*
+
+[Source Documents / Line]   (1 table)
+   SourceDocumentLine                        degree=0  *isolated*
+
+[Supplemental Item Group]   (1 table)
+   SuppItemGroup                             degree=0  *isolated*
+
+[Tax / Group]   (1 table)
+   TaxGroupHeading                           degree=10
+
+[Tax / Item Group]   (1 table)
+   TaxItemGroupHeading                       degree=4
+
+[Uncategorised]   (1 table)
+   _migration_exceptions                     degree=0  *isolated*
+
+[Units of Measure]   (1 table)
+   UNITOFMEASURE                             degree=0  *isolated*
+
+[Vendor / Bank]   (1 table)
+   VendBankAccount                           degree=1
+
+[Vendor / Group]   (1 table)
+   VendGroup                                 degree=5
+
+[Vendor / Invoicing]   (2 tables)
+   VendInvoiceJour                           degree=3
+   VendInvoiceTrans                          degree=4
+
+[Vendor / Master]   (1 table)
+   VendTable                                 degree=9
+
+[Vendor / Other]   (2 tables)
+   VendLedger                                degree=0  *isolated*
+   VendLedgerAccounts                        degree=0  *isolated*
+
+[Vendor / Packing Slip]   (2 tables)
+   VendPackingSlipJour                       degree=1
+   VendPackingSlipTrans                      degree=1
+
+[Vendor / Payment]   (1 table)
+   VendPaymModeTable                         degree=3
+
+[Vendor / Settlement]   (1 table)
+   VendSettlement                            degree=0  *isolated*
+
+[Vendor / Trans]   (3 tables)
+   VendTrans                                 degree=0  *isolated*
+   VendTransOpen                             degree=1
+   VendTransOpen30Jan26                      degree=1
+
+[Warehouse / Location]   (1 table)
+   WMSLocation                               degree=0  *isolated*
+
+[Warehouse / Orders]   (1 table)
+   WMSOrderTrans                             degree=3
+
+[Warehouse / Picking]   (1 table)
+   WMSPickingRoute                           degree=3
+
+[Warehouse / Shipment]   (1 table)
+   WMSShipment                               degree=1
+
+[Warehouse / Status]   (1 table)
+   WHSInventStatus                           degree=0  *isolated*
+
+[Work Calendar]   (1 table)
+   WorkCalendarTable                         degree=1

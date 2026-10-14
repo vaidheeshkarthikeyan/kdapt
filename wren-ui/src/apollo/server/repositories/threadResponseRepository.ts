@@ -1,0 +1,347 @@
+import { Knex } from 'knex';
+import {
+  BaseRepository,
+  IBasicRepository,
+  IQueryOptions,
+} from './baseRepository';
+import { camelCase, isPlainObject, mapKeys, mapValues } from 'lodash';
+import { AskResultStatus } from '@server/models/adaptor';
+
+export interface DetailStep {
+  summary: string;
+  sql: string;
+  cteName: string;
+}
+
+export interface ThreadResponseBreakdownDetail {
+  queryId: string;
+  status: string;
+  error?: object;
+  description?: string;
+  steps?: Array<DetailStep>;
+}
+
+export interface ThreadResponseAnswerDetail {
+  queryId?: string;
+  status: string;
+  error?: object;
+  numRowsUsedInLLM?: number;
+  content?: string;
+}
+
+export interface ThreadResponseChartDetail {
+  queryId?: string;
+  status: string;
+  error?: object;
+  description?: string;
+  chartType?: string;
+  chartSchema?: Record<string, any>;
+  adjustment?: boolean;
+}
+
+export interface ThreadResponseNewChartDetail {
+  queryId?: string;
+  status: string;
+  error?: object;
+  description?: string;
+  chartType?: string;
+  chartSchema?: Record<string, any>;
+  adjustment?: boolean;
+}
+
+export interface ThreadResponseForecastDetail {
+  queryId?: string;
+  status: string;
+  error?: object;
+  // Inline Plotly HTML fan chart rendered by the darts-prediction container
+  plotlyHtml?: string;
+  // Raw JSON payload from darts (historical + predictions + metrics)
+  results?: Record<string, any>;
+  executionTimeMs?: number;
+  // Inputs that generated this forecast (for re-adjustment)
+  input?: {
+    sql?: string;
+    dateColumn?: string;
+    targetColumn?: string;
+    periods?: number;
+    frequency?: string;
+    models?: string[];
+    trainSplit?: number;
+  };
+}
+
+// Full Report — pandas-aggregated structured answer + suggested groupings,
+// computed against ALL rows (not the 500-row preview the existing Report
+// tab uses).
+export interface ThreadResponseFullReportDetail {
+  queryId?: string;
+  status: string;
+  error?: object;
+  rowCount?: number;
+  // True when the underlying SQL returned more rows than the
+  // MAX_FULL_REPORT_ROWS cap; the AI pipeline only saw the first
+  // rowCount of them.
+  truncated?: boolean;
+  aggregatesSummary?: Record<string, any>;
+  structuredAnswer?: {
+    executive_summary: string;
+    kpis: Array<{ label: string; value: string; change?: string | null }>;
+    key_findings: string[];
+    narrative: string;
+    recommendations: string[];
+  };
+  suggestedGroupings?: {
+    primary?: string | null;
+    secondary?: string | null;
+    subtotal_columns: string[];
+  };
+}
+
+// Drill Down — pivot suggestion (AI) + user-edited pivot config + drill stack.
+// Initial AI suggestion comes from /v1/pivot-suggestions (status fields
+// match PivotSuggestionStatus). Refinements come from
+// /v1/drill-down-adjustments and overwrite pivotConfig only.
+export interface ThreadResponseDrillDownDetail {
+  queryId?: string;
+  status: string;
+  error?: object;
+  rowCount?: number;
+  truncated?: boolean;
+  aggregatesSummary?: Record<string, any>;
+  // Immutable AI first suggestion.
+  suggestedPivotConfig?: {
+    rows: string[];
+    cols: string[];
+    values: Array<{ field: string; aggregation: string }>;
+    totals?: {
+      rowGrandTotals?: boolean;
+      rowSubTotals?: boolean;
+      colGrandTotals?: boolean;
+      colSubTotals?: boolean;
+    };
+  };
+  reasoning?: string;
+  description?: string;
+  // User-editable current pivot. Seeded from suggestedPivotConfig on first
+  // FINISHED, mutated by refine hints + UI edits.
+  pivotConfig?: {
+    rows: string[];
+    cols: string[];
+    values: Array<{ field: string; aggregation: string }>;
+    totals?: {
+      rowGrandTotals?: boolean;
+      rowSubTotals?: boolean;
+      colGrandTotals?: boolean;
+      colSubTotals?: boolean;
+    };
+  };
+  // [{ dimensionKey, filterValue, label }] — predicates applied to rows
+  // before pivoting.
+  drillStack?: Array<{
+    dimensionKey: string;
+    filterValue: string | number | null;
+    label: string;
+  }>;
+}
+
+export enum ThreadResponseAdjustmentType {
+  REASONING = 'REASONING',
+  APPLY_SQL = 'APPLY_SQL',
+}
+
+export type ThreadResponseAdjustmentReasoningPayload = {
+  originalThreadResponseId?: number;
+  retrievedTables?: string[];
+  sqlGenerationReasoning?: string;
+};
+
+export type ThreadResponseAdjustmentApplySqlPayload = {
+  originalThreadResponseId?: number;
+  sql?: string;
+};
+
+export interface ThreadResponseAdjustment {
+  type: ThreadResponseAdjustmentType;
+  // todo: I think we could use a better way to do this instead of using a union type
+  payload: ThreadResponseAdjustmentReasoningPayload &
+    ThreadResponseAdjustmentApplySqlPayload;
+}
+
+export interface ThreadResponse {
+  id: number; // ID
+  askingTaskId?: number; // Reference to asking_task.id
+  viewId?: number; // View ID, if the response is from a view
+  threadId: number; // Reference to thread.id
+  question: string; // Thread response question
+  sql?: string; // SQL query generated by AI service
+  answerDetail?: ThreadResponseAnswerDetail; // AI generated text-based answer detail
+  breakdownDetail?: ThreadResponseBreakdownDetail; // Thread response breakdown detail
+  chartDetail?: ThreadResponseChartDetail; // Thread response chart detail
+  newChartDetail?: ThreadResponseNewChartDetail; // Thread response NewCharts detail
+  forecastDetail?: ThreadResponseForecastDetail; // Thread response darts forecast detail
+  fullReportDetail?: ThreadResponseFullReportDetail; // AI structured answer + groupings against ALL rows
+  drillDownDetail?: ThreadResponseDrillDownDetail; // AI pivot suggestion + user pivot edits + drill stack
+  adjustment?: ThreadResponseAdjustment; // Thread response adjustment
+}
+
+export interface IThreadResponseRepository
+  extends IBasicRepository<ThreadResponse> {
+  getResponsesWithThread(
+    threadId: number,
+    limit?: number,
+  ): Promise<ThreadResponse[]>;
+}
+
+export class ThreadResponseRepository
+  extends BaseRepository<ThreadResponse>
+  implements IThreadResponseRepository
+{
+  private readonly jsonbColumns = [
+    'answerDetail',
+    'breakdownDetail',
+    'chartDetail',
+    'newChartDetail',
+    'forecastDetail',
+    'fullReportDetail',
+    'drillDownDetail',
+    'adjustment',
+  ];
+
+  constructor(knexPg: Knex) {
+    super({ knexPg, tableName: 'thread_response' });
+  }
+
+  public async getResponsesWithThread(threadId: number, limit?: number) {
+    const query = this.knex(this.tableName)
+      .select('thread_response.*')
+      .where({ thread_id: threadId })
+      .leftJoin('thread', 'thread.id', 'thread_response.thread_id');
+
+    if (limit) {
+      query.orderBy('created_at', 'desc').limit(limit);
+    }
+
+    return (await query)
+      .map((res) => {
+        // turn object keys into camelCase
+        return mapKeys(res, (_, key) => camelCase(key));
+      })
+      .map((res) => {
+        // JSON.parse detail and error
+        const answerDetail =
+          res.answerDetail && typeof res.answerDetail === 'string'
+            ? JSON.parse(res.answerDetail)
+            : res.answerDetail;
+        const breakdownDetail =
+          res.breakdownDetail && typeof res.breakdownDetail === 'string'
+            ? JSON.parse(res.breakdownDetail)
+            : res.breakdownDetail;
+        const chartDetail =
+          res.chartDetail && typeof res.chartDetail === 'string'
+            ? JSON.parse(res.chartDetail)
+            : res.chartDetail;
+        const newChartDetail =
+          res.newChartDetail && typeof res.newChartDetail === 'string'
+            ? JSON.parse(res.newChartDetail)
+            : res.newChartDetail;
+        const forecastDetail =
+          res.forecastDetail && typeof res.forecastDetail === 'string'
+            ? JSON.parse(res.forecastDetail)
+            : res.forecastDetail;
+        const fullReportDetail =
+          res.fullReportDetail && typeof res.fullReportDetail === 'string'
+            ? JSON.parse(res.fullReportDetail)
+            : res.fullReportDetail;
+        const drillDownDetail =
+          res.drillDownDetail && typeof res.drillDownDetail === 'string'
+            ? JSON.parse(res.drillDownDetail)
+            : res.drillDownDetail;
+        const adjustment =
+          res.adjustment && typeof res.adjustment === 'string'
+            ? JSON.parse(res.adjustment)
+            : res.adjustment;
+        return {
+          ...res,
+          answerDetail: answerDetail || null,
+          breakdownDetail: breakdownDetail || null,
+          chartDetail: chartDetail || null,
+          newChartDetail: newChartDetail || null,
+          forecastDetail: forecastDetail || null,
+          fullReportDetail: fullReportDetail || null,
+          drillDownDetail: drillDownDetail || null,
+          adjustment: adjustment || null,
+        };
+      }) as ThreadResponse[];
+  }
+
+  public async updateOne(
+    id: string | number,
+    data: Partial<{
+      status: AskResultStatus;
+      sql: string;
+      viewId: number;
+      answerDetail: ThreadResponseAnswerDetail;
+      breakdownDetail: ThreadResponseBreakdownDetail;
+      chartDetail: ThreadResponseChartDetail;
+      newChartDetail: ThreadResponseNewChartDetail;
+      forecastDetail: ThreadResponseForecastDetail;
+      fullReportDetail: ThreadResponseFullReportDetail;
+      drillDownDetail: ThreadResponseDrillDownDetail;
+      adjustment: ThreadResponseAdjustment;
+    }>,
+    queryOptions?: IQueryOptions,
+  ) {
+    const transformedData = {
+      status: data.status ? data.status : undefined,
+      sql: data.sql ? data.sql : undefined,
+      viewId: data.viewId ? data.viewId : undefined,
+      answerDetail: data.answerDetail
+        ? JSON.stringify(data.answerDetail)
+        : undefined,
+      breakdownDetail: data.breakdownDetail
+        ? JSON.stringify(data.breakdownDetail)
+        : undefined,
+      chartDetail: data.chartDetail
+        ? JSON.stringify(data.chartDetail)
+        : undefined,
+      newChartDetail: data.newChartDetail
+        ? JSON.stringify(data.newChartDetail)
+        : undefined,
+      forecastDetail: data.forecastDetail
+        ? JSON.stringify(data.forecastDetail)
+        : undefined,
+      fullReportDetail: data.fullReportDetail
+        ? JSON.stringify(data.fullReportDetail)
+        : undefined,
+      drillDownDetail: data.drillDownDetail
+        ? JSON.stringify(data.drillDownDetail)
+        : undefined,
+      adjustment: data.adjustment ? JSON.stringify(data.adjustment) : undefined,
+    };
+    const executer = queryOptions?.tx ? queryOptions.tx : this.knex;
+    const [result] = await executer(this.tableName)
+      .where({ id })
+      .update(this.transformToDBData(transformedData as any))
+      .returning('*');
+    return this.transformFromDBData(result);
+  }
+
+  protected override transformFromDBData = (data: any): ThreadResponse => {
+    if (!isPlainObject(data)) {
+      throw new Error('Unexpected dbdata');
+    }
+    const camelCaseData = mapKeys(data, (_value, key) => camelCase(key));
+    const formattedData = mapValues(camelCaseData, (value, key) => {
+      if (this.jsonbColumns.includes(key)) {
+        // The value from Sqlite will be string type, while the value from PG is JSON object
+        if (typeof value === 'string') {
+          return value ? JSON.parse(value) : value;
+        } else {
+          return value;
+        }
+      }
+      return value;
+    }) as ThreadResponse;
+    return formattedData;
+  };
+}

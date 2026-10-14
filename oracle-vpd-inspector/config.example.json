@@ -1,0 +1,6 @@
+{
+  "user": "LOCATION_ACTIVITY_DB2",
+  "password": "<password>",
+  "dsn": "192.168.3.52:1522/orclpdb.KTC.com",
+  "mode": "thin"
+}

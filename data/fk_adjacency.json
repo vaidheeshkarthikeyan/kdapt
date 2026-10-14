@@ -1,0 +1,734 @@
+{
+  "AX_DB_ASSETGROUP": [
+    "AX_DB_ASSETMAJORTYPE"
+  ],
+  "AX_DB_ASSETMAJORTYPE": [
+    "AX_DB_ASSETGROUP"
+  ],
+  "AX_DB_AssetBook": [
+    "AX_DB_AssetBookTable",
+    "AX_DB_AssetDepBook",
+    "AX_DB_AssetTrans",
+    "AX_DB_ProjTable",
+    "AX_DB_SalesTable"
+  ],
+  "AX_DB_AssetBookTable": [
+    "AX_DB_AssetBook",
+    "AX_DB_AssetDepBook",
+    "AX_DB_AssetTrans",
+    "AX_DB_LedgerJournalName"
+  ],
+  "AX_DB_AssetDepBook": [
+    "AX_DB_AssetBook",
+    "AX_DB_AssetBookTable"
+  ],
+  "AX_DB_AssetTrans": [
+    "AX_DB_AssetBook",
+    "AX_DB_AssetBookTable",
+    "AX_DB_BankAccountTrans",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustTrans",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_VendTrans"
+  ],
+  "AX_DB_BOMTable": [
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_ProdTable"
+  ],
+  "AX_DB_BankAccountTable": [
+    "AX_DB_BankAccountTrans",
+    "AX_DB_BankChequePaymTrans",
+    "AX_DB_BankGroup",
+    "AX_DB_CustTable",
+    "AX_DB_VendBankAccount"
+  ],
+  "AX_DB_BankAccountTrans": [
+    "AX_DB_AssetTrans",
+    "AX_DB_BankAccountTable",
+    "AX_DB_BankChequePaymTrans",
+    "AX_DB_InventLocation",
+    "AX_DB_LedgerJournalTrans"
+  ],
+  "AX_DB_BankChequePaymTrans": [
+    "AX_DB_BankAccountTable",
+    "AX_DB_BankAccountTrans",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendSettlement",
+    "AX_DB_VendTrans"
+  ],
+  "AX_DB_BankGroup": [
+    "AX_DB_BankAccountTable"
+  ],
+  "AX_DB_BankTransType": [
+    "AX_DB_CustPaymModeTable",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_SalesLine",
+    "AX_DB_VendPaymModeTable"
+  ],
+  "AX_DB_BudgetModel": [
+    "AX_DB_MainAccount"
+  ],
+  "AX_DB_BudgetTransactionHeader": [
+    "AX_DB_BudgetTransactionLine"
+  ],
+  "AX_DB_BudgetTransactionLine": [
+    "AX_DB_BudgetTransactionHeader",
+    "AX_DB_LedgerJournalTrans"
+  ],
+  "AX_DB_CustGroup": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustPaymModeTable",
+    "AX_DB_CustTable",
+    "AX_DB_PAYMTERM",
+    "AX_DB_ProjFundingSource",
+    "AX_DB_ProjInvoiceTable",
+    "AX_DB_SalesLine",
+    "AX_DB_SalesTable",
+    "AX_DB_VendGroup"
+  ],
+  "AX_DB_CustInvoiceJour": [
+    "AX_DB_CustGroup",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_CustPackingSlipTrans",
+    "AX_DB_CustTable",
+    "AX_DB_CustTrans",
+    "AX_DB_CustTransCashDisc",
+    "AX_DB_CustTransOpen",
+    "AX_DB_LedgerJournalTable",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_ProjCostTrans",
+    "AX_DB_ProjFundingSource",
+    "AX_DB_ProjInvoiceTable",
+    "AX_DB_PurchLine",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesLine",
+    "AX_DB_SalesTable",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendInvoiceTrans",
+    "AX_DB_VendPackingSlipJour",
+    "AX_DB_VendPackingSlipTrans",
+    "AX_DB_VendTable",
+    "AX_DB_VendTrans",
+    "AX_DB_WMSLocation",
+    "AX_DB_WMSPickingRoute"
+  ],
+  "AX_DB_CustInvoiceTrans": [
+    "AX_DB_AssetTrans",
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_CustPackingSlipTrans",
+    "AX_DB_CustTable",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_InventTable",
+    "AX_DB_InventTrans",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_ProjCategory",
+    "AX_DB_ProjFundingSource",
+    "AX_DB_ProjInvoiceTable",
+    "AX_DB_PurchLine",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesLine",
+    "AX_DB_SalesTable",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendInvoiceTrans",
+    "AX_DB_VendPackingSlipJour",
+    "AX_DB_VendPackingSlipTrans",
+    "AX_DB_WMSOrderTrans"
+  ],
+  "AX_DB_CustLedger": [
+    "AX_DB_CustTrans",
+    "AX_DB_VendLedger",
+    "AX_DB_VendTrans"
+  ],
+  "AX_DB_CustPackingSlipJour": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustTable",
+    "AX_DB_InventJournalTable",
+    "AX_DB_InventLocation",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesLine",
+    "AX_DB_SalesTable",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendPackingSlipJour",
+    "AX_DB_VendTable",
+    "AX_DB_WMSLocation",
+    "AX_DB_WMSShipment"
+  ],
+  "AX_DB_CustPackingSlipTrans": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_InventTable",
+    "AX_DB_PaymSched",
+    "AX_DB_PurchLine",
+    "AX_DB_SalesLine",
+    "AX_DB_SalesTable",
+    "AX_DB_VendInvoiceTrans",
+    "AX_DB_VendPackingSlipTrans"
+  ],
+  "AX_DB_CustPaymModeTable": [
+    "AX_DB_BankTransType",
+    "AX_DB_CustGroup",
+    "AX_DB_MainAccountCategory",
+    "AX_DB_VendPaymModeTable"
+  ],
+  "AX_DB_CustSettlement": [
+    "AX_DB_CustTable",
+    "AX_DB_CustTransOpen",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendInvoiceTrans",
+    "AX_DB_VendSettlement",
+    "AX_DB_VendTrans",
+    "AX_DB_VendTransOpen",
+    "AX_DB_VendTransOpen30Jan26"
+  ],
+  "AX_DB_CustTable": [
+    "AX_DB_BankAccountTable",
+    "AX_DB_CustGroup",
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_CustSettlement",
+    "AX_DB_CustTrans",
+    "AX_DB_CustTransOpen",
+    "AX_DB_InventDim",
+    "AX_DB_InventSite",
+    "AX_DB_InventTable",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_PAYMTERM",
+    "AX_DB_ProjFundingSource",
+    "AX_DB_ProjInvoiceTable",
+    "AX_DB_ProjTable",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesLine",
+    "AX_DB_SalesTable",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendTable",
+    "AX_DB_VendTrans",
+    "AX_DB_VendTransOpen",
+    "AX_DB_VendTransOpen30Jan26"
+  ],
+  "AX_DB_CustTrans": [
+    "AX_DB_AssetTrans",
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustLedger",
+    "AX_DB_CustTable",
+    "AX_DB_LedgerJournalName",
+    "AX_DB_LedgerJournalTable",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_PAYMTERM",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesTable",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendTrans"
+  ],
+  "AX_DB_CustTransCashDisc": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_InventLocation"
+  ],
+  "AX_DB_CustTransOpen": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustSettlement",
+    "AX_DB_CustTable",
+    "AX_DB_VendTransOpen",
+    "AX_DB_VendTransOpen30Jan26"
+  ],
+  "AX_DB_CustVendItemGroup": [
+    "AX_DB_PriceDiscGroup"
+  ],
+  "AX_DB_DIMENSIONATTRIBUTEVALUESET": [
+    "AX_DB_DimensionAttributeSet",
+    "AX_DB_DimensionAttributeValueCombination"
+  ],
+  "AX_DB_DLVMODE": [
+    "AX_DB_SalesLine",
+    "AX_DB_SalesTable"
+  ],
+  "AX_DB_DimensionAttributeSet": [
+    "AX_DB_DIMENSIONATTRIBUTEVALUESET"
+  ],
+  "AX_DB_DimensionAttributeValueCombination": [
+    "AX_DB_DIMENSIONATTRIBUTEVALUESET"
+  ],
+  "AX_DB_EcoResAttributeValue": [
+    "AX_DB_EcoResProductAttributeValue"
+  ],
+  "AX_DB_EcoResCategory": [
+    "AX_DB_EcoResProduct",
+    "AX_DB_EcoResProductCategory"
+  ],
+  "AX_DB_EcoResProduct": [
+    "AX_DB_EcoResCategory"
+  ],
+  "AX_DB_EcoResProductAttributeValue": [
+    "AX_DB_EcoResAttributeValue"
+  ],
+  "AX_DB_EcoResProductCategory": [
+    "AX_DB_EcoResCategory"
+  ],
+  "AX_DB_FiscalCalendarPeriod": [
+    "AX_DB_FiscalCalendarYear",
+    "AX_DB_LEDGER",
+    "AX_DB_MainAccount"
+  ],
+  "AX_DB_FiscalCalendarYear": [
+    "AX_DB_FiscalCalendarPeriod"
+  ],
+  "AX_DB_InventDim": [
+    "AX_DB_CustTable",
+    "AX_DB_WMSLocation"
+  ],
+  "AX_DB_InventDimCombination": [
+    "AX_DB_InventTable"
+  ],
+  "AX_DB_InventJournalTable": [
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_InventTrans",
+    "AX_DB_LedgerJournalName",
+    "AX_DB_LedgerJournalTable",
+    "AX_DB_ProdTable",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesLine",
+    "AX_DB_SalesTable"
+  ],
+  "AX_DB_InventJournalTrans": [
+    "AX_DB_AssetTrans",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_InventJournalTable",
+    "AX_DB_InventTable",
+    "AX_DB_InventTrans",
+    "AX_DB_LedgerJournalName",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_ProdTable",
+    "AX_DB_ProjCostTrans",
+    "AX_DB_PurchLine",
+    "AX_DB_SalesLine",
+    "AX_DB_VendInvoiceTrans"
+  ],
+  "AX_DB_InventLocation": [
+    "AX_DB_BankAccountTrans",
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_CustTransCashDisc"
+  ],
+  "AX_DB_InventSite": [
+    "AX_DB_CustTable"
+  ],
+  "AX_DB_InventSum": [
+    "AX_DB_InventTable",
+    "AX_DB_MainAccountCategory",
+    "AX_DB_VendPackingSlipTrans"
+  ],
+  "AX_DB_InventTable": [
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustPackingSlipTrans",
+    "AX_DB_CustTable",
+    "AX_DB_InventDimCombination",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_InventSum",
+    "AX_DB_InventTrans",
+    "AX_DB_Inventory_Avg_Monthly_Consumption",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_ProdTable",
+    "AX_DB_ProjCategory",
+    "AX_DB_PurchLine",
+    "AX_DB_SalesLine",
+    "AX_DB_SalesTable",
+    "AX_DB_VendInvoiceTrans",
+    "AX_DB_VendPackingSlipTrans",
+    "AX_DB_WMSLocation",
+    "AX_DB_WMSOrderTrans",
+    "AX_DB_WMSPickingRoute"
+  ],
+  "AX_DB_InventTrans": [
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_InventJournalTable",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_InventTable",
+    "AX_DB_VendPackingSlipJour",
+    "AX_DB_VendPackingSlipTrans",
+    "AX_DB_WMSOrderTrans"
+  ],
+  "AX_DB_Inventory_Avg_Monthly_Consumption": [
+    "AX_DB_InventTable"
+  ],
+  "AX_DB_LEDGER": [
+    "AX_DB_FiscalCalendarPeriod"
+  ],
+  "AX_DB_LedgerJournalName": [
+    "AX_DB_AssetBookTable",
+    "AX_DB_CustTrans",
+    "AX_DB_InventJournalTable",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_LedgerJournalTable",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_VendTable"
+  ],
+  "AX_DB_LedgerJournalTable": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustTrans",
+    "AX_DB_InventJournalTable",
+    "AX_DB_LedgerJournalName",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_VendBankAccount"
+  ],
+  "AX_DB_LedgerJournalTrans": [
+    "AX_DB_AssetTrans",
+    "AX_DB_BOMTable",
+    "AX_DB_BankAccountTrans",
+    "AX_DB_BankTransType",
+    "AX_DB_BudgetTransactionLine",
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustSettlement",
+    "AX_DB_CustTable",
+    "AX_DB_CustTrans",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_InventTable",
+    "AX_DB_LedgerJournalName",
+    "AX_DB_LedgerJournalTable",
+    "AX_DB_PurchLine",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesTable",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendInvoiceTrans",
+    "AX_DB_VendPaymModeTable",
+    "AX_DB_VendTable",
+    "AX_DB_VendTrans",
+    "AX_DB_VendTransOpen",
+    "AX_DB_VendTransOpen30Jan26"
+  ],
+  "AX_DB_MainAccount": [
+    "AX_DB_BudgetModel",
+    "AX_DB_FiscalCalendarPeriod",
+    "AX_DB_PriceDiscGroup",
+    "AX_DB_ProjTable"
+  ],
+  "AX_DB_MainAccountCategory": [
+    "AX_DB_CustPaymModeTable",
+    "AX_DB_InventSum",
+    "AX_DB_VendPaymModeTable"
+  ],
+  "AX_DB_PAYMTERM": [
+    "AX_DB_CustGroup",
+    "AX_DB_CustTable",
+    "AX_DB_CustTrans",
+    "AX_DB_VendGroup",
+    "AX_DB_VendTable"
+  ],
+  "AX_DB_PaymSched": [
+    "AX_DB_CustPackingSlipTrans"
+  ],
+  "AX_DB_PriceDiscGroup": [
+    "AX_DB_CustVendItemGroup",
+    "AX_DB_MainAccount",
+    "AX_DB_SuppItemGroup"
+  ],
+  "AX_DB_ProdTable": [
+    "AX_DB_BOMTable",
+    "AX_DB_InventJournalTable",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_InventTable",
+    "AX_DB_PurchLine",
+    "AX_DB_SalesLine",
+    "AX_DB_WMSLocation"
+  ],
+  "AX_DB_ProjCategory": [
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_InventTable",
+    "AX_DB_ProjCostTrans"
+  ],
+  "AX_DB_ProjCostTrans": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_ProjCategory",
+    "AX_DB_ProjInvoiceTable",
+    "AX_DB_SalesLine"
+  ],
+  "AX_DB_ProjFundingSource": [
+    "AX_DB_CustGroup",
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustTable",
+    "AX_DB_ProjInvoiceTable",
+    "AX_DB_SalesTable"
+  ],
+  "AX_DB_ProjInvoiceTable": [
+    "AX_DB_CustGroup",
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustTable",
+    "AX_DB_ProjCostTrans",
+    "AX_DB_ProjFundingSource",
+    "AX_DB_ProjTable",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesTable",
+    "AX_DB_VendInvoiceJour"
+  ],
+  "AX_DB_ProjTable": [
+    "AX_DB_AssetBook",
+    "AX_DB_CustTable",
+    "AX_DB_MainAccount",
+    "AX_DB_ProjInvoiceTable",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesTable"
+  ],
+  "AX_DB_PurchLine": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustPackingSlipTrans",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_InventTable",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_ProdTable",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesLine",
+    "AX_DB_SalesTable",
+    "AX_DB_VendGroup",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendInvoiceTrans",
+    "AX_DB_VendPackingSlipTrans",
+    "AX_DB_VendTable",
+    "AX_DB_VendTrans",
+    "AX_DB_WMSOrderTrans"
+  ],
+  "AX_DB_PurchTable": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_CustTable",
+    "AX_DB_CustTrans",
+    "AX_DB_InventJournalTable",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_ProjInvoiceTable",
+    "AX_DB_ProjTable",
+    "AX_DB_PurchLine",
+    "AX_DB_SalesTable",
+    "AX_DB_VendGroup",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendPaymModeTable",
+    "AX_DB_VendTable"
+  ],
+  "AX_DB_SalesLine": [
+    "AX_DB_BankTransType",
+    "AX_DB_CustGroup",
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_CustPackingSlipTrans",
+    "AX_DB_CustTable",
+    "AX_DB_DLVMODE",
+    "AX_DB_InventJournalTable",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_InventTable",
+    "AX_DB_ProdTable",
+    "AX_DB_ProjCostTrans",
+    "AX_DB_PurchLine",
+    "AX_DB_SalesTable",
+    "AX_DB_VendInvoiceTrans",
+    "AX_DB_WMSOrderTrans",
+    "AX_DB_WMSPickingRoute"
+  ],
+  "AX_DB_SalesTable": [
+    "AX_DB_AssetBook",
+    "AX_DB_CustGroup",
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_CustPackingSlipTrans",
+    "AX_DB_CustTable",
+    "AX_DB_CustTrans",
+    "AX_DB_DLVMODE",
+    "AX_DB_InventJournalTable",
+    "AX_DB_InventTable",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_ProjFundingSource",
+    "AX_DB_ProjInvoiceTable",
+    "AX_DB_ProjTable",
+    "AX_DB_PurchLine",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesLine",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendPackingSlipJour"
+  ],
+  "AX_DB_SourceDocumentHeader": [
+    "AX_DB_SourceDocumentLine"
+  ],
+  "AX_DB_SourceDocumentLine": [
+    "AX_DB_SourceDocumentHeader"
+  ],
+  "AX_DB_SuppItemGroup": [
+    "AX_DB_PriceDiscGroup"
+  ],
+  "AX_DB_VendBankAccount": [
+    "AX_DB_BankAccountTable",
+    "AX_DB_LedgerJournalTable",
+    "AX_DB_VendTable"
+  ],
+  "AX_DB_VendGroup": [
+    "AX_DB_CustGroup",
+    "AX_DB_PAYMTERM",
+    "AX_DB_PurchLine",
+    "AX_DB_PurchTable",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendTable"
+  ],
+  "AX_DB_VendInvoiceJour": [
+    "AX_DB_BankChequePaymTrans",
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_CustSettlement",
+    "AX_DB_CustTable",
+    "AX_DB_CustTrans",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_ProjInvoiceTable",
+    "AX_DB_PurchLine",
+    "AX_DB_PurchTable",
+    "AX_DB_SalesTable",
+    "AX_DB_VendGroup",
+    "AX_DB_VendInvoiceTrans",
+    "AX_DB_VendPackingSlipJour",
+    "AX_DB_VendSettlement",
+    "AX_DB_VendTable",
+    "AX_DB_VendTrans",
+    "AX_DB_VendTransOpen",
+    "AX_DB_VendTransOpen30Jan26",
+    "AX_DB_WMSLocation"
+  ],
+  "AX_DB_VendInvoiceTrans": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustPackingSlipTrans",
+    "AX_DB_CustSettlement",
+    "AX_DB_InventJournalTrans",
+    "AX_DB_InventTable",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_PurchLine",
+    "AX_DB_SalesLine",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendPackingSlipTrans",
+    "AX_DB_VendTrans"
+  ],
+  "AX_DB_VendLedger": [
+    "AX_DB_CustLedger"
+  ],
+  "AX_DB_VendPackingSlipJour": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_InventTrans",
+    "AX_DB_SalesTable",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendTable"
+  ],
+  "AX_DB_VendPackingSlipTrans": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_CustPackingSlipTrans",
+    "AX_DB_InventSum",
+    "AX_DB_InventTable",
+    "AX_DB_InventTrans",
+    "AX_DB_PurchLine",
+    "AX_DB_VendInvoiceTrans"
+  ],
+  "AX_DB_VendPaymModeTable": [
+    "AX_DB_BankTransType",
+    "AX_DB_CustPaymModeTable",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_MainAccountCategory",
+    "AX_DB_PurchTable",
+    "AX_DB_VendTable"
+  ],
+  "AX_DB_VendSettlement": [
+    "AX_DB_BankChequePaymTrans",
+    "AX_DB_CustSettlement",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendTrans"
+  ],
+  "AX_DB_VendTable": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_CustTable",
+    "AX_DB_LedgerJournalName",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_PAYMTERM",
+    "AX_DB_PurchLine",
+    "AX_DB_PurchTable",
+    "AX_DB_VendBankAccount",
+    "AX_DB_VendGroup",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendPackingSlipJour",
+    "AX_DB_VendPaymModeTable",
+    "AX_DB_Vendor_Growth_View"
+  ],
+  "AX_DB_VendTrans": [
+    "AX_DB_AssetTrans",
+    "AX_DB_BankChequePaymTrans",
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustLedger",
+    "AX_DB_CustSettlement",
+    "AX_DB_CustTable",
+    "AX_DB_CustTrans",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_PurchLine",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendInvoiceTrans",
+    "AX_DB_VendSettlement",
+    "AX_DB_WMSPickingRoute"
+  ],
+  "AX_DB_VendTransOpen": [
+    "AX_DB_CustSettlement",
+    "AX_DB_CustTable",
+    "AX_DB_CustTransOpen",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendTransOpen30Jan26"
+  ],
+  "AX_DB_VendTransOpen30Jan26": [
+    "AX_DB_CustSettlement",
+    "AX_DB_CustTable",
+    "AX_DB_CustTransOpen",
+    "AX_DB_LedgerJournalTrans",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_VendTransOpen"
+  ],
+  "AX_DB_Vendor_Growth_View": [
+    "AX_DB_VendTable"
+  ],
+  "AX_DB_WMSLocation": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_InventDim",
+    "AX_DB_InventTable",
+    "AX_DB_ProdTable",
+    "AX_DB_VendInvoiceJour",
+    "AX_DB_WMSOrderTrans",
+    "AX_DB_WMSPickingRoute"
+  ],
+  "AX_DB_WMSOrderTrans": [
+    "AX_DB_CustInvoiceTrans",
+    "AX_DB_InventTable",
+    "AX_DB_InventTrans",
+    "AX_DB_PurchLine",
+    "AX_DB_SalesLine",
+    "AX_DB_WMSLocation",
+    "AX_DB_WMSPickingRoute"
+  ],
+  "AX_DB_WMSPickingRoute": [
+    "AX_DB_CustInvoiceJour",
+    "AX_DB_InventTable",
+    "AX_DB_SalesLine",
+    "AX_DB_VendTrans",
+    "AX_DB_WMSLocation",
+    "AX_DB_WMSOrderTrans",
+    "AX_DB_WMSShipment"
+  ],
+  "AX_DB_WMSShipment": [
+    "AX_DB_CustPackingSlipJour",
+    "AX_DB_WMSPickingRoute"
+  ]
+}

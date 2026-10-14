@@ -1,0 +1,47 @@
+# Multi-stage Dockerfile for local development with debug logging
+# Stage 1: Build the JAR with Maven
+FROM maven:3.9-eclipse-temurin-21 AS builder
+
+WORKDIR /build
+
+# Copy the entire wren-core-legacy project (build context is wren-core-legacy)
+COPY . /build/
+
+# Bring in the repository .git directory from a named build context 'gitroot'
+COPY --from=gitroot /.git /build/.git
+
+# Build the wren-server module (and all dependencies) using system Maven
+# -am builds required modules, -pl selects the target module
+RUN mvn -q -e -B -U --no-transfer-progress \
+    -DskipTests \
+    -Dgit.commit.id.skip=true \
+    -Dgit.failOnNoGitDirectory=false \
+    -Dgit.skip=true \
+    -P exec-jar \
+    -pl wren-server -am clean package
+
+# Stage 2: Create the runtime image
+FROM eclipse-temurin:21
+LABEL maintainer="https://www.canner.io/"
+WORKDIR /usr/src/app
+
+# Install PostgreSQL client
+RUN \
+    apt update && \
+    apt -y install curl gpg lsb-release && \
+    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /etc/apt/trusted.gpg.d/postgresql.gpg && \
+    echo "deb http://apt.postgresql.org/pub/repos/apt/ `lsb_release -cs`-pgdg main" | tee /etc/apt/sources.list.d/pgdg.list && \
+    apt update && \
+    apt -y install postgresql-client-13
+
+# Use a fixed name inside the image to avoid ARG/version coupling
+ENV WREN_JAR=wren-server-executable.jar
+
+# Copy the built JAR from builder stage
+COPY --from=builder /build/wren-server/target/wren-server-*-executable.jar ./wren-server-executable.jar
+
+# Copy entrypoint script (path is relative to the build context)
+COPY docker/entrypoint.sh ./entrypoint.sh
+RUN chmod +x ./entrypoint.sh
+
+CMD ./entrypoint.sh ${WREN_JAR} ${MAX_HEAP_SIZE} ${MIN_HEAP_SIZE}

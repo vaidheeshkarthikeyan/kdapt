@@ -1,0 +1,5841 @@
+{
+  "generated_at": "2026-05-09T19:44:55Z",
+  "target_db": "KDAPT_AX2014_DB_v2",
+  "confidence": "high",
+  "base_tables": 119,
+  "relationships_loaded": 834,
+  "relationships_after_view_filter": 832,
+  "relationships_surviving_uniqueness": 67,
+  "recid_check": {
+    "AX_DB.ASSETCONDITION": {
+      "has_recid": true,
+      "unique": true,
+      "count": 4,
+      "distinct": 4,
+      "reason": ""
+    },
+    "AX_DB.ASSETGROUP": {
+      "has_recid": true,
+      "unique": true,
+      "count": 8,
+      "distinct": 8,
+      "reason": ""
+    },
+    "AX_DB.ASSETLOCATION": {
+      "has_recid": true,
+      "unique": true,
+      "count": 11,
+      "distinct": 11,
+      "reason": ""
+    },
+    "AX_DB.ASSETMAJORTYPE": {
+      "has_recid": true,
+      "unique": true,
+      "count": 11,
+      "distinct": 11,
+      "reason": ""
+    },
+    "AX_DB.ASSETPROPERTYGROUP": {
+      "has_recid": true,
+      "unique": true,
+      "count": 8,
+      "distinct": 8,
+      "reason": ""
+    },
+    "AX_DB.AssetBook": {
+      "has_recid": true,
+      "unique": true,
+      "count": 84,
+      "distinct": 84,
+      "reason": ""
+    },
+    "AX_DB.AssetBookTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 10,
+      "distinct": 10,
+      "reason": ""
+    },
+    "AX_DB.AssetDepBook": {
+      "has_recid": true,
+      "unique": true,
+      "count": 84,
+      "distinct": 84,
+      "reason": ""
+    },
+    "AX_DB.AssetLedger": {
+      "has_recid": true,
+      "unique": true,
+      "count": 1,
+      "distinct": 1,
+      "reason": ""
+    },
+    "AX_DB.AssetTable": {
+      "has_recid": true,
+      "unique": false,
+      "count": 0,
+      "distinct": 0,
+      "reason": "zero rows"
+    },
+    "AX_DB.AssetTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 1485,
+      "distinct": 1485,
+      "reason": ""
+    },
+    "AX_DB.BOMTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 42,
+      "distinct": 42,
+      "reason": ""
+    },
+    "AX_DB.BankAccountTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 5,
+      "distinct": 5,
+      "reason": ""
+    },
+    "AX_DB.BankAccountTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 13007,
+      "distinct": 13007,
+      "reason": ""
+    },
+    "AX_DB.BankChequePaymTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 492,
+      "distinct": 492,
+      "reason": ""
+    },
+    "AX_DB.BankGroup": {
+      "has_recid": true,
+      "unique": true,
+      "count": 4,
+      "distinct": 4,
+      "reason": ""
+    },
+    "AX_DB.BankTransType": {
+      "has_recid": true,
+      "unique": true,
+      "count": 24,
+      "distinct": 24,
+      "reason": ""
+    },
+    "AX_DB.BudgetModel": {
+      "has_recid": true,
+      "unique": true,
+      "count": 5,
+      "distinct": 5,
+      "reason": ""
+    },
+    "AX_DB.BudgetSource": {
+      "has_recid": true,
+      "unique": true,
+      "count": 119293,
+      "distinct": 119293,
+      "reason": ""
+    },
+    "AX_DB.BudgetTransactionHeader": {
+      "has_recid": true,
+      "unique": true,
+      "count": 97,
+      "distinct": 97,
+      "reason": ""
+    },
+    "AX_DB.BudgetTransactionLine": {
+      "has_recid": true,
+      "unique": true,
+      "count": 13723,
+      "distinct": 13723,
+      "reason": ""
+    },
+    "AX_DB.CURRENCY": {
+      "has_recid": true,
+      "unique": true,
+      "count": 348,
+      "distinct": 348,
+      "reason": ""
+    },
+    "AX_DB.CustGroup": {
+      "has_recid": true,
+      "unique": true,
+      "count": 13,
+      "distinct": 13,
+      "reason": ""
+    },
+    "AX_DB.CustInvoiceJour": {
+      "has_recid": true,
+      "unique": true,
+      "count": 878,
+      "distinct": 878,
+      "reason": ""
+    },
+    "AX_DB.CustInvoiceTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 7382,
+      "distinct": 7382,
+      "reason": ""
+    },
+    "AX_DB.CustLedger": {
+      "has_recid": true,
+      "unique": true,
+      "count": 4,
+      "distinct": 4,
+      "reason": ""
+    },
+    "AX_DB.CustPackingSlipJour": {
+      "has_recid": true,
+      "unique": true,
+      "count": 2140,
+      "distinct": 2140,
+      "reason": ""
+    },
+    "AX_DB.CustPackingSlipTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 7415,
+      "distinct": 7415,
+      "reason": ""
+    },
+    "AX_DB.CustPaymModeTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 9,
+      "distinct": 9,
+      "reason": ""
+    },
+    "AX_DB.CustSettlement": {
+      "has_recid": true,
+      "unique": true,
+      "count": 1882,
+      "distinct": 1882,
+      "reason": ""
+    },
+    "AX_DB.CustTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 37,
+      "distinct": 37,
+      "reason": ""
+    },
+    "AX_DB.CustTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 1965,
+      "distinct": 1965,
+      "reason": ""
+    },
+    "AX_DB.CustTransCashDisc": {
+      "has_recid": true,
+      "unique": true,
+      "count": 244,
+      "distinct": 244,
+      "reason": ""
+    },
+    "AX_DB.CustTransOpen": {
+      "has_recid": true,
+      "unique": true,
+      "count": 147,
+      "distinct": 147,
+      "reason": ""
+    },
+    "AX_DB.CustVendItemGroup": {
+      "has_recid": true,
+      "unique": true,
+      "count": 2,
+      "distinct": 2,
+      "reason": ""
+    },
+    "AX_DB.DATAAREA": {
+      "has_recid": true,
+      "unique": true,
+      "count": 26,
+      "distinct": 26,
+      "reason": ""
+    },
+    "AX_DB.DIMENSIONATTRIBUTEVALUESET": {
+      "has_recid": true,
+      "unique": true,
+      "count": 2327,
+      "distinct": 2327,
+      "reason": ""
+    },
+    "AX_DB.DLVMODE": {
+      "has_recid": true,
+      "unique": true,
+      "count": 18,
+      "distinct": 18,
+      "reason": ""
+    },
+    "AX_DB.DimensionAttributeSet": {
+      "has_recid": true,
+      "unique": true,
+      "count": 33,
+      "distinct": 33,
+      "reason": ""
+    },
+    "AX_DB.DimensionAttributeValueCombination": {
+      "has_recid": true,
+      "unique": true,
+      "count": 46803,
+      "distinct": 46803,
+      "reason": ""
+    },
+    "AX_DB.DirAddressBookPartyAllView": {
+      "has_recid": true,
+      "unique": false,
+      "count": 1894,
+      "distinct": 1,
+      "reason": "1893 duplicate RECID(s)"
+    },
+    "AX_DB.DirPartyView": {
+      "has_recid": true,
+      "unique": false,
+      "count": 237,
+      "distinct": 120,
+      "reason": "117 duplicate RECID(s)"
+    },
+    "AX_DB.DlvTerm": {
+      "has_recid": true,
+      "unique": true,
+      "count": 15,
+      "distinct": 15,
+      "reason": ""
+    },
+    "AX_DB.ECORESPRODUCTTRANSLATION": {
+      "has_recid": true,
+      "unique": false,
+      "count": 0,
+      "distinct": 0,
+      "reason": "zero rows"
+    },
+    "AX_DB.EXCHANGERATETYPE": {
+      "has_recid": true,
+      "unique": true,
+      "count": 10,
+      "distinct": 10,
+      "reason": ""
+    },
+    "AX_DB.EcoResAttribute": {
+      "has_recid": true,
+      "unique": true,
+      "count": 193,
+      "distinct": 193,
+      "reason": ""
+    },
+    "AX_DB.EcoResAttributeValue": {
+      "has_recid": true,
+      "unique": true,
+      "count": 20628,
+      "distinct": 20628,
+      "reason": ""
+    },
+    "AX_DB.EcoResCategory": {
+      "has_recid": true,
+      "unique": true,
+      "count": 549,
+      "distinct": 549,
+      "reason": ""
+    },
+    "AX_DB.EcoResCategoryHierarchy": {
+      "has_recid": true,
+      "unique": true,
+      "count": 11,
+      "distinct": 11,
+      "reason": ""
+    },
+    "AX_DB.EcoResProduct": {
+      "has_recid": true,
+      "unique": true,
+      "count": 5622,
+      "distinct": 5622,
+      "reason": ""
+    },
+    "AX_DB.EcoResProductAttributeValue": {
+      "has_recid": true,
+      "unique": true,
+      "count": 5853,
+      "distinct": 5853,
+      "reason": ""
+    },
+    "AX_DB.EcoResProductCategory": {
+      "has_recid": true,
+      "unique": true,
+      "count": 1252,
+      "distinct": 1252,
+      "reason": ""
+    },
+    "AX_DB.FiscalCalendar": {
+      "has_recid": true,
+      "unique": true,
+      "count": 8,
+      "distinct": 8,
+      "reason": ""
+    },
+    "AX_DB.FiscalCalendarPeriod": {
+      "has_recid": true,
+      "unique": true,
+      "count": 1764,
+      "distinct": 1764,
+      "reason": ""
+    },
+    "AX_DB.FiscalCalendarYear": {
+      "has_recid": true,
+      "unique": true,
+      "count": 123,
+      "distinct": 123,
+      "reason": ""
+    },
+    "AX_DB.GeneralJournalEntry": {
+      "has_recid": true,
+      "unique": true,
+      "count": 77034,
+      "distinct": 77034,
+      "reason": ""
+    },
+    "AX_DB.HcmWorker": {
+      "has_recid": true,
+      "unique": true,
+      "count": 652,
+      "distinct": 652,
+      "reason": ""
+    },
+    "AX_DB.InventBuyerGroup": {
+      "has_recid": true,
+      "unique": true,
+      "count": 4,
+      "distinct": 4,
+      "reason": ""
+    },
+    "AX_DB.InventDim": {
+      "has_recid": true,
+      "unique": true,
+      "count": 473,
+      "distinct": 473,
+      "reason": ""
+    },
+    "AX_DB.InventDimCombination": {
+      "has_recid": true,
+      "unique": true,
+      "count": 70,
+      "distinct": 70,
+      "reason": ""
+    },
+    "AX_DB.InventJournalTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 53,
+      "distinct": 53,
+      "reason": ""
+    },
+    "AX_DB.InventJournalTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 502,
+      "distinct": 502,
+      "reason": ""
+    },
+    "AX_DB.InventLocation": {
+      "has_recid": true,
+      "unique": true,
+      "count": 22,
+      "distinct": 22,
+      "reason": ""
+    },
+    "AX_DB.InventSite": {
+      "has_recid": true,
+      "unique": true,
+      "count": 7,
+      "distinct": 7,
+      "reason": ""
+    },
+    "AX_DB.InventSum": {
+      "has_recid": true,
+      "unique": true,
+      "count": 284,
+      "distinct": 284,
+      "reason": ""
+    },
+    "AX_DB.InventTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 107,
+      "distinct": 107,
+      "reason": ""
+    },
+    "AX_DB.InventTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 11465,
+      "distinct": 11465,
+      "reason": ""
+    },
+    "AX_DB.LEDGER": {
+      "has_recid": true,
+      "unique": true,
+      "count": 24,
+      "distinct": 24,
+      "reason": ""
+    },
+    "AX_DB.LedgerChartOfAccounts": {
+      "has_recid": true,
+      "unique": true,
+      "count": 11,
+      "distinct": 11,
+      "reason": ""
+    },
+    "AX_DB.LedgerEntryJournal": {
+      "has_recid": true,
+      "unique": true,
+      "count": 16875,
+      "distinct": 16875,
+      "reason": ""
+    },
+    "AX_DB.LedgerJournalName": {
+      "has_recid": true,
+      "unique": true,
+      "count": 51,
+      "distinct": 51,
+      "reason": ""
+    },
+    "AX_DB.LedgerJournalTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 569,
+      "distinct": 569,
+      "reason": ""
+    },
+    "AX_DB.LedgerJournalTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 15068,
+      "distinct": 15068,
+      "reason": ""
+    },
+    "AX_DB.MainAccount": {
+      "has_recid": true,
+      "unique": true,
+      "count": 4014,
+      "distinct": 4014,
+      "reason": ""
+    },
+    "AX_DB.MainAccountCategory": {
+      "has_recid": true,
+      "unique": true,
+      "count": 219,
+      "distinct": 219,
+      "reason": ""
+    },
+    "AX_DB.PAYMTERM": {
+      "has_recid": true,
+      "unique": true,
+      "count": 20,
+      "distinct": 20,
+      "reason": ""
+    },
+    "AX_DB.PaymSched": {
+      "has_recid": true,
+      "unique": true,
+      "count": 4,
+      "distinct": 4,
+      "reason": ""
+    },
+    "AX_DB.PriceDiscGroup": {
+      "has_recid": true,
+      "unique": true,
+      "count": 62,
+      "distinct": 62,
+      "reason": ""
+    },
+    "AX_DB.ProdTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 219,
+      "distinct": 219,
+      "reason": ""
+    },
+    "AX_DB.ProjCategory": {
+      "has_recid": true,
+      "unique": true,
+      "count": 14,
+      "distinct": 14,
+      "reason": ""
+    },
+    "AX_DB.ProjCostTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 144,
+      "distinct": 144,
+      "reason": ""
+    },
+    "AX_DB.ProjFundingSource": {
+      "has_recid": true,
+      "unique": true,
+      "count": 181,
+      "distinct": 181,
+      "reason": ""
+    },
+    "AX_DB.ProjInvoiceTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 181,
+      "distinct": 181,
+      "reason": ""
+    },
+    "AX_DB.ProjTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 180,
+      "distinct": 180,
+      "reason": ""
+    },
+    "AX_DB.PurchLine": {
+      "has_recid": true,
+      "unique": true,
+      "count": 496,
+      "distinct": 496,
+      "reason": ""
+    },
+    "AX_DB.PurchReqLine": {
+      "has_recid": true,
+      "unique": false,
+      "count": 0,
+      "distinct": 0,
+      "reason": "zero rows"
+    },
+    "AX_DB.PurchReqTable": {
+      "has_recid": true,
+      "unique": false,
+      "count": 0,
+      "distinct": 0,
+      "reason": "zero rows"
+    },
+    "AX_DB.PurchTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 38,
+      "distinct": 38,
+      "reason": ""
+    },
+    "AX_DB.SalesLine": {
+      "has_recid": true,
+      "unique": true,
+      "count": 7678,
+      "distinct": 7678,
+      "reason": ""
+    },
+    "AX_DB.SalesQuotationLine": {
+      "has_recid": true,
+      "unique": false,
+      "count": 0,
+      "distinct": 0,
+      "reason": "zero rows"
+    },
+    "AX_DB.SalesQuotationTable": {
+      "has_recid": true,
+      "unique": false,
+      "count": 0,
+      "distinct": 0,
+      "reason": "zero rows"
+    },
+    "AX_DB.SalesTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 919,
+      "distinct": 919,
+      "reason": ""
+    },
+    "AX_DB.SourceDocumentHeader": {
+      "has_recid": true,
+      "unique": true,
+      "count": 52067,
+      "distinct": 52067,
+      "reason": ""
+    },
+    "AX_DB.SourceDocumentLine": {
+      "has_recid": true,
+      "unique": true,
+      "count": 1246013,
+      "distinct": 1246013,
+      "reason": ""
+    },
+    "AX_DB.SuppItemGroup": {
+      "has_recid": true,
+      "unique": true,
+      "count": 6,
+      "distinct": 6,
+      "reason": ""
+    },
+    "AX_DB.TaxGroupHeading": {
+      "has_recid": true,
+      "unique": true,
+      "count": 41,
+      "distinct": 41,
+      "reason": ""
+    },
+    "AX_DB.TaxItemGroupHeading": {
+      "has_recid": true,
+      "unique": true,
+      "count": 8,
+      "distinct": 8,
+      "reason": ""
+    },
+    "AX_DB.UNITOFMEASURE": {
+      "has_recid": true,
+      "unique": true,
+      "count": 128,
+      "distinct": 128,
+      "reason": ""
+    },
+    "AX_DB.VendBankAccount": {
+      "has_recid": true,
+      "unique": true,
+      "count": 3,
+      "distinct": 3,
+      "reason": ""
+    },
+    "AX_DB.VendGroup": {
+      "has_recid": true,
+      "unique": true,
+      "count": 10,
+      "distinct": 10,
+      "reason": ""
+    },
+    "AX_DB.VendInvoiceJour": {
+      "has_recid": true,
+      "unique": true,
+      "count": 621,
+      "distinct": 621,
+      "reason": ""
+    },
+    "AX_DB.VendInvoiceTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 5478,
+      "distinct": 5478,
+      "reason": ""
+    },
+    "AX_DB.VendLedger": {
+      "has_recid": true,
+      "unique": true,
+      "count": 4,
+      "distinct": 4,
+      "reason": ""
+    },
+    "AX_DB.VendLedgerAccounts": {
+      "has_recid": true,
+      "unique": true,
+      "count": 9,
+      "distinct": 9,
+      "reason": ""
+    },
+    "AX_DB.VendPackingSlipJour": {
+      "has_recid": true,
+      "unique": true,
+      "count": 45,
+      "distinct": 45,
+      "reason": ""
+    },
+    "AX_DB.VendPackingSlipTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 440,
+      "distinct": 440,
+      "reason": ""
+    },
+    "AX_DB.VendPaymModeTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 8,
+      "distinct": 8,
+      "reason": ""
+    },
+    "AX_DB.VendSettlement": {
+      "has_recid": true,
+      "unique": true,
+      "count": 7143,
+      "distinct": 7143,
+      "reason": ""
+    },
+    "AX_DB.VendTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 48,
+      "distinct": 48,
+      "reason": ""
+    },
+    "AX_DB.VendTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 4605,
+      "distinct": 4605,
+      "reason": ""
+    },
+    "AX_DB.VendTransOpen": {
+      "has_recid": true,
+      "unique": true,
+      "count": 86,
+      "distinct": 86,
+      "reason": ""
+    },
+    "AX_DB.VendTransOpen30Jan26": {
+      "has_recid": true,
+      "unique": true,
+      "count": 86,
+      "distinct": 86,
+      "reason": ""
+    },
+    "AX_DB.WHSInventStatus": {
+      "has_recid": true,
+      "unique": true,
+      "count": 2,
+      "distinct": 2,
+      "reason": ""
+    },
+    "AX_DB.WMSLocation": {
+      "has_recid": true,
+      "unique": true,
+      "count": 1734,
+      "distinct": 1734,
+      "reason": ""
+    },
+    "AX_DB.WMSOrderTrans": {
+      "has_recid": true,
+      "unique": true,
+      "count": 170,
+      "distinct": 170,
+      "reason": ""
+    },
+    "AX_DB.WMSPickingRoute": {
+      "has_recid": true,
+      "unique": true,
+      "count": 60,
+      "distinct": 60,
+      "reason": ""
+    },
+    "AX_DB.WMSShipment": {
+      "has_recid": true,
+      "unique": true,
+      "count": 60,
+      "distinct": 60,
+      "reason": ""
+    },
+    "AX_DB.WorkCalendarTable": {
+      "has_recid": true,
+      "unique": true,
+      "count": 4,
+      "distinct": 4,
+      "reason": ""
+    },
+    "AX_DB.ecoresproducttranslation": {
+      "has_recid": false,
+      "unique": false,
+      "reason": "no RECID column"
+    }
+  },
+  "composite_check": {
+    "AX_DB.VendSettlement::EXCHADJUSTMENT": {
+      "unique": false,
+      "count": 7143,
+      "distinct": 2,
+      "key": [
+        "EXCHADJUSTMENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7141 duplicate composite key(s)"
+    },
+    "AX_DB.VendSettlement::OFFSETRECID": {
+      "unique": false,
+      "count": 7143,
+      "distinct": 4522,
+      "key": [
+        "OFFSETRECID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2621 duplicate composite key(s)"
+    },
+    "AX_DB.SalesTable::PURCHORDERFORMNUM": {
+      "unique": false,
+      "count": 919,
+      "distinct": 4,
+      "key": [
+        "PURCHORDERFORMNUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "915 duplicate composite key(s)"
+    },
+    "AX_DB.SalesTable::LANGUAGEID": {
+      "unique": false,
+      "count": 919,
+      "distinct": 3,
+      "key": [
+        "LANGUAGEID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "916 duplicate composite key(s)"
+    },
+    "AX_DB.SalesTable::SALESORIGINID": {
+      "unique": false,
+      "count": 919,
+      "distinct": 5,
+      "key": [
+        "SALESORIGINID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "914 duplicate composite key(s)"
+    },
+    "AX_DB.SalesTable::WORKERSALESTAKER": {
+      "unique": false,
+      "count": 919,
+      "distinct": 11,
+      "key": [
+        "WORKERSALESTAKER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "908 duplicate composite key(s)"
+    },
+    "AX_DB.SalesTable::SALESID": {
+      "unique": true,
+      "count": 919,
+      "distinct": 919,
+      "key": [
+        "SALESID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.SalesTable::ADDRESSREFRECID": {
+      "unique": false,
+      "count": 919,
+      "distinct": 8,
+      "key": [
+        "ADDRESSREFRECID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "911 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipTrans::SCRAP": {
+      "unique": false,
+      "count": 7415,
+      "distinct": 2,
+      "key": [
+        "SCRAP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7413 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipTrans::ORIGSALESID": {
+      "unique": false,
+      "count": 7415,
+      "distinct": 885,
+      "key": [
+        "ORIGSALESID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "6530 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipTrans::AMOUNTCUR": {
+      "unique": false,
+      "count": 7415,
+      "distinct": 2,
+      "key": [
+        "AMOUNTCUR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7413 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipTrans::FULLYMATCHED": {
+      "unique": false,
+      "count": 7415,
+      "distinct": 4,
+      "key": [
+        "FULLYMATCHED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7411 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipTrans::INVENTQTY": {
+      "unique": false,
+      "count": 7415,
+      "distinct": 347,
+      "key": [
+        "INVENTQTY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7068 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipTrans::STATISTICVALUE_LT": {
+      "unique": false,
+      "count": 7415,
+      "distinct": 2,
+      "key": [
+        "STATISTICVALUE_LT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7413 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipTrans::INVOICETRANSREFRECID": {
+      "unique": false,
+      "count": 7415,
+      "distinct": 2,
+      "key": [
+        "INVOICETRANSREFRECID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7413 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceJour::REMITTANCEADDRESS": {
+      "unique": false,
+      "count": 621,
+      "distinct": 16,
+      "key": [
+        "REMITTANCEADDRESS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "605 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceJour::PURCHASETYPE": {
+      "unique": false,
+      "count": 621,
+      "distinct": 4,
+      "key": [
+        "PURCHASETYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "617 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceJour::VATAMOUNT_IN": {
+      "unique": false,
+      "count": 621,
+      "distinct": 2,
+      "key": [
+        "VATAMOUNT_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "619 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceJour::INTERCOMPANYSALESID": {
+      "unique": false,
+      "count": 621,
+      "distinct": 2,
+      "key": [
+        "INTERCOMPANYSALESID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "619 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceJour::INTERNALINVOICEID": {
+      "unique": true,
+      "count": 621,
+      "distinct": 621,
+      "key": [
+        "INTERNALINVOICEID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.VendInvoiceJour::CONSIGNORACCOUNT_RU": {
+      "unique": false,
+      "count": 621,
+      "distinct": 2,
+      "key": [
+        "CONSIGNORACCOUNT_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "619 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceJour::FACTUREDFULLY_RU": {
+      "unique": false,
+      "count": 621,
+      "distinct": 2,
+      "key": [
+        "FACTUREDFULLY_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "619 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceJour::TAXINVOICEPURCHID": {
+      "unique": false,
+      "count": 621,
+      "distinct": 2,
+      "key": [
+        "TAXINVOICEPURCHID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "619 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceJour::BANKLCIMPORTLINE": {
+      "unique": false,
+      "count": 621,
+      "distinct": 2,
+      "key": [
+        "BANKLCIMPORTLINE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "619 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceJour::CONSIGNEEACCOUNT_RU": {
+      "unique": false,
+      "count": 621,
+      "distinct": 2,
+      "key": [
+        "CONSIGNEEACCOUNT_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "619 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTable::JOURNALNUM": {
+      "unique": true,
+      "count": 569,
+      "distinct": 569,
+      "key": [
+        "JOURNALNUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.LedgerJournalTable::POSTEDDATETIMETZID": {
+      "unique": false,
+      "count": 569,
+      "distinct": 4,
+      "key": [
+        "POSTEDDATETIMETZID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "565 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTable::BANKREMITTANCETYPE": {
+      "unique": false,
+      "count": 569,
+      "distinct": 2,
+      "key": [
+        "BANKREMITTANCETYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "567 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTable::EXCHRATE": {
+      "unique": false,
+      "count": 569,
+      "distinct": 3,
+      "key": [
+        "EXCHRATE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "566 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTable::REVERSEENTRY": {
+      "unique": false,
+      "count": 569,
+      "distinct": 2,
+      "key": [
+        "REVERSEENTRY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "567 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTable::POSTED": {
+      "unique": false,
+      "count": 569,
+      "distinct": 4,
+      "key": [
+        "POSTED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "565 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTrans::CHEQUENUM": {
+      "unique": false,
+      "count": 13007,
+      "distinct": 1033,
+      "key": [
+        "CHEQUENUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "11974 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTrans::CANCEL": {
+      "unique": false,
+      "count": 13007,
+      "distinct": 2,
+      "key": [
+        "CANCEL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "13005 duplicate composite key(s)"
+    },
+    "AX_DB.EcoResAttributeValue::ATTRIBUTE": {
+      "unique": false,
+      "count": 20628,
+      "distinct": 123,
+      "key": [
+        "ATTRIBUTE",
+        "PARTITION"
+      ],
+      "reason": "20505 duplicate composite key(s)"
+    },
+    "AX_DB.VendTransOpen30Jan26::REFRECID": {
+      "unique": true,
+      "count": 86,
+      "distinct": 86,
+      "key": [
+        "REFRECID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.VendInvoiceTrans::LINENUM": {
+      "unique": false,
+      "count": 5478,
+      "distinct": 110,
+      "key": [
+        "LINENUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "5368 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceTrans::VATVALUE_RU": {
+      "unique": false,
+      "count": 5478,
+      "distinct": 2,
+      "key": [
+        "VATVALUE_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "5476 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceTrans::QTYPHYSICAL": {
+      "unique": false,
+      "count": 5478,
+      "distinct": 3,
+      "key": [
+        "QTYPHYSICAL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "5475 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceTrans::VATAMOUNT_RU": {
+      "unique": false,
+      "count": 5478,
+      "distinct": 2,
+      "key": [
+        "VATAMOUNT_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "5476 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceTrans::INVENTREFTYPE": {
+      "unique": false,
+      "count": 5478,
+      "distinct": 5,
+      "key": [
+        "INVENTREFTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "5473 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceTrans::EXCISEVALUE_RU": {
+      "unique": false,
+      "count": 5478,
+      "distinct": 2,
+      "key": [
+        "EXCISEVALUE_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "5476 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceTrans::PURCHASELINELINENUMBER": {
+      "unique": false,
+      "count": 5478,
+      "distinct": 112,
+      "key": [
+        "PURCHASELINELINENUMBER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "5366 duplicate composite key(s)"
+    },
+    "AX_DB.VendInvoiceTrans::EXCISEAMOUNT_RU": {
+      "unique": false,
+      "count": 5478,
+      "distinct": 2,
+      "key": [
+        "EXCISEAMOUNT_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "5476 duplicate composite key(s)"
+    },
+    "AX_DB.InventTable::SORTCODE": {
+      "unique": false,
+      "count": 107,
+      "distinct": 2,
+      "key": [
+        "SORTCODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "105 duplicate composite key(s)"
+    },
+    "AX_DB.InventTable::DENSITY": {
+      "unique": false,
+      "count": 107,
+      "distinct": 2,
+      "key": [
+        "DENSITY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "105 duplicate composite key(s)"
+    },
+    "AX_DB.InventTable::PALLETTAGGING": {
+      "unique": false,
+      "count": 107,
+      "distinct": 2,
+      "key": [
+        "PALLETTAGGING",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "105 duplicate composite key(s)"
+    },
+    "AX_DB.InventTable::DAXINTEGRATIONKEY": {
+      "unique": false,
+      "count": 107,
+      "distinct": 8,
+      "key": [
+        "DAXINTEGRATIONKEY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "99 duplicate composite key(s)"
+    },
+    "AX_DB.InventTable::SERVICECODETABLE_IN": {
+      "unique": false,
+      "count": 107,
+      "distinct": 2,
+      "key": [
+        "SERVICECODETABLE_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "105 duplicate composite key(s)"
+    },
+    "AX_DB.InventTable::ITEMID": {
+      "unique": true,
+      "count": 107,
+      "distinct": 107,
+      "key": [
+        "ITEMID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.InventTable::PMFYIELDPCT": {
+      "unique": false,
+      "count": 107,
+      "distinct": 3,
+      "key": [
+        "PMFYIELDPCT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "104 duplicate composite key(s)"
+    },
+    "AX_DB.WMSPickingRoute::SHIPMENTTYPE": {
+      "unique": false,
+      "count": 60,
+      "distinct": 1,
+      "key": [
+        "SHIPMENTTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "59 duplicate composite key(s)"
+    },
+    "AX_DB.WMSPickingRoute::SHIPMENTID": {
+      "unique": true,
+      "count": 60,
+      "distinct": 60,
+      "key": [
+        "SHIPMENTID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.SalesLine::CREDITNOTEREASONCODE": {
+      "unique": false,
+      "count": 7678,
+      "distinct": 2,
+      "key": [
+        "CREDITNOTEREASONCODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7676 duplicate composite key(s)"
+    },
+    "AX_DB.SalesLine::SHIPCARRIERNAME": {
+      "unique": false,
+      "count": 7678,
+      "distinct": 2,
+      "key": [
+        "SHIPCARRIERNAME",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7676 duplicate composite key(s)"
+    },
+    "AX_DB.SalesLine::REFRETURNINVOICETRANS_W": {
+      "unique": false,
+      "count": 7678,
+      "distinct": 2,
+      "key": [
+        "REFRETURNINVOICETRANS_W",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7676 duplicate composite key(s)"
+    },
+    "AX_DB.SalesLine::DELIVERYDATECONTROLTYPE": {
+      "unique": false,
+      "count": 7678,
+      "distinct": 5,
+      "key": [
+        "DELIVERYDATECONTROLTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7673 duplicate composite key(s)"
+    },
+    "AX_DB.SalesLine::SHIPCARRIERPOSTALADDRESS": {
+      "unique": false,
+      "count": 7678,
+      "distinct": 2,
+      "key": [
+        "SHIPCARRIERPOSTALADDRESS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7676 duplicate composite key(s)"
+    },
+    "AX_DB.SalesLine::PDSBATCHATTRIBAUTORES": {
+      "unique": false,
+      "count": 7678,
+      "distinct": 2,
+      "key": [
+        "PDSBATCHATTRIBAUTORES",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7676 duplicate composite key(s)"
+    },
+    "AX_DB.SalesLine::SALESSTATUS": {
+      "unique": false,
+      "count": 7678,
+      "distinct": 7,
+      "key": [
+        "SALESSTATUS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7671 duplicate composite key(s)"
+    },
+    "AX_DB.SalesLine::SALESUNIT": {
+      "unique": false,
+      "count": 7678,
+      "distinct": 3,
+      "key": [
+        "SALESUNIT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7675 duplicate composite key(s)"
+    },
+    "AX_DB.SalesLine::COUNTYORIGDEST": {
+      "unique": false,
+      "count": 7678,
+      "distinct": 2,
+      "key": [
+        "COUNTYORIGDEST",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7676 duplicate composite key(s)"
+    },
+    "AX_DB.SalesLine::DELIVERYPOSTALADDRESS": {
+      "unique": false,
+      "count": 7678,
+      "distinct": 49,
+      "key": [
+        "DELIVERYPOSTALADDRESS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7629 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::INVOICEROUNDOFF": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "INVOICEROUNDOFF",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::INTRASTATFULFILLMENTDATE_HU": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "INTRASTATFULFILLMENTDATE_HU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::REVERSECHARGE_UK": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "REVERSECHARGE_UK",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::LISTCODE": {
+      "unique": false,
+      "count": 878,
+      "distinct": 3,
+      "key": [
+        "LISTCODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "875 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::TAXSPECIFYBYLINE": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "TAXSPECIFYBYLINE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::WEIGHT": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "WEIGHT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::DLVMODE": {
+      "unique": false,
+      "count": 878,
+      "distinct": 7,
+      "key": [
+        "DLVMODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "871 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::CASHDISCPERCENT": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "CASHDISCPERCENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::GIROTYPE": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "GIROTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::INVOICEPOSTALADDRESS": {
+      "unique": false,
+      "count": 878,
+      "distinct": 48,
+      "key": [
+        "INVOICEPOSTALADDRESS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "830 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::ORDERACCOUNT": {
+      "unique": false,
+      "count": 878,
+      "distinct": 36,
+      "key": [
+        "ORDERACCOUNT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "842 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::SUMMARKUP": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "SUMMARKUP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::SUMLINEDISC": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "SUMLINEDISC",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::SALESTYPE": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "SALESTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::TRIANGULATION": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "TRIANGULATION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::INTERCOMPANYPOSTED": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "INTERCOMPANYPOSTED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::INVOICINGNAME": {
+      "unique": false,
+      "count": 878,
+      "distinct": 36,
+      "key": [
+        "INVOICINGNAME",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "842 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::RETURNSTATUS": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "RETURNSTATUS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::PREPAYMENT": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "PREPAYMENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::SUMLINEDISCMST": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "SUMLINEDISCMST",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::EXCHRATESECONDARY": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "EXCHRATESECONDARY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::TRANSPORTATIONDOCUMENT": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "TRANSPORTATIONDOCUMENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::TAXPRINTONINVOICE": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "TAXPRINTONINVOICE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::REVERSEDRECID": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "REVERSEDRECID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::ENDDISCMST": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "ENDDISCMST",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::BANKLCEXPORTLINE": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "BANKLCEXPORTLINE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::DIRECTDEBITMANDATE": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "DIRECTDEBITMANDATE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::PROFORMA": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "PROFORMA",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::DELIVERYNAME": {
+      "unique": false,
+      "count": 878,
+      "distinct": 36,
+      "key": [
+        "DELIVERYNAME",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "842 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::REFNUM": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "REFNUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::ONETIMECUSTOMER": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "ONETIMECUSTOMER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::ISCORRECTION": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "ISCORRECTION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::CASHDISCBASEDATE": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "CASHDISCBASEDATE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceJour::SUMMARKUPMST": {
+      "unique": false,
+      "count": 878,
+      "distinct": 2,
+      "key": [
+        "SUMMARKUPMST",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "876 duplicate composite key(s)"
+    },
+    "AX_DB.InventTrans::PACKINGSLIPID": {
+      "unique": false,
+      "count": 11465,
+      "distinct": 2185,
+      "key": [
+        "PACKINGSLIPID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "9280 duplicate composite key(s)"
+    },
+    "AX_DB.InventTrans::INVENTDIMFIXED": {
+      "unique": false,
+      "count": 11465,
+      "distinct": 13,
+      "key": [
+        "INVENTDIMFIXED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "11452 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::SUBSEGMENTID": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "SUBSEGMENTID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::INTERCOMPANYAUTOCREATEORDERS": {
+      "unique": false,
+      "count": 37,
+      "distinct": 3,
+      "key": [
+        "INTERCOMPANYAUTOCREATEORDERS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "34 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::SYNCENTITYID": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "SYNCENTITYID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::ICMSCONTRIBUTOR_BR": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "ICMSCONTRIBUTOR_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::COMMISSIONGROUP": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "COMMISSIONGROUP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::SEGMENTID": {
+      "unique": false,
+      "count": 37,
+      "distinct": 4,
+      "key": [
+        "SEGMENTID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "33 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::SERVICECODEONDLVADDRESS_BR": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "SERVICECODEONDLVADDRESS_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::USECASHDISC": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "USECASHDISC",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::PAYMSPEC": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "PAYMSPEC",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::DLVTERM": {
+      "unique": false,
+      "count": 37,
+      "distinct": 6,
+      "key": [
+        "DLVTERM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "31 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::SHIPCARRIERFUELSURCHARGE": {
+      "unique": false,
+      "count": 37,
+      "distinct": 3,
+      "key": [
+        "SHIPCARRIERFUELSURCHARGE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "34 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::TAXWITHHOLDCALCULATE_TH": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "TAXWITHHOLDCALCULATE_TH",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::MAINCONTACTWORKER": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "MAINCONTACTWORKER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::PARTY": {
+      "unique": true,
+      "count": 37,
+      "distinct": 37,
+      "key": [
+        "PARTY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.CustTable::SHIPCARRIERACCOUNTCODE": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "SHIPCARRIERACCOUNTCODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::INVENTPROFILEID_RU": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "INVENTPROFILEID_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::BANKCENTRALBANKPURPOSETEXT": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "BANKCENTRALBANKPURPOSETEXT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::ISRESIDENT_LV": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "ISRESIDENT_LV",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::INTERCOMPANYALLOWINDIRECTCREATION": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "INTERCOMPANYALLOWINDIRECTCREATION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::FOREIGNRESIDENT_RU": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "FOREIGNRESIDENT_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::UNITEDVATINVOICE_LT": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "UNITEDVATINVOICE_LT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::ACCOUNTNUM": {
+      "unique": true,
+      "count": 37,
+      "distinct": 37,
+      "key": [
+        "ACCOUNTNUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.CustTable::INTERCOMPANYDIRECTDELIVERY": {
+      "unique": false,
+      "count": 37,
+      "distinct": 3,
+      "key": [
+        "INTERCOMPANYDIRECTDELIVERY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "34 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::ORDERENTRYDEADLINEGROUPID": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "ORDERENTRYDEADLINEGROUPID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::ENTERPRISENUMBER": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "ENTERPRISENUMBER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::MANDATORYVATDATE_PL": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "MANDATORYVATDATE_PL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::CASHDISCBASEDAYS": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "CASHDISCBASEDAYS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::CONSDAY_JP": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "CONSDAY_JP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::FISCALDOCTYPE_PL": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "FISCALDOCTYPE_PL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::PDSCUSTREBATEGROUPID": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "PDSCUSTREBATEGROUPID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::COMPANYTYPE_MX": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "COMPANYTYPE_MX",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::COMPANYNAFCODE": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "COMPANYNAFCODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::FREIGHTZONE": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "FREIGHTZONE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::LVPAYMTRANSCODES": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "LVPAYMTRANSCODES",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::CREDITMAX": {
+      "unique": false,
+      "count": 37,
+      "distinct": 9,
+      "key": [
+        "CREDITMAX",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "28 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::FORECASTDMPINCLUDE": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "FORECASTDMPINCLUDE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::BANKCENTRALBANKPURPOSECODE": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "BANKCENTRALBANKPURPOSECODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.CustTable::SYNCVERSION": {
+      "unique": false,
+      "count": 37,
+      "distinct": 2,
+      "key": [
+        "SYNCVERSION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTable::SYSTEMBLOCKED": {
+      "unique": false,
+      "count": 53,
+      "distinct": 2,
+      "key": [
+        "SYSTEMBLOCKED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "51 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTable::RETAILRETAILSTATUSTYPE": {
+      "unique": false,
+      "count": 53,
+      "distinct": 2,
+      "key": [
+        "RETAILRETAILSTATUSTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "51 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTable::SESSIONLOGINDATETIMETZID": {
+      "unique": false,
+      "count": 53,
+      "distinct": 4,
+      "key": [
+        "SESSIONLOGINDATETIMETZID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "49 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTable::BLOCKUSERGROUPID": {
+      "unique": false,
+      "count": 53,
+      "distinct": 2,
+      "key": [
+        "BLOCKUSERGROUPID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "51 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTable::RESERVATION": {
+      "unique": false,
+      "count": 53,
+      "distinct": 2,
+      "key": [
+        "RESERVATION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "51 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTable::JOURNALID": {
+      "unique": true,
+      "count": 53,
+      "distinct": 53,
+      "key": [
+        "JOURNALID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.InventJournalTable::STORNO_RU": {
+      "unique": false,
+      "count": 53,
+      "distinct": 2,
+      "key": [
+        "STORNO_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "51 duplicate composite key(s)"
+    },
+    "AX_DB.WMSLocation::VOLUME": {
+      "unique": false,
+      "count": 1734,
+      "distinct": 3,
+      "key": [
+        "VOLUME",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1731 duplicate composite key(s)"
+    },
+    "AX_DB.WMSLocation::WMSLOCATIONID": {
+      "unique": false,
+      "count": 1734,
+      "distinct": 1418,
+      "key": [
+        "WMSLOCATIONID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "316 duplicate composite key(s)"
+    },
+    "AX_DB.WMSLocation::DEPTH": {
+      "unique": false,
+      "count": 1734,
+      "distinct": 2,
+      "key": [
+        "DEPTH",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1732 duplicate composite key(s)"
+    },
+    "AX_DB.WMSLocation::HEIGHT": {
+      "unique": false,
+      "count": 1734,
+      "distinct": 3,
+      "key": [
+        "HEIGHT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1731 duplicate composite key(s)"
+    },
+    "AX_DB.WMSLocation::WIDTH": {
+      "unique": false,
+      "count": 1734,
+      "distinct": 2,
+      "key": [
+        "WIDTH",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1732 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::ASSETGROUPDEPRECIATION_IN": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "ASSETGROUPDEPRECIATION_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::CONSUMPTIONQTYESTIMATED": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "CONSUMPTIONQTYESTIMATED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::DEPRECIATIONCONVENTION": {
+      "unique": false,
+      "count": 84,
+      "distinct": 3,
+      "key": [
+        "DEPRECIATIONCONVENTION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "81 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::NEGATIVENETBOOKVALUE": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "NEGATIVENETBOOKVALUE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::MAXPERCENTRB": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "MAXPERCENTRB",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::SORTINGID2": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "SORTINGID2",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::DEPRECIATIONAMOUNTUNIT": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "DEPRECIATIONAMOUNTUNIT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::ISDISPOSALSAMEYEAR": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "ISDISPOSALSAMEYEAR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::CHECKMAXPERCENTRB": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "CHECKMAXPERCENTRB",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::CONSUMPTIONFACTORID": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "CONSUMPTIONFACTORID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::SCRAPVALUE": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "SCRAPVALUE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::CUSTINVOICEID": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "CUSTINVOICEID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::ISDEROGATORYBOOK_FR": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "ISDEROGATORYBOOK_FR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::ACQUISITIONPRICE": {
+      "unique": false,
+      "count": 84,
+      "distinct": 29,
+      "key": [
+        "ACQUISITIONPRICE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "55 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::REVALUATIONGROUPID": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "REVALUATIONGROUPID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::DEPRECIATION": {
+      "unique": false,
+      "count": 84,
+      "distinct": 2,
+      "key": [
+        "DEPRECIATION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "82 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::LVPTRANSFERID_AU": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "LVPTRANSFERID_AU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::SORTINGID": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "SORTINGID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::EXCEEDINGNETBOOKVALUE": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "EXCEEDINGNETBOOKVALUE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::ASSETREVISEDACQUISITIONCOST_JP": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "ASSETREVISEDACQUISITIONCOST_JP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::VENDINVOICEID": {
+      "unique": false,
+      "count": 84,
+      "distinct": 4,
+      "key": [
+        "VENDINVOICEID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "80 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::RESERVETYPEID": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "RESERVETYPEID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::ISTRUEUPDEPRECIATION": {
+      "unique": false,
+      "count": 84,
+      "distinct": 2,
+      "key": [
+        "ISTRUEUPDEPRECIATION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "82 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::DEPRECIATIONGROUPID_W": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "DEPRECIATIONGROUPID_W",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::ALLOWABLELIMITFORACCUMULATEDDEPTYPE_JP": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "ALLOWABLELIMITFORACCUMULATEDDEPTYPE_JP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::SORTINGID3": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "SORTINGID3",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::CONSUMPTIONUNITID": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "CONSUMPTIONUNITID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBook::ASSETDEROGATORYMODEL_FR": {
+      "unique": false,
+      "count": 84,
+      "distinct": 1,
+      "key": [
+        "ASSETDEROGATORYMODEL_FR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "83 duplicate composite key(s)"
+    },
+    "AX_DB.WMSOrderTrans::OPTIMIZEDPICKING": {
+      "unique": false,
+      "count": 170,
+      "distinct": 1,
+      "key": [
+        "OPTIMIZEDPICKING",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "169 duplicate composite key(s)"
+    },
+    "AX_DB.WMSOrderTrans::CUSTOMER": {
+      "unique": false,
+      "count": 170,
+      "distinct": 25,
+      "key": [
+        "CUSTOMER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "145 duplicate composite key(s)"
+    },
+    "AX_DB.WMSOrderTrans::EXPECTEDEXPEDITIONTIME": {
+      "unique": false,
+      "count": 170,
+      "distinct": 1,
+      "key": [
+        "EXPECTEDEXPEDITIONTIME",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "169 duplicate composite key(s)"
+    },
+    "AX_DB.WMSOrderTrans::OPERATORWORKER": {
+      "unique": false,
+      "count": 170,
+      "distinct": 3,
+      "key": [
+        "OPERATORWORKER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "167 duplicate composite key(s)"
+    },
+    "AX_DB.VendTable::ACCOUNTNUM": {
+      "unique": true,
+      "count": 48,
+      "distinct": 48,
+      "key": [
+        "ACCOUNTNUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.VendPackingSlipTrans::DESTSTATE": {
+      "unique": false,
+      "count": 440,
+      "distinct": 4,
+      "key": [
+        "DESTSTATE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "436 duplicate composite key(s)"
+    },
+    "AX_DB.VendPackingSlipTrans::ORIGPURCHID": {
+      "unique": false,
+      "count": 440,
+      "distinct": 27,
+      "key": [
+        "ORIGPURCHID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "413 duplicate composite key(s)"
+    },
+    "AX_DB.VendPackingSlipTrans::REMAIN": {
+      "unique": false,
+      "count": 440,
+      "distinct": 10,
+      "key": [
+        "REMAIN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "430 duplicate composite key(s)"
+    },
+    "AX_DB.VendPackingSlipTrans::DESTCOUNTY": {
+      "unique": false,
+      "count": 440,
+      "distinct": 5,
+      "key": [
+        "DESTCOUNTY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "435 duplicate composite key(s)"
+    },
+    "AX_DB.VendTrans::COMPANYBANKACCOUNTID": {
+      "unique": false,
+      "count": 4605,
+      "distinct": 5,
+      "key": [
+        "COMPANYBANKACCOUNTID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "4600 duplicate composite key(s)"
+    },
+    "AX_DB.VendTrans::TRANSTYPE": {
+      "unique": false,
+      "count": 4605,
+      "distinct": 10,
+      "key": [
+        "TRANSTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "4595 duplicate composite key(s)"
+    },
+    "AX_DB.VendTrans::REMITTANCELOCATION": {
+      "unique": false,
+      "count": 4605,
+      "distinct": 17,
+      "key": [
+        "REMITTANCELOCATION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "4588 duplicate composite key(s)"
+    },
+    "AX_DB.VendTrans::SETTLETAX1099AMOUNT": {
+      "unique": false,
+      "count": 4605,
+      "distinct": 4,
+      "key": [
+        "SETTLETAX1099AMOUNT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "4601 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBookTable::BOOKID": {
+      "unique": true,
+      "count": 10,
+      "distinct": 10,
+      "key": [
+        "BOOKID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.AssetBookTable::DEPRECIATIONEXTPROFILE": {
+      "unique": false,
+      "count": 10,
+      "distinct": 1,
+      "key": [
+        "DEPRECIATIONEXTPROFILE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "9 duplicate composite key(s)"
+    },
+    "AX_DB.AssetBookTable::DEPRECIATIONALTPROFILE": {
+      "unique": false,
+      "count": 10,
+      "distinct": 2,
+      "key": [
+        "DEPRECIATIONALTPROFILE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "8 duplicate composite key(s)"
+    },
+    "AX_DB.BOMTable::BOMID": {
+      "unique": true,
+      "count": 42,
+      "distinct": 42,
+      "key": [
+        "BOMID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.EcoResCategory::CATEGORYHIERARCHY": {
+      "unique": false,
+      "count": 549,
+      "distinct": 11,
+      "key": [
+        "CATEGORYHIERARCHY",
+        "PARTITION"
+      ],
+      "reason": "538 duplicate composite key(s)"
+    },
+    "AX_DB.EcoResCategory::RELATIONTYPE": {
+      "unique": false,
+      "count": 549,
+      "distinct": 2,
+      "key": [
+        "RELATIONTYPE",
+        "PARTITION"
+      ],
+      "reason": "547 duplicate composite key(s)"
+    },
+    "AX_DB.FiscalCalendarPeriod::FISCALCALENDAR": {
+      "unique": false,
+      "count": 1764,
+      "distinct": 9,
+      "key": [
+        "FISCALCALENDAR",
+        "PARTITION"
+      ],
+      "reason": "1755 duplicate composite key(s)"
+    },
+    "AX_DB.ASSETMAJORTYPE::MAJORTYPE": {
+      "unique": true,
+      "count": 11,
+      "distinct": 11,
+      "key": [
+        "MAJORTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.BankAccountTable::ACCOUNTID": {
+      "unique": true,
+      "count": 5,
+      "distinct": 5,
+      "key": [
+        "ACCOUNTID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.BankAccountTable::CONTACTPERSON": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "CONTACTPERSON",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::CELLULARPHONE": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "CELLULARPHONE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::PAGER": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "PAGER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::SPECIFICSYMBOL": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "SPECIFICSYMBOL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::TEMPLATEFILENAME_RU": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "TEMPLATEFILENAME_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::CURRENCYORDER_TEMPLATENAME_RU": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "CURRENCYORDER_TEMPLATENAME_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::BANKCONTRACTACCOUNT": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "BANKCONTRACTACCOUNT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::BANKCODETYPE": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "BANKCODETYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::BANKTRANSFERCODE": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "BANKTRANSFERCODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::BANKSUFFIX": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "BANKSUFFIX",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::BANKSTATEMENTFORMAT": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "BANKSTATEMENTFORMAT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::SMS": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "SMS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::PHONE": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "PHONE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::BANKCONSTANTSYMBOL": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "BANKCONSTANTSYMBOL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::TRANSTYPE_JP": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "TRANSTYPE_JP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::BANKCIN": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "BANKCIN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::REGISTRATIONNUM": {
+      "unique": false,
+      "count": 5,
+      "distinct": 4,
+      "key": [
+        "REGISTRATIONNUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::PHONELOCAL": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "PHONELOCAL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::TELEX": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "TELEX",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::CORRACCOUNT_W": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "CORRACCOUNT_W",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::RFC_MX": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "RFC_MX",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::BANKSTATEMENTNAME": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "BANKSTATEMENTNAME",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::SWIFTNO": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "SWIFTNO",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::BANKGROUPID": {
+      "unique": false,
+      "count": 5,
+      "distinct": 4,
+      "key": [
+        "BANKGROUPID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::TELEFAX": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "TELEFAX",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.BankAccountTable::LVDEFAULTBANK": {
+      "unique": false,
+      "count": 5,
+      "distinct": 2,
+      "key": [
+        "LVDEFAULTBANK",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "3 duplicate composite key(s)"
+    },
+    "AX_DB.VendPaymModeTable::PAYMMODE": {
+      "unique": true,
+      "count": 8,
+      "distinct": 8,
+      "key": [
+        "PAYMMODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.VendPaymModeTable::CLASSID": {
+      "unique": false,
+      "count": 8,
+      "distinct": 7,
+      "key": [
+        "CLASSID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1 duplicate composite key(s)"
+    },
+    "AX_DB.VendPaymModeTable::PAYMSTATUS": {
+      "unique": false,
+      "count": 8,
+      "distinct": 3,
+      "key": [
+        "PAYMSTATUS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "5 duplicate composite key(s)"
+    },
+    "AX_DB.VendPaymModeTable::LASTSEQUENCENUMBER": {
+      "unique": false,
+      "count": 8,
+      "distinct": 4,
+      "key": [
+        "LASTSEQUENCENUMBER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "4 duplicate composite key(s)"
+    },
+    "AX_DB.VendPaymModeTable::LASTSEQUENCENUMTODAY": {
+      "unique": false,
+      "count": 8,
+      "distinct": 4,
+      "key": [
+        "LASTSEQUENCENUMTODAY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "4 duplicate composite key(s)"
+    },
+    "AX_DB.VendGroup::VENDGROUP": {
+      "unique": true,
+      "count": 10,
+      "distinct": 10,
+      "key": [
+        "VENDGROUP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.CustGroup::TAXPERIODPAYMENTCODE_PL": {
+      "unique": false,
+      "count": 13,
+      "distinct": 2,
+      "key": [
+        "TAXPERIODPAYMENTCODE_PL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "11 duplicate composite key(s)"
+    },
+    "AX_DB.CustGroup::BANKCUSTPAYMIDTABLE": {
+      "unique": false,
+      "count": 13,
+      "distinct": 2,
+      "key": [
+        "BANKCUSTPAYMIDTABLE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "11 duplicate composite key(s)"
+    },
+    "AX_DB.CustGroup::CUSTGROUP": {
+      "unique": true,
+      "count": 13,
+      "distinct": 13,
+      "key": [
+        "CUSTGROUP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.BudgetTransactionHeader::WORKFLOWSTATUS": {
+      "unique": false,
+      "count": 97,
+      "distinct": 5,
+      "key": [
+        "WORKFLOWSTATUS",
+        "PARTITION"
+      ],
+      "reason": "92 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::RBOPACKAGELINENUM": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "RBOPACKAGELINENUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::PURCHUNIT": {
+      "unique": false,
+      "count": 496,
+      "distinct": 5,
+      "key": [
+        "PURCHUNIT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "491 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::PURCHCOMMITMENTLINE_PSN": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "PURCHCOMMITMENTLINE_PSN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::LINEDELIVERYTYPE": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "LINEDELIVERYTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::ISPWP": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "ISPWP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::PURCHMARKUP": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "PURCHMARKUP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::CASETAGGING": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "CASETAGGING",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::MATCHINGPOLICY": {
+      "unique": false,
+      "count": 496,
+      "distinct": 4,
+      "key": [
+        "MATCHINGPOLICY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "492 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::PURCHSTATUS": {
+      "unique": false,
+      "count": 496,
+      "distinct": 7,
+      "key": [
+        "PURCHSTATUS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "489 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::MCRDROPSHIPMENT": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "MCRDROPSHIPMENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::COMPLETE": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "COMPLETE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::ITEMTAGGING": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "ITEMTAGGING",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::MATCHINGAGREEMENTLINE": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "MATCHINGAGREEMENTLINE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::UNDERDELIVERYPCT": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "UNDERDELIVERYPCT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::PDSCWREMAININVENTFINANCIAL": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "PDSCWREMAININVENTFINANCIAL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::OVERDELIVERYPCT": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "OVERDELIVERYPCT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::PRICEUNIT": {
+      "unique": false,
+      "count": 496,
+      "distinct": 3,
+      "key": [
+        "PRICEUNIT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "493 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::INTERCOMPANYORIGIN": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "INTERCOMPANYORIGIN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::STATTRIANGULARDEAL": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "STATTRIANGULARDEAL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::TAX1099FIELDS": {
+      "unique": false,
+      "count": 496,
+      "distinct": 4,
+      "key": [
+        "TAX1099FIELDS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "492 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::TAXWITHHOLDBASECUR_TH": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "TAXWITHHOLDBASECUR_TH",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::AGREEMENTSKIPAUTOLINK": {
+      "unique": false,
+      "count": 496,
+      "distinct": 2,
+      "key": [
+        "AGREEMENTSKIPAUTOLINK",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "494 duplicate composite key(s)"
+    },
+    "AX_DB.PurchLine::ISMODIFIED": {
+      "unique": false,
+      "count": 496,
+      "distinct": 3,
+      "key": [
+        "ISMODIFIED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "493 duplicate composite key(s)"
+    },
+    "AX_DB.MainAccount::TYPE": {
+      "unique": false,
+      "count": 4014,
+      "distinct": 17,
+      "key": [
+        "TYPE",
+        "PARTITION"
+      ],
+      "reason": "3997 duplicate composite key(s)"
+    },
+    "AX_DB.PAYMTERM::PAYMMETHOD": {
+      "unique": false,
+      "count": 20,
+      "distinct": 6,
+      "key": [
+        "PAYMMETHOD",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "14 duplicate composite key(s)"
+    },
+    "AX_DB.PAYMTERM::PAYMTERMID": {
+      "unique": true,
+      "count": 20,
+      "distinct": 20,
+      "key": [
+        "PAYMTERMID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.BankTransType::POSTINGPROFILE_RU": {
+      "unique": false,
+      "count": 24,
+      "distinct": 2,
+      "key": [
+        "POSTINGPROFILE_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "22 duplicate composite key(s)"
+    },
+    "AX_DB.BankTransType::BANKTRANSTYPE": {
+      "unique": true,
+      "count": 24,
+      "distinct": 24,
+      "key": [
+        "BANKTRANSTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.CustTrans::LASTSETTLECOMPANY": {
+      "unique": false,
+      "count": 1965,
+      "distinct": 4,
+      "key": [
+        "LASTSETTLECOMPANY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1961 duplicate composite key(s)"
+    },
+    "AX_DB.CustTrans::EUROTRIANGULATION": {
+      "unique": false,
+      "count": 1965,
+      "distinct": 2,
+      "key": [
+        "EUROTRIANGULATION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1963 duplicate composite key(s)"
+    },
+    "AX_DB.CustTrans::FIXEDEXCHRATE": {
+      "unique": false,
+      "count": 1965,
+      "distinct": 2,
+      "key": [
+        "FIXEDEXCHRATE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1963 duplicate composite key(s)"
+    },
+    "AX_DB.CustTrans::EXCHRATESECOND": {
+      "unique": false,
+      "count": 1965,
+      "distinct": 2,
+      "key": [
+        "EXCHRATESECOND",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1963 duplicate composite key(s)"
+    },
+    "AX_DB.CustTrans::PAYMID": {
+      "unique": false,
+      "count": 1965,
+      "distinct": 2,
+      "key": [
+        "PAYMID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1963 duplicate composite key(s)"
+    },
+    "AX_DB.CustTrans::MCRPAYMORDERID": {
+      "unique": false,
+      "count": 1965,
+      "distinct": 3,
+      "key": [
+        "MCRPAYMORDERID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1962 duplicate composite key(s)"
+    },
+    "AX_DB.CustTrans::INVOICEPROJECT": {
+      "unique": false,
+      "count": 1965,
+      "distinct": 2,
+      "key": [
+        "INVOICEPROJECT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1963 duplicate composite key(s)"
+    },
+    "AX_DB.CustTrans::CORRECT": {
+      "unique": false,
+      "count": 1965,
+      "distinct": 2,
+      "key": [
+        "CORRECT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1963 duplicate composite key(s)"
+    },
+    "AX_DB.CustTrans::BANKREMITTANCEFILEID": {
+      "unique": false,
+      "count": 1965,
+      "distinct": 2,
+      "key": [
+        "BANKREMITTANCEFILEID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1963 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalName::JOURNALTYPE": {
+      "unique": false,
+      "count": 51,
+      "distinct": 30,
+      "key": [
+        "JOURNALTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "21 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalName::OFFSETACCOUNTTYPE": {
+      "unique": false,
+      "count": 51,
+      "distinct": 4,
+      "key": [
+        "OFFSETACCOUNTTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "47 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalName::REMOVELINEAFTERPOSTING": {
+      "unique": false,
+      "count": 51,
+      "distinct": 2,
+      "key": [
+        "REMOVELINEAFTERPOSTING",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "49 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalName::VOUCHERALLOCATEDATPOSTING": {
+      "unique": false,
+      "count": 51,
+      "distinct": 2,
+      "key": [
+        "VOUCHERALLOCATEDATPOSTING",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "49 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalName::CURRENTOPERATIONSTAX": {
+      "unique": false,
+      "count": 51,
+      "distinct": 6,
+      "key": [
+        "CURRENTOPERATIONSTAX",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "45 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalName::LINESLIMITBEFOREDISTRIBUTION": {
+      "unique": false,
+      "count": 51,
+      "distinct": 2,
+      "key": [
+        "LINESLIMITBEFOREDISTRIBUTION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "49 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalName::LEDGERJOURNALINCLTAX": {
+      "unique": false,
+      "count": 51,
+      "distinct": 4,
+      "key": [
+        "LEDGERJOURNALINCLTAX",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "47 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalName::FIXEDOFFSETACCOUNT": {
+      "unique": false,
+      "count": 51,
+      "distinct": 2,
+      "key": [
+        "FIXEDOFFSETACCOUNT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "49 duplicate composite key(s)"
+    },
+    "AX_DB.PriceDiscGroup::MODULE": {
+      "unique": false,
+      "count": 62,
+      "distinct": 6,
+      "key": [
+        "MODULE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "56 duplicate composite key(s)"
+    },
+    "AX_DB.SourceDocumentLine::TYPEENUMVALUE": {
+      "unique": false,
+      "count": 1246013,
+      "distinct": 10,
+      "key": [
+        "TYPEENUMVALUE",
+        "PARTITION"
+      ],
+      "reason": "1246003 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::CANBEREVERSED": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 4,
+      "key": [
+        "CANBEREVERSED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1878 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::PENNYDIFF": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "PENNYDIFF",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::INTERESTCODE_BR": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "INTERESTCODE_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::REVERSEDRECID_RU": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "REVERSEDRECID_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::FINEAMOUNT_BR": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "FINEAMOUNT_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::TRANSCOMPANY": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "TRANSCOMPANY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::FINECODE_BR": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "FINECODE_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::OFFSETCOMPANY": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "OFFSETCOMPANY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::INTERESTAMOUNT_BR": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "INTERESTAMOUNT_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::SETTLETAX1099STATEAMOUNT": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "SETTLETAX1099STATEAMOUNT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::EUSALESLIST": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "EUSALESLIST",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::CASHDISCOUNTLEDGERDIMENSION": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "CASHDISCOUNTLEDGERDIMENSION",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::REVERSETRANS_RU": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "REVERSETRANS_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustSettlement::TAXVOUCHER_RU": {
+      "unique": false,
+      "count": 1882,
+      "distinct": 2,
+      "key": [
+        "TAXVOUCHER_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1880 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::RETURNDISPOSITIONCODEID": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "RETURNDISPOSITIONCODEID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::SALESMARKUP": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "SALESMARKUP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::TAXWITHHOLDITEMGROUPHEADING_TH": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "TAXWITHHOLDITEMGROUPHEADING_TH",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::CUSTOMERLINENUM": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "CUSTOMERLINENUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::MULTILNPERCENT": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "MULTILNPERCENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::NGPCODESTABLE_FR": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "NGPCODESTABLE_FR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::STOCKEDPRODUCT": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 3,
+      "key": [
+        "STOCKEDPRODUCT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7379 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::PARTDELIVERY": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "PARTDELIVERY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::TAXWITHHOLDGROUP_TH": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "TAXWITHHOLDGROUP_TH",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::STATPROCID": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "STATPROCID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::DISCAMOUNT": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "DISCAMOUNT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::PDSCWQTYPHYSICAL": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "PDSCWQTYPHYSICAL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::COUNTRYREGIONOFSHIPMENT": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "COUNTRYREGIONOFSHIPMENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::ITEMCODEID": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "ITEMCODEID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::LINEPERCENT": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "LINEPERCENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::DISCPERCENT": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "DISCPERCENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::NUMBERSEQUENCEGROUP": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "NUMBERSEQUENCEGROUP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::LINEAMOUNTTAX": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "LINEAMOUNTTAX",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::PDSCWREMAIN": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "PDSCWREMAIN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::TRANSPORT": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "TRANSPORT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::PORT": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "PORT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::TAXAUTOGENERATED": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "TAXAUTOGENERATED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::MULTILNDISC": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "MULTILNDISC",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::PDSCWQTY": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "PDSCWQTY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::TAXWRITECODE": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 3,
+      "key": [
+        "TAXWRITECODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7379 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::SALESGROUP": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 3,
+      "key": [
+        "SALESGROUP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7379 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::INTRASTATDISPATCHID": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "INTRASTATDISPATCHID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::TRANSACTIONCODE": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "TRANSACTIONCODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::DELIVERYTYPE": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "DELIVERYTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::REVERSECHARGEAPPLIES_UK": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "REVERSECHARGEAPPLIES_UK",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::EINVOICEACCOUNTCODE": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "EINVOICEACCOUNTCODE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.CustInvoiceTrans::INTERCOMPANYINVENTTRANSID": {
+      "unique": false,
+      "count": 7382,
+      "distinct": 2,
+      "key": [
+        "INTERCOMPANYINVENTTRANSID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7380 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::VATONPAYMENT_RU": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "VATONPAYMENT_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::TAX1099STATEAMOUNT": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "TAX1099STATEAMOUNT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::VATGOODSTYPE_IN": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "VATGOODSTYPE_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::INVOICERELEASEDATETZID": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 3,
+      "key": [
+        "INVOICERELEASEDATETZID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15065 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::OPERATIONTYPE_MX": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "OPERATIONTYPE_MX",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::GTASERVICECATEGORY_IN": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "GTASERVICECATEGORY_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::CORRECTIONTYPE_RU": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "CORRECTIONTYPE_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::SALESTAXFORMTYPES_IN": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "SALESTAXFORMTYPES_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::VENDINVOICEDECLARATION_IS": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "VENDINVOICEDECLARATION_IS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::RELEASEDATETZID": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 3,
+      "key": [
+        "RELEASEDATETZID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15065 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::NATUREOFASSESSEE_IN": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "NATUREOFASSESSEE_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::TAX1099RECID": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "TAX1099RECID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::MAXIMUMRETAILPRICE_IN": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "MAXIMUMRETAILPRICE_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::SETTLEVOUCHER": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 4,
+      "key": [
+        "SETTLEVOUCHER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15064 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::GSTHSTTAXTYPE_CA": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "GSTHSTTAXTYPE_CA",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::DOCUMENTDATE": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 225,
+      "key": [
+        "DOCUMENTDATE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "14843 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::COMPANYLOCATION_IN": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "COMPANYLOCATION_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::CORRECT_RU": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "CORRECT_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::APPROVED": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 4,
+      "key": [
+        "APPROVED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15064 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::CUSTOMSTARIFFCODETABLE_IN": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "CUSTOMSTARIFFCODETABLE_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.LedgerJournalTrans::NONRECOVERABLEPERCENT_IN": {
+      "unique": false,
+      "count": 15068,
+      "distinct": 2,
+      "key": [
+        "NONRECOVERABLEPERCENT_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "15066 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::SHIPCARRIERACCOUNT": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "SHIPCARRIERACCOUNT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::SHIPCARRIERDELIVERYCONTACT": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "SHIPCARRIERDELIVERYCONTACT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::EXPORTREASON": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "EXPORTREASON",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::INVENTPROFILETYPE_RU": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "INVENTPROFILETYPE_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::INTERCOMPANYCOMPANYID": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 3,
+      "key": [
+        "INTERCOMPANYCOMPANYID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2137 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::SHIPCARRIERID": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "SHIPCARRIERID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::INTRASTATDISPATCH": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "INTRASTATDISPATCH",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::REASONTABLEREF_BR": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "REASONTABLEREF_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::FREIGHTSLIPNUM": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "FREIGHTSLIPNUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::FREIGHTSLIPTYPE": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "FREIGHTSLIPTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::INTERCOMPANYPURCHID": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "INTERCOMPANYPURCHID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::PACKINGSLIPSTATUS_LT": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "PACKINGSLIPSTATUS_LT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::DLVREASON": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "DLVREASON",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::SHIPCARRIERBLINDSHIPMENT": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "SHIPCARRIERBLINDSHIPMENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::PACKINGSLIPNUMBERINGCODE_LT": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "PACKINGSLIPNUMBERINGCODE_LT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::PACKINGSLIPREGISTER_LT": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "PACKINGSLIPREGISTER_LT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.CustPackingSlipJour::OFFSESSIONID_RU": {
+      "unique": false,
+      "count": 2140,
+      "distinct": 2,
+      "key": [
+        "OFFSESSIONID_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2138 duplicate composite key(s)"
+    },
+    "AX_DB.PurchTable::RETURNREPLACEMENTCREATED": {
+      "unique": false,
+      "count": 38,
+      "distinct": 2,
+      "key": [
+        "RETURNREPLACEMENTCREATED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "36 duplicate composite key(s)"
+    },
+    "AX_DB.PurchTable::CONSTARGET_JP": {
+      "unique": false,
+      "count": 38,
+      "distinct": 2,
+      "key": [
+        "CONSTARGET_JP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "36 duplicate composite key(s)"
+    },
+    "AX_DB.PurchTable::INVOICEREGISTER_LT": {
+      "unique": false,
+      "count": 38,
+      "distinct": 2,
+      "key": [
+        "INVOICEREGISTER_LT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "36 duplicate composite key(s)"
+    },
+    "AX_DB.PurchTable::MATCHINGAGREEMENT": {
+      "unique": false,
+      "count": 38,
+      "distinct": 2,
+      "key": [
+        "MATCHINGAGREEMENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "36 duplicate composite key(s)"
+    },
+    "AX_DB.PurchTable::AUTOSUMMARYMODULETYPE": {
+      "unique": false,
+      "count": 38,
+      "distinct": 2,
+      "key": [
+        "AUTOSUMMARYMODULETYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "36 duplicate composite key(s)"
+    },
+    "AX_DB.PurchTable::PURCHPOOLID": {
+      "unique": false,
+      "count": 38,
+      "distinct": 2,
+      "key": [
+        "PURCHPOOLID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "36 duplicate composite key(s)"
+    },
+    "AX_DB.PurchTable::COVSTATUS": {
+      "unique": false,
+      "count": 38,
+      "distinct": 3,
+      "key": [
+        "COVSTATUS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.PurchTable::INTERCOMPANYORDER": {
+      "unique": false,
+      "count": 38,
+      "distinct": 2,
+      "key": [
+        "INTERCOMPANYORDER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "36 duplicate composite key(s)"
+    },
+    "AX_DB.PurchTable::ONETIMEVENDOR": {
+      "unique": false,
+      "count": 38,
+      "distinct": 2,
+      "key": [
+        "ONETIMEVENDOR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "36 duplicate composite key(s)"
+    },
+    "AX_DB.PurchTable::INCLTAX": {
+      "unique": false,
+      "count": 38,
+      "distinct": 3,
+      "key": [
+        "INCLTAX",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "35 duplicate composite key(s)"
+    },
+    "AX_DB.InventSum::CLOSED": {
+      "unique": false,
+      "count": 284,
+      "distinct": 4,
+      "key": [
+        "CLOSED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "280 duplicate composite key(s)"
+    },
+    "AX_DB.InventSum::PDSCWORDERED": {
+      "unique": false,
+      "count": 284,
+      "distinct": 2,
+      "key": [
+        "PDSCWORDERED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "282 duplicate composite key(s)"
+    },
+    "AX_DB.ProjCategory::CATEGORYID": {
+      "unique": true,
+      "count": 14,
+      "distinct": 14,
+      "key": [
+        "CATEGORYID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": ""
+    },
+    "AX_DB.ProjCategory::TAXITEMGROUPID": {
+      "unique": false,
+      "count": 14,
+      "distinct": 1,
+      "key": [
+        "TAXITEMGROUPID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "13 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::NUMBERSEQUENCETABLE_LT": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "NUMBERSEQUENCETABLE_LT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::CLASSIDFILEANALYZE": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "CLASSIDFILEANALYZE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::DIMUSE2_": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "DIMUSE2_",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::TYPEOFDRAFT": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "TYPEOFDRAFT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::DISCGRACEDAYS": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "DISCGRACEDAYS",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::DIMENSIONATTRIBUTESET": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "DIMENSIONATTRIBUTESET",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::RETURNLAYOUTGROUPID_BR": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "RETURNLAYOUTGROUPID_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::PAYMSUMBY": {
+      "unique": false,
+      "count": 9,
+      "distinct": 3,
+      "key": [
+        "PAYMSUMBY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "6 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::USECUSTOMFORMAT_RU": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "USECUSTOMFORMAT_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::EXPORTONINVOICE": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "EXPORTONINVOICE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::DIMCTRL": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "DIMCTRL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::PDCCLEARINGPOSTING": {
+      "unique": false,
+      "count": 9,
+      "distinct": 3,
+      "key": [
+        "PDCCLEARINGPOSTING",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "6 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::DIMUSE": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "DIMUSE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::DESCPRIMARYMETHOD_BR": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "DESCPRIMARYMETHOD_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::PAYMONINVOICE": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "PAYMONINVOICE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::PAYMJOURNALNAMEID": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "PAYMJOURNALNAMEID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::FURTHERPOSTING": {
+      "unique": false,
+      "count": 9,
+      "distinct": 3,
+      "key": [
+        "FURTHERPOSTING",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "6 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::PRIMARYMETHOD_BR": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "PRIMARYMETHOD_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::BANKCLIENTDOCUMENTTYPEID_RU": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "BANKCLIENTDOCUMENTTYPEID_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::CLASSIDREMITTANCE": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "CLASSIDREMITTANCE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::EXPORTLAYOUTGROUPID_BR": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "EXPORTLAYOUTGROUPID_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::DIMUSE3_": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "DIMUSE3_",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.CustPaymModeTable::CLASSIDRETURN": {
+      "unique": false,
+      "count": 9,
+      "distinct": 2,
+      "key": [
+        "CLASSIDRETURN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "7 duplicate composite key(s)"
+    },
+    "AX_DB.DIMENSIONATTRIBUTEVALUESET::HASH": {
+      "unique": false,
+      "count": 2327,
+      "distinct": 2,
+      "key": [
+        "HASH",
+        "PARTITION"
+      ],
+      "reason": "2325 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::EXCISETYPE_IN": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "EXCISETYPE_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::PROJTRANSID": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "PROJTRANSID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::PROJTAXITEMGROUPID": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "PROJTAXITEMGROUPID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::INVENTTRANSIDRETURN": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "INVENTTRANSIDRETURN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::EXCISETARIFFCODES_IN": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "EXCISETARIFFCODES_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::PROJLINEPROPERTYID": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "PROJLINEPROPERTYID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::PROJSALESCURRENCYID": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "PROJSALESCURRENCYID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::ACTIVITYNUMBER": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "ACTIVITYNUMBER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::DSA_IN": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "DSA_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::PROFITSET": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "PROFITSET",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::PROJSALESPRICE": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "PROJSALESPRICE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::EXCISERECORDTYPE_IN": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "EXCISERECORDTYPE_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.InventJournalTrans::PROJTAXGROUPID": {
+      "unique": false,
+      "count": 502,
+      "distinct": 2,
+      "key": [
+        "PROJTAXGROUPID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "500 duplicate composite key(s)"
+    },
+    "AX_DB.BudgetTransactionLine::PRICE": {
+      "unique": false,
+      "count": 13723,
+      "distinct": 2,
+      "key": [
+        "PRICE",
+        "PARTITION"
+      ],
+      "reason": "13721 duplicate composite key(s)"
+    },
+    "AX_DB.AssetTrans::REASONREFRECID": {
+      "unique": false,
+      "count": 1485,
+      "distinct": 1,
+      "key": [
+        "REASONREFRECID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "1484 duplicate composite key(s)"
+    },
+    "AX_DB.InventLocation::MANUAL": {
+      "unique": false,
+      "count": 22,
+      "distinct": 3,
+      "key": [
+        "MANUAL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "19 duplicate composite key(s)"
+    },
+    "AX_DB.ProdTable::PDSCWREMAININVENTPHYSICAL": {
+      "unique": false,
+      "count": 219,
+      "distinct": 1,
+      "key": [
+        "PDSCWREMAININVENTPHYSICAL",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "218 duplicate composite key(s)"
+    },
+    "AX_DB.ProjCostTrans::PSACONTRACTLINENUM": {
+      "unique": false,
+      "count": 144,
+      "distinct": 1,
+      "key": [
+        "PSACONTRACTLINENUM",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "143 duplicate composite key(s)"
+    },
+    "AX_DB.ProjCostTrans::CURRENCYID": {
+      "unique": false,
+      "count": 144,
+      "distinct": 1,
+      "key": [
+        "CURRENCYID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "143 duplicate composite key(s)"
+    },
+    "AX_DB.DLVMODE::SHIPCARRIERDLVTYPE": {
+      "unique": false,
+      "count": 18,
+      "distinct": 2,
+      "key": [
+        "SHIPCARRIERDLVTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "16 duplicate composite key(s)"
+    },
+    "AX_DB.BankChequePaymTrans::VENDPAYMENTGROUP": {
+      "unique": false,
+      "count": 492,
+      "distinct": 1,
+      "key": [
+        "VENDPAYMENTGROUP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "491 duplicate composite key(s)"
+    },
+    "AX_DB.CustLedger::INTEREST": {
+      "unique": false,
+      "count": 4,
+      "distinct": 2,
+      "key": [
+        "INTEREST",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2 duplicate composite key(s)"
+    },
+    "AX_DB.CustLedger::COLLECTIONLETTER": {
+      "unique": false,
+      "count": 4,
+      "distinct": 2,
+      "key": [
+        "COLLECTIONLETTER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2 duplicate composite key(s)"
+    },
+    "AX_DB.CustLedger::DIMSETTLEMENTCTRLTYPE_RU": {
+      "unique": false,
+      "count": 4,
+      "distinct": 2,
+      "key": [
+        "DIMSETTLEMENTCTRLTYPE_RU",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2 duplicate composite key(s)"
+    },
+    "AX_DB.CustLedger::POSTINGPROFILECLOSE": {
+      "unique": false,
+      "count": 4,
+      "distinct": 2,
+      "key": [
+        "POSTINGPROFILECLOSE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2 duplicate composite key(s)"
+    },
+    "AX_DB.CustLedger::SETTLEMENT": {
+      "unique": false,
+      "count": 4,
+      "distinct": 2,
+      "key": [
+        "SETTLEMENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "2 duplicate composite key(s)"
+    },
+    "AX_DB.ProjTable::BANKDOCUMENTTYPE": {
+      "unique": false,
+      "count": 180,
+      "distinct": 1,
+      "key": [
+        "BANKDOCUMENTTYPE",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "179 duplicate composite key(s)"
+    },
+    "AX_DB.ProjFundingSource::CUSTREF": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "CUSTREF",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.ProjFundingSource::INDIVIDUALBUFFER": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "INDIVIDUALBUFFER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.ProjFundingSource::NUMBERSEQUENCEGROUPID": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "NUMBERSEQUENCEGROUPID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.ProjFundingSource::EINVOICELINESPEC": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "EINVOICELINESPEC",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.ProjFundingSource::CUSTPURCHASEORDER": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "CUSTPURCHASEORDER",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.ProjInvoiceTable::PSARETAINSCHEDULEID": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "PSARETAINSCHEDULEID",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.ProjInvoiceTable::PROJPRICEGROUP": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "PROJPRICEGROUP",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.ProjInvoiceTable::PAYMENTSCHED": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "PAYMENTSCHED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.ProjInvoiceTable::INTRASTATADDVALUE_LV": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "INTRASTATADDVALUE_LV",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.ProjInvoiceTable::MINTIMEINCREMENT": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "MINTIMEINCREMENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.ProjInvoiceTable::PSARETAINPERCENT": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "PSARETAINPERCENT",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.ProjInvoiceTable::TIMEPOSTDETAILSUMMARY": {
+      "unique": false,
+      "count": 181,
+      "distinct": 1,
+      "key": [
+        "TIMEPOSTDETAILSUMMARY",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "180 duplicate composite key(s)"
+    },
+    "AX_DB.VendTransOpen::GTARECOVERABLEAMOUNT_IN": {
+      "unique": false,
+      "count": 86,
+      "distinct": 2,
+      "key": [
+        "GTARECOVERABLEAMOUNT_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "84 duplicate composite key(s)"
+    },
+    "AX_DB.VendTransOpen::TAXWITHHOLDSTATUS_IN": {
+      "unique": false,
+      "count": 86,
+      "distinct": 2,
+      "key": [
+        "TAXWITHHOLDSTATUS_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "84 duplicate composite key(s)"
+    },
+    "AX_DB.VendTransOpen::TAXCOMPONENTTABLE_IN": {
+      "unique": false,
+      "count": 86,
+      "distinct": 2,
+      "key": [
+        "TAXCOMPONENTTABLE_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "84 duplicate composite key(s)"
+    },
+    "AX_DB.VendTransOpen::SETTLEMENT_IN": {
+      "unique": false,
+      "count": 86,
+      "distinct": 2,
+      "key": [
+        "SETTLEMENT_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "84 duplicate composite key(s)"
+    },
+    "AX_DB.VendTransOpen::TAXWITHHOLDREGNUMBER_IN": {
+      "unique": false,
+      "count": 86,
+      "distinct": 2,
+      "key": [
+        "TAXWITHHOLDREGNUMBER_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "84 duplicate composite key(s)"
+    },
+    "AX_DB.VendTransOpen::EPBARCODEINFO_BR": {
+      "unique": false,
+      "count": 86,
+      "distinct": 2,
+      "key": [
+        "EPBARCODEINFO_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "84 duplicate composite key(s)"
+    },
+    "AX_DB.CustTransOpen::INTERESTAMOUNTPAYMCUR_BR": {
+      "unique": false,
+      "count": 147,
+      "distinct": 2,
+      "key": [
+        "INTERESTAMOUNTPAYMCUR_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "145 duplicate composite key(s)"
+    },
+    "AX_DB.CustTransOpen::TAXWITHHOLDAMOUNTORIGIN_IN": {
+      "unique": false,
+      "count": 147,
+      "distinct": 2,
+      "key": [
+        "TAXWITHHOLDAMOUNTORIGIN_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "145 duplicate composite key(s)"
+    },
+    "AX_DB.CustTransOpen::EXCHADJUNREALIZED": {
+      "unique": false,
+      "count": 147,
+      "distinct": 2,
+      "key": [
+        "EXCHADJUNREALIZED",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "145 duplicate composite key(s)"
+    },
+    "AX_DB.CustTransOpen::TDSAMOUNT_IN": {
+      "unique": false,
+      "count": 147,
+      "distinct": 2,
+      "key": [
+        "TDSAMOUNT_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "145 duplicate composite key(s)"
+    },
+    "AX_DB.CustTransOpen::TCSAMOUNT_IN": {
+      "unique": false,
+      "count": 147,
+      "distinct": 2,
+      "key": [
+        "TCSAMOUNT_IN",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "145 duplicate composite key(s)"
+    },
+    "AX_DB.CustTransOpen::FINEAMOUNTPAYMCUR_BR": {
+      "unique": false,
+      "count": 147,
+      "distinct": 2,
+      "key": [
+        "FINEAMOUNTPAYMCUR_BR",
+        "DATAAREAID",
+        "PARTITION"
+      ],
+      "reason": "145 duplicate composite key(s)"
+    },
+    "AX_DB.MainAccountCategory::ACCOUNTTYPE": {
+      "unique": false,
+      "count": 219,
+      "distinct": 13,
+      "key": [
+        "ACCOUNTTYPE",
+        "PARTITION"
+      ],
+      "reason": "206 duplicate composite key(s)"
+    }
+  },
+  "cycles": [],
+  "deferrable_count": 0
+}

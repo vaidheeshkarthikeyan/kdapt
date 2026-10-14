@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(yarn *)",
+      "Bash(docker-compose *)",
+      "Bash(docker compose *)",
+      "Bash(mvn test*)",
+      "Bash(docker --version)"
+    ]
+  }
+}

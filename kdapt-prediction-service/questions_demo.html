@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KDAPT Retail Questions Demo</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+      .header {
+        background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+        color: white;
+        padding: 40px;
+        text-align: center;
+      }
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+      .header p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+      .summary {
+        padding: 30px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+      }
+      .questions {
+        padding: 30px;
+      }
+      .question-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .question-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 10px;
+      }
+      .prediction-text {
+        background: #e3f2fd;
+        padding: 15px;
+        border-radius: 6px;
+        border-left: 4px solid #1976d2;
+        margin: 10px 0;
+        font-style: italic;
+      }
+      .confidence-bar {
+        background: #e9ecef;
+        height: 8px;
+        border-radius: 4px;
+        margin: 10px 0;
+        overflow: hidden;
+      }
+      .confidence-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #28a745, #ffc107);
+        transition: width 0.3s;
+      }
+      .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        background: #d4edda;
+        color: #155724;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+      }
+      .stat-card {
+        text-align: center;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+      .stat-label {
+        color: #666;
+      }
+      .btn {
+        background: #1976d2;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        margin: 5px;
+        transition: background 0.3s;
+      }
+      .btn:hover {
+        background: #1565c0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🚀 KDAPT Retail POS Analytics</h1>
+        <p>Question Analysis & Prediction Demo Results</p>
+      </div>
+
+      <div class="summary">
+        <h2>✅ Setup Complete!</h2>
+        <p style="margin: 10px 0">
+          Your KDAPT prediction system has successfully analyzed your retail POS
+          data and identified intelligent prediction opportunities.
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" style="color: #1976d2">30,000</div>
+            <div class="stat-label">POS Records Loaded</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" style="color: #28a745">4 / 5</div>
+            <div class="stat-label">Questions Ready for Prediction</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" style="color: #ff9800">86%</div>
+            <div class="stat-label">Average Confidence Score</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" style="color: #9c27b0">$47.57M</div>
+            <div class="stat-label">Total Revenue Analyzed</div>
+          </div>
+        </div>
+
+        <div
+          style="
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #28a745;
+            margin: 20px 0;
+          "
+        >
+          <strong>🎯 Login Information:</strong><br />
+          Username: <code>jagan</code><br />
+          Password: <code>jagan@karya123</code><br />
+          Project: <strong>Retail POS Analytics</strong> (ID: 2)
+        </div>
+      </div>
+
+      <div class="questions">
+        <h2>📊 Analyzed Retail Questions</h2>
+        <p style="margin-bottom: 20px; color: #666">
+          These questions were automatically generated from your POS data and
+          analyzed for prediction suitability:
+        </p>
+
+        <div class="question-card">
+          <div class="question-title">
+            📈 What are the monthly sales trends for the last year?
+          </div>
+          <div style="color: #666; margin-bottom: 15px">
+            📅 Retail POS Analytics • <span class="status-badge">Ready</span> •
+            🎯 Confidence: 90%
+          </div>
+          <div class="prediction-text">
+            "Predict future sales/revenue trends based on historical patterns"
+          </div>
+          <div style="margin: 10px 0">
+            <strong>🤖 Recommended Models:</strong> SARIMA + Prophet<br />
+            <strong>📅 Frequency:</strong> Monthly<br />
+            <strong>🔍 Analysis:</strong> Strong temporal patterns detected with
+            monthly seasonality
+          </div>
+          <div class="confidence-bar">
+            <div class="confidence-fill" style="width: 90%"></div>
+          </div>
+          <button
+            class="btn"
+            onclick="
+              alert(
+                '🚀 This would generate real predictions using your POS data!\\n\\nExpected output:\\n• 30-day sales forecast: $850K - $1.2M\\n• Confidence intervals\\n• Model comparison\\n• Interactive charts\\n\\nData: 731 unique SKUs, multiple countries',
+              )
+            "
+          >
+            🚀 Generate Monthly Sales Forecast
+          </button>
+        </div>
+
+        <div class="question-card">
+          <div class="question-title">
+            📊 What are the weekly sales patterns for different sales channels?
+          </div>
+          <div style="color: #666; margin-bottom: 15px">
+            📅 Retail POS Analytics • <span class="status-badge">Ready</span> •
+            🎯 Confidence: 90%
+          </div>
+          <div class="prediction-text">
+            "Forecast sales channel performance trends"
+          </div>
+          <div style="margin: 10px 0">
+            <strong>🤖 Recommended Models:</strong> Prophet + SARIMA<br />
+            <strong>📅 Frequency:</strong> Weekly<br />
+            <strong>🔍 Analysis:</strong> Multiple sales channels with distinct
+            weekly patterns
+          </div>
+          <div class="confidence-bar">
+            <div class="confidence-fill" style="width: 90%"></div>
+          </div>
+          <button
+            class="btn"
+            onclick="
+              alert(
+                '🚀 Channel-specific forecasting ready!\\n\\nAnalyzes:\\n• Web Sales vs Store performance\\n• Weekly seasonality by channel\\n• Cross-channel predictions\\n• Channel optimization insights',
+              )
+            "
+          >
+            🚀 Generate Channel Forecasts
+          </button>
+        </div>
+
+        <div class="question-card">
+          <div class="question-title">
+            🌍 How did sales performance vary by country over time?
+          </div>
+          <div style="color: #666; margin-bottom: 15px">
+            📅 Retail POS Analytics • <span class="status-badge">Ready</span> •
+            🎯 Confidence: 90%
+          </div>
+          <div class="prediction-text">
+            "Predict regional sales performance variations"
+          </div>
+          <div style="margin: 10px 0">
+            <strong>🤖 Recommended Models:</strong> Prophet + SARIMA<br />
+            <strong>📅 Frequency:</strong> Daily<br />
+            <strong>🔍 Analysis:</strong> Multi-country data with regional trend
+            variations
+          </div>
+          <div class="confidence-bar">
+            <div class="confidence-fill" style="width: 90%"></div>
+          </div>
+          <button
+            class="btn"
+            onclick="
+              alert(
+                '🚀 Regional forecasting available!\\n\\nYour data includes:\\n• 4 different countries\\n• Regional performance trends\\n• Market-specific seasonality\\n• Global vs local patterns',
+              )
+            "
+          >
+            🚀 Generate Regional Forecasts
+          </button>
+        </div>
+
+        <div class="question-card">
+          <div class="question-title">
+            📅 What is the daily revenue trend for the last 3 months?
+          </div>
+          <div style="color: #666; margin-bottom: 15px">
+            📅 Retail POS Analytics • <span class="status-badge">Ready</span> •
+            🎯 Confidence: 75%
+          </div>
+          <div class="prediction-text">
+            "Generate daily sales forecasts with seasonality"
+          </div>
+          <div style="margin: 10px 0">
+            <strong>🤖 Recommended Models:</strong> SARIMA + Prophet<br />
+            <strong>📅 Frequency:</strong> Daily<br />
+            <strong>🔍 Analysis:</strong> High-frequency daily patterns with
+            weekend effects
+          </div>
+          <div class="confidence-bar">
+            <div class="confidence-fill" style="width: 75%"></div>
+          </div>
+          <button
+            class="btn"
+            onclick="
+              alert(
+                '🚀 Daily forecasting ready!\\n\\nHigh-frequency predictions:\\n• Daily revenue: ~$197K average\\n• Weekend vs weekday patterns\\n• Holiday seasonality\\n• Short-term volatility modeling',
+              )
+            "
+          >
+            🚀 Generate Daily Forecasts
+          </button>
+        </div>
+
+        <div class="question-card" style="opacity: 0.7">
+          <div class="question-title">
+            🔄 How do product returns correlate with sales volume?
+          </div>
+          <div style="color: #666; margin-bottom: 15px">
+            📅 Retail POS Analytics •
+            <span
+              style="
+                background: #fff3cd;
+                color: #856404;
+                padding: 4px 12px;
+                border-radius: 20px;
+                font-size: 0.8rem;
+              "
+              >Not Suitable</span
+            >
+            • 🎯 Confidence: 0%
+          </div>
+          <div
+            style="
+              background: #f8d7da;
+              color: #721c24;
+              padding: 15px;
+              border-radius: 6px;
+              margin: 10px 0;
+            "
+          >
+            ❌ This question lacks temporal elements needed for time-series
+            prediction. It's better suited for correlation analysis.
+          </div>
+          <div style="margin: 10px 0">
+            <strong>💡 Suggestion:</strong> Rephrase as "How will product return
+            rates trend over time?" for prediction suitability.
+          </div>
+        </div>
+
+        <div
+          style="
+            margin-top: 40px;
+            padding: 20px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            border-left: 4px solid #1976d2;
+          "
+        >
+          <h3>🎉 Next Steps</h3>
+          <ol style="margin: 15px 0; padding-left: 20px">
+            <li>
+              <strong>Login to KDAPT:</strong> Use the credentials above to
+              access the main KDAPT interface
+            </li>
+            <li>
+              <strong>Connect Database:</strong> Your retail database is ready
+              at <code>client_retail</code> schema
+            </li>
+            <li>
+              <strong>Generate Questions:</strong> Use Wren-UI to create more
+              analytics questions
+            </li>
+            <li>
+              <strong>Run Predictions:</strong> Our system will automatically
+              detect and suggest predictions
+            </li>
+            <li>
+              <strong>View Results:</strong> Access interactive forecasts and
+              model comparisons
+            </li>
+          </ol>
+
+          <div
+            style="
+              margin-top: 20px;
+              padding: 15px;
+              background: white;
+              border-radius: 6px;
+            "
+          >
+            <strong>📊 Your Data Summary:</strong><br />
+            • <strong>Date Range:</strong> January 2023 to August 2024<br />
+            • <strong>Records:</strong> 30,000 POS transactions<br />
+            • <strong>SKUs:</strong> 731 unique products<br />
+            • <strong>Countries:</strong> 4 markets<br />
+            • <strong>Revenue:</strong> $47,574,395.84 total<br />
+            • <strong>Channels:</strong> Web Sales, Store locations
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

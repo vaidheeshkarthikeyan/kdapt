@@ -1,0 +1,11 @@
+.ant-tag--geekblue {
+  color: var(--geekblue-6);
+  background: var(--geekblue-1);
+  border-color: var(--geekblue-6);
+}
+
+.ant-tag--citrus {
+  color: var(--citrus-6);
+  background: var(--citrus-1);
+  border-color: var(--citrus-6);
+}
