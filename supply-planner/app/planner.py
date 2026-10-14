@@ -53,6 +53,7 @@ class PlanResult:
     run_id: int
     sku_count: int
     seconds: float
+    timings: dict
     status_counts: dict
     flag_counts: dict
 
@@ -68,10 +69,16 @@ def load_inputs(conn) -> dict[str, pd.DataFrame]:
                            i.carton_quantity, i.launch_date, g.code AS group_code, g.name AS group_name
                     FROM sage.stock_item i JOIN sage.product_group g USING (product_group_id)
                     ORDER BY i.item_id""",
-        "sales": """SELECT l.item_id, date_trunc('week', o.document_date)::date AS week_start,
-                           sum(l.quantity_ordered)::float AS units
-                    FROM sage.sop_order_line l JOIN sage.sop_order o USING (sop_order_id)
-                    WHERE l.line_status = 'Despatched' GROUP BY 1, 2""",
+        # one row per SKU: week offsets from the first sales week + units (compact over a slow link)
+        "sales": """WITH s AS (SELECT l.item_id, date_trunc('week', o.document_date)::date AS wk,
+                                      sum(l.quantity_ordered)::int AS units
+                               FROM sage.sop_order_line l JOIN sage.sop_order o USING (sop_order_id)
+                               WHERE l.line_status = 'Despatched' GROUP BY 1, 2),
+                         f AS (SELECT min(wk) AS first_wk FROM s)
+                    SELECT s.item_id, f.first_wk AS first_week,
+                           array_agg((s.wk - f.first_wk) / 7 ORDER BY s.wk) AS week_offsets,
+                           array_agg(s.units ORDER BY s.wk) AS units
+                    FROM s, f GROUP BY s.item_id, f.first_wk""",
         "committed": """SELECT item_id, date_trunc('week', promised_delivery_date)::date AS week_start,
                                sum(quantity_ordered - quantity_despatched)::float AS units
                         FROM sage.sop_order_line WHERE line_status = 'Open' GROUP BY 1, 2""",
@@ -91,10 +98,28 @@ def load_inputs(conn) -> dict[str, pd.DataFrame]:
                             FROM sage.stock_item_supplier s""",
         "suppliers": """SELECT supplier_id, supplier_account_number, supplier_name, country,
                                monthly_capacity_units FROM sage.pl_supplier_account""",
-        "receipts": """SELECT o.supplier_id, r.receipt_date, l.promised_arrival_date,
+        # factory delivery performance, aggregated in the database (raw receipts are ~2 MB over a
+        # slow link). Lateness = receipt date - promised arrival - 2 days port-to-DC haulage.
+        "supplier_perf": """
+            WITH p AS (SELECT
+                         max(parameter_value) FILTER (WHERE parameter_name = 'on_time_tolerance_days') AS tol,
+                         to_date(max(parameter_value) FILTER (WHERE parameter_name = 'as_of_date_yyyymmdd')
+                                 ::int::text, 'YYYYMMDD') AS as_of
+                       FROM kdapt_plan.planning_parameter),
+                 r AS (SELECT o.supplier_id, (r.receipt_date - l.promised_arrival_date) - 2 AS late_days,
+                              p.as_of - r.receipt_date AS age_days, p.tol,
                               r.quantity_received::float AS qty, r.quantity_rejected::float AS rejected
                        FROM sage.pop_receipt r JOIN sage.pop_order_line l USING (pop_order_line_id)
-                       JOIN sage.pop_order o USING (pop_order_id)""",
+                       JOIN sage.pop_order o USING (pop_order_id), p)
+            SELECT supplier_id,
+                   100.0 * avg((late_days <= tol)::int) FILTER (WHERE age_days <= 365)                  AS on_time_pct_12m,
+                   100.0 * avg((late_days <= tol)::int) FILTER (WHERE age_days <= 182)                  AS on_time_pct_recent_26w,
+                   100.0 * avg((late_days <= tol)::int) FILTER (WHERE age_days > 182 AND age_days <= 547) AS on_time_pct_prior,
+                   count(*) FILTER (WHERE age_days <= 182)                                               AS recent_receipts,
+                   avg(late_days) FILTER (WHERE age_days <= 365 AND late_days > tol)                    AS avg_days_late_when_late,
+                   100.0 * sum(rejected) FILTER (WHERE age_days <= 365)
+                         / nullif(sum(qty) FILTER (WHERE age_days <= 365), 0)                            AS reject_rate_pct_12m
+            FROM r GROUP BY supplier_id""",
         "shipments": """SELECT shipment_id, container_number, vessel_name, supplier_id, shipment_status,
                                original_eta, current_eta, delay_days, delay_reason
                         FROM sage.pop_shipment WHERE shipment_status <> 'Delivered'""",
@@ -105,10 +130,24 @@ def load_inputs(conn) -> dict[str, pd.DataFrame]:
         "material_price": """SELECT p.material_id, rm.name AS material_name, p.price_month, p.price_index::float AS idx
                              FROM sage.raw_material_price p JOIN sage.raw_material rm USING (material_id)""",
     }
-    out = {}
-    for k, sql in q.items():
-        out[k] = pd.read_sql_query(sql, conn)
+    cols = [f"(SELECT coalesce(json_agg(t), '[]'::json) FROM ({sql}) t) AS \"{k}\"" for k, sql in q.items()]
+    with conn.cursor() as cur:
+        cur.execute("SELECT " + ", ".join(cols))
+        row = dict(zip([d[0] for d in cur.description], cur.fetchone()))
+    out = {k: pd.DataFrame(v) for k, v in row.items()}
+    for frame, columns in DATE_COLUMNS.items():
+        for c in columns:
+            if c in out[frame]:
+                out[frame][c] = pd.to_datetime(out[frame][c]).dt.date
     return out
+
+
+# JSON carries dates as strings; these input columns are used as datetime.date
+DATE_COLUMNS = {
+    "items": ["launch_date"], "sales": ["first_week"], "committed": ["week_start"],
+    "open_po": ["expected_arrival_date", "promised_arrival_date"],
+    "shipments": ["original_eta", "current_eta"], "material_price": ["price_month"],
+}
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -195,7 +234,9 @@ def backtest_wape(Y, hist_weeks, groups, active_from) -> np.ndarray:
 # ─────────────────────────────────────────────────────────────────────────────
 def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
     t0 = time.time()
+    timings = {}
     inp = load_inputs(conn)
+    timings["load_inputs"] = round(time.time() - t0, 1)
     P = dict(zip(inp["params"].parameter_name, inp["params"].parameter_value.astype(float)))
     as_of = dt.datetime.strptime(str(int(P.get("as_of_date_yyyymmdd", int(dt.date.today().strftime("%Y%m%d"))))),
                                  "%Y%m%d").date()
@@ -212,14 +253,13 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
 
     # weekly history matrix (complete weeks only)
     sales = inp["sales"]
-    sales = sales[sales.week_start < cur_week]
-    first = sales.week_start.min()
+    first = sales.first_week.iloc[0]
     hist_weeks = list(pd.date_range(first, cur_week - dt.timedelta(days=7), freq="7D").date)
-    wk_of = {w: k for k, w in enumerate(hist_weeks)}
     Y = np.zeros((n, len(hist_weeks)))
     for r in sales.itertuples(index=False):
-        if r.week_start in wk_of:
-            Y[idx_of[r.item_id], wk_of[r.week_start]] += r.units
+        offs = np.asarray(r.week_offsets, dtype=int)
+        keep = offs < len(hist_weeks)  # complete weeks only (drop the current partial week)
+        Y[idx_of[r.item_id], offs[keep]] = np.asarray(r.units, dtype=float)[keep]
     launch_w = np.array([max(0, (monday(d) - first).days // 7) for d in items.launch_date])
     fut_weeks = [cur_week + dt.timedelta(days=7 * i) for i in range(H)]
 
@@ -278,23 +318,9 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
     earliest_new_arrival_w = np.ceil(min_lt_w).astype(int)
 
     # ── supplier performance ────────────────────────────────────────────────
-    rc = inp["receipts"].copy()
-    tol = P["on_time_tolerance_days"]
-    rc["late_days"] = (pd.to_datetime(rc.receipt_date) - pd.to_datetime(rc.promised_arrival_date)).dt.days - 2
-    rc["on_time"] = rc.late_days <= tol
-    rc_age = (pd.Timestamp(as_of) - pd.to_datetime(rc.receipt_date)).dt.days
-    last12 = rc[rc_age <= 365]
-    # 26 weeks: a 13-week window holds only ~13 sailings, too noisy to call a trend
-    recent = rc[rc_age <= 182]
-    prior = rc[(rc_age > 182) & (rc_age <= 547)]
+    # recent = 26 weeks vs the prior year: a 13-week window holds only ~13 sailings, too noisy for a trend
     sup = inp["suppliers"].set_index("supplier_id")
-    perf = pd.DataFrame(index=sup.index)
-    perf["on_time_pct_12m"] = last12.groupby("supplier_id").on_time.mean() * 100
-    perf["on_time_pct_recent_26w"] = recent.groupby("supplier_id").on_time.mean() * 100
-    perf["on_time_pct_prior"] = prior.groupby("supplier_id").on_time.mean() * 100
-    perf["recent_receipts"] = recent.groupby("supplier_id").size()
-    perf["avg_days_late_when_late"] = last12[~last12.on_time].groupby("supplier_id").late_days.mean()
-    perf["reject_rate_pct_12m"] = last12.groupby("supplier_id").rejected.sum() / last12.groupby("supplier_id").qty.sum() * 100
+    perf = inp["supplier_perf"].set_index("supplier_id").reindex(sup.index).astype(float)
     perf = perf.fillna({"on_time_pct_12m": 85, "on_time_pct_recent_26w": 85, "on_time_pct_prior": 85,
                         "avg_days_late_when_late": 0, "reject_rate_pct_12m": 1.5})
     perf["blended_on_time"] = 0.5 * perf.on_time_pct_recent_26w + 0.5 * perf.on_time_pct_12m
@@ -549,9 +575,12 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
         "rank": "score_rank"}).round(3)
 
     params_snapshot = {k: v for k, v in P.items()}
+    timings["compute"] = round(time.time() - t0 - timings["load_inputs"], 1)
+    t_write = time.time()
     write_outputs(conn, dict(
         sales_history_weekly=hist_df, demand_forecast=fc_df, projected_stock=proj_df, sku_plan=sku_plan,
         order_recommendation=rec_df, supplier_option_score=opt_df, supplier_scorecard=scorecard, risk_flag=flag_df))
+    timings["write_outputs"] = round(time.time() - t_write, 1)
     secs = round(time.time() - t0, 1)
     cur = conn.cursor()
     cur.execute("""INSERT INTO kdapt_plan.planning_run (run_at, as_of_date, triggered_by, sku_count, seconds,
@@ -561,7 +590,7 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
                  json.dumps(flag_df.flag_type.value_counts().to_dict() if len(flag_df) else {})))
     run_id = cur.fetchone()[0]
     conn.commit()
-    return PlanResult(run_id, n, secs, pd.Series(status).value_counts().to_dict(),
+    return PlanResult(run_id, n, secs, timings, pd.Series(status).value_counts().to_dict(),
                       flag_df.flag_type.value_counts().to_dict() if len(flag_df) else {})
 
 
@@ -629,13 +658,28 @@ def ensure_run_table(cur):
         status_counts jsonb NOT NULL, flag_counts jsonb NOT NULL)""")
 
 
+def _history_unchanged(cur, hist: pd.DataFrame) -> bool:
+    """True when kdapt_plan.sales_history_weekly already holds exactly this history."""
+    cur.execute("SELECT to_regclass('kdapt_plan.sales_history_weekly') IS NOT NULL")
+    if not cur.fetchone()[0]:
+        return False
+    cur.execute("SELECT count(*), coalesce(sum(units), 0), max(week_start) FROM kdapt_plan.sales_history_weekly")
+    n, total, last = cur.fetchone()
+    return (n == len(hist) and abs(float(total) - float(hist.units.sum())) < 0.5
+            and last == (max(hist.week_start) if len(hist) else None))
+
+
 def write_outputs(conn, frames: dict[str, pd.DataFrame]):
+    """Rebuild the output tables: one DDL batch, then one COPY per table (the link is high-latency)."""
     cur = conn.cursor()
     ensure_run_table(cur)
-    for name, ddl in OUTPUT_DDL.items():
+    names = list(OUTPUT_DDL)
+    if _history_unchanged(cur, frames["sales_history_weekly"]):
+        names.remove("sales_history_weekly")  # parameter-only re-plans skip the 100k+ row rewrite
+    cur.execute("; ".join(f"DROP TABLE IF EXISTS kdapt_plan.{name} CASCADE; "
+                          f"CREATE TABLE kdapt_plan.{name} ({OUTPUT_DDL[name]})" for name in names))
+    for name in names:
         df = frames[name]
-        cur.execute(f"DROP TABLE IF EXISTS kdapt_plan.{name} CASCADE")
-        cur.execute(f"CREATE TABLE kdapt_plan.{name} ({ddl})")
         if len(df):
             for c in df.columns:
                 if df[c].dtype == object and df[c].map(lambda v: isinstance(v, (float, np.floating)) and np.isnan(v)).any():

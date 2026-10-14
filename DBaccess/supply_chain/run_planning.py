@@ -36,7 +36,7 @@ def main() -> int:
         raise
     finally:
         conn.close()
-    print(f"Planning run {result.run_id}: {result.sku_count} SKUs in {result.seconds}s")
+    print(f"Planning run {result.run_id}: {result.sku_count} SKUs in {result.seconds}s {result.timings}")
     print(f"  SKU status : {result.status_counts}")
     print(f"  Risk flags : {result.flag_counts}")
     return 0
