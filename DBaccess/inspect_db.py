@@ -27,6 +27,24 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 
 
+def _load_local_env() -> None:
+    """Load KEY=VALUE lines from the repo-root .env (gitignored) so DB
+    credentials need not be typed per shell. Variables already set in the
+    environment win."""
+    env_file = Path(__file__).resolve().parent.parent / ".env"
+    if not env_file.exists():
+        return
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+_load_local_env()
+
+
 DB_CONFIG = {
     "host":     os.getenv("DB_HOST",     "192.168.3.251"),
     "port":     int(os.getenv("DB_PORT", "7432")),
