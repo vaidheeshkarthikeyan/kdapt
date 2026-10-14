@@ -9,6 +9,7 @@ import { Path } from '@/utils/enum';
 import FundViewOutlined from '@ant-design/icons/FundViewOutlined';
 import FileTextOutlined from '@ant-design/icons/FileTextOutlined';
 import ApartmentOutlined from '@ant-design/icons/ApartmentOutlined';
+import DeploymentUnitOutlined from '@ant-design/icons/DeploymentUnitOutlined';
 import SidebarTree, {
   StyledTreeNodeLink,
   useSidebarTreeState,
@@ -173,6 +174,8 @@ export default function Home(props: Props) {
     process.env.NEXT_PUBLIC_FULL_REPORTS_PAGE_ENABLED === 'true';
   const drillDownsEnabled =
     process.env.NEXT_PUBLIC_DRILL_DOWNS_PAGE_ENABLED === 'true';
+  const supplyChainEnabled =
+    process.env.NEXT_PUBLIC_SUPPLY_CHAIN_ENABLED === 'true';
 
   if (collapsed) {
     return (
@@ -186,6 +189,17 @@ export default function Home(props: Props) {
             <FundViewOutlined />
           </RailLink>
         </Tooltip>
+        {supplyChainEnabled && (
+          <Tooltip title="Supply Chain" placement="right">
+            <RailLink
+              href={Path.HomeSupplyChain}
+              $active={router.pathname === Path.HomeSupplyChain}
+              aria-label="Supply Chain"
+            >
+              <DeploymentUnitOutlined />
+            </RailLink>
+          </Tooltip>
+        )}
         {dashReportsEnabled && (
           <Tooltip title="Dash Reports" placement="right">
             <RailLink
@@ -234,6 +248,17 @@ export default function Home(props: Props) {
         <FundViewOutlined className="mr-2" />
         <span className="text-medium">Dashboard</span>
       </StyledTreeNodeLink>
+      {supplyChainEnabled && (
+        <StyledTreeNodeLink
+          className={clsx({
+            'adm-treeNode--selected': router.pathname === Path.HomeSupplyChain,
+          })}
+          href={Path.HomeSupplyChain}
+        >
+          <DeploymentUnitOutlined className="mr-2" />
+          <span className="text-medium">Supply Chain</span>
+        </StyledTreeNodeLink>
+      )}
       {(dashReportsEnabled || fullReportsEnabled || drillDownsEnabled) && (
         <>
           <ReportsHeader>
@@ -243,8 +268,7 @@ export default function Home(props: Props) {
           {dashReportsEnabled && (
             <ChildTreeNodeLink
               className={clsx({
-                'adm-treeNode--selected':
-                  router.pathname === Path.HomeReports,
+                'adm-treeNode--selected': router.pathname === Path.HomeReports,
               })}
               href={Path.HomeReports}
             >

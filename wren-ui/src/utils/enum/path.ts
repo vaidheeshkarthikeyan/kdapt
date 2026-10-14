@@ -4,6 +4,7 @@ export enum Path {
   HomeReports = '/home/reports',
   HomeFullReports = '/home/full-reports',
   HomeDrillDowns = '/home/drill-downs',
+  HomeSupplyChain = '/home/supply-chain',
   Thread = '/home/[id]',
   Modeling = '/modeling',
   Onboarding = '/setup',

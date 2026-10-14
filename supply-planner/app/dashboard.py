@@ -80,14 +80,15 @@ BY_GROUP = """
 DEMAND_OUTLOOK = """
     WITH f AS (
         SELECT p.product_group, d.week_start, sum(d.forecast_units) AS forecast_units,
-               sum(d.lower_80_units) AS lower_80_units, sum(d.upper_80_units) AS upper_80_units
+               -- SKU errors are not perfectly correlated: combine the range half-widths in quadrature
+               sum((d.upper_80_units - d.forecast_units) ^ 2) AS halfwidth_sq
         FROM kdapt_plan.demand_forecast d JOIN kdapt_plan.sku_plan p USING (item_id)
         GROUP BY 1, 2),
     ly AS (
         SELECT p.product_group, (h.week_start + 364) AS week_start, sum(h.units) AS last_year_units
         FROM kdapt_plan.sales_history_weekly h JOIN kdapt_plan.sku_plan p USING (item_id)
         GROUP BY 1, 2)
-    SELECT f.product_group, f.week_start, f.forecast_units, f.lower_80_units, f.upper_80_units,
+    SELECT f.product_group, f.week_start, f.forecast_units, f.halfwidth_sq,
            coalesce(ly.last_year_units, 0) AS last_year_units
     FROM f LEFT JOIN ly USING (product_group, week_start)
     ORDER BY 1, 2"""
@@ -249,7 +250,8 @@ def _json_select(conn, sections: dict[str, tuple[str, bool]], params=None) -> di
         agg = "row_to_json(t)" if single else "coalesce(json_agg(t), '[]'::json)"
         cols.append(f'(SELECT {agg} FROM ({sql}) t) AS "{name}"')
     with conn.cursor() as cur:
-        cur.execute("SELECT " + ", ".join(cols), params or {})
+        # no params -> no %-interpolation, so a literal % in the SQL stays harmless
+        cur.execute("SELECT " + ", ".join(cols), params) if params else cur.execute("SELECT " + ", ".join(cols))
         return dict(zip([d[0] for d in cur.description], cur.fetchone()))
 
 

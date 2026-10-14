@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { AppProps } from 'next/app';
 import Head from 'next/head';
 import { Inter } from 'next/font/google';
@@ -44,6 +45,13 @@ function ThemedConfigProvider({ children }: { children: React.ReactNode }) {
 }
 
 function App({ Component, pageProps }: AppProps) {
+  // Portals (drawers, modals, dropdowns, messages) mount on <body>, outside
+  // <main>, so the --font-inter variable must be defined there too —
+  // otherwise the theme's font stack is invalid and they render in serif.
+  useEffect(() => {
+    document.body.classList.add(inter.variable);
+  }, []);
+
   return (
     <>
       <Head>

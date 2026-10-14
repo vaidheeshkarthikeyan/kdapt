@@ -314,7 +314,7 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
     stockout = closing < 0
     first_below = np.where(below_ss.any(axis=1), below_ss.argmax(axis=1), -1)
     first_out = np.where(stockout.any(axis=1), stockout.argmax(axis=1), -1)
-    shortage_units = np.where(stockout.any(axis=1), -np.minimum(closing, 0).max(axis=1), 0)
+    shortage_units = np.maximum(0, -closing.min(axis=1))  # deepest projected backorder
     earliest_new_arrival_w = np.ceil(min_lt_w).astype(int)
 
     # ── supplier performance ────────────────────────────────────────────────
@@ -390,6 +390,7 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
         a = alt.loc[iid] if iid in alt.index else None
         recs.append(dict(
             item_id=iid, recommended_qty=qty, need_by_date=need_by, order_by_date=order_by,
+            days_until_order_by=(order_by - as_of).days,
             urgency=urgency, recommended_supplier_id=int(b.supplier_id),
             preferred_supplier_id=int(pref_sup.get(iid, b.supplier_id)),
             switch_from_preferred=bool(int(pref_sup.get(iid, b.supplier_id)) != int(b.supplier_id)),
@@ -433,6 +434,7 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
         sage_reorder_level=stock.sage_reorder_level.to_numpy().astype(int),
         lead_time_weeks=lt_w.round(1),
         first_below_safety_week=[wk(i) for i in first_below], projected_stockout_week=[wk(i) for i in first_out],
+        weeks_until_stockout=pd.array([int(i) if i >= 0 else None for i in first_out], dtype="Int64"),
         max_shortage_units=shortage_units.round(0).astype(int),
         next_inbound_eta=next_eta, plan_status=status,
         forecast_wape_pct=np.round(wape * 100, 1),
@@ -616,11 +618,13 @@ OUTPUT_DDL = {
         forecast_horizon_total numeric(12,0) NOT NULL, weeks_of_cover numeric(8,1) NOT NULL,
         weeks_of_cover_on_hand numeric(8,1) NOT NULL, safety_stock_units integer NOT NULL,
         reorder_point_units integer NOT NULL, sage_reorder_level integer NOT NULL, lead_time_weeks numeric(6,1) NOT NULL,
-        first_below_safety_week date, projected_stockout_week date, max_shortage_units integer NOT NULL,
+        first_below_safety_week date, projected_stockout_week date, weeks_until_stockout integer,
+        max_shortage_units integer NOT NULL,
         next_inbound_eta date, plan_status varchar(20) NOT NULL, forecast_wape_pct numeric(8,1),
         sage_reorder_would_trigger boolean NOT NULL""",
     "order_recommendation": """item_id integer PRIMARY KEY REFERENCES sage.stock_item(item_id), recommended_qty integer NOT NULL,
-        need_by_date date NOT NULL, order_by_date date NOT NULL, urgency varchar(25) NOT NULL,
+        need_by_date date NOT NULL, order_by_date date NOT NULL, days_until_order_by integer NOT NULL,
+        urgency varchar(25) NOT NULL,
         recommended_supplier_id integer NOT NULL REFERENCES sage.pl_supplier_account(supplier_id),
         preferred_supplier_id integer NOT NULL REFERENCES sage.pl_supplier_account(supplier_id),
         switch_from_preferred boolean NOT NULL, unit_price_gbp numeric(10,2) NOT NULL,
