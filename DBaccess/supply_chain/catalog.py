@@ -162,7 +162,6 @@ PLANNING_PARAMETERS = [
     ("planning_horizon_weeks", 26, "weeks", "How far ahead demand is forecast and stock projected."),
     ("order_cover_weeks", 8, "weeks", "Weeks of forecast demand a new order should cover after it lands."),
     ("excess_cover_weeks", 26, "weeks", "Weeks of supply above which a SKU is flagged as excess stock."),
-    ("low_cover_weeks", 4, "weeks", "Weeks of supply below which a SKU is flagged at risk."),
     ("late_shipment_days", 7, "days", "Shipment delay (days past original ETA) that raises a red flag."),
     ("on_time_tolerance_days", 3, "days", "Receipts within this many days of the promised date count as on time."),
     ("supplier_decline_points", 15, "pct points", "Drop in recent on-time % vs the prior year that flags a supplier."),

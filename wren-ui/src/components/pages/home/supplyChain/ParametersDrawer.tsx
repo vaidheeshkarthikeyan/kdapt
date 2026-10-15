@@ -38,7 +38,6 @@ const GROUPS: { title: string; names: string[] }[] = [
   {
     title: 'Red-flag thresholds',
     names: [
-      'low_cover_weeks',
       'excess_cover_weeks',
       'late_shipment_days',
       'on_time_tolerance_days',
