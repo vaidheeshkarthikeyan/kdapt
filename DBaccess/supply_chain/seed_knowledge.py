@@ -36,6 +36,27 @@ INSTRUCTIONS = [
 ]
 
 SQL_PAIRS = [
+    ("Which at-risk products would the Sage reorder level have missed?",
+     """SELECT item_code, item_name, product_group, plan_status, on_hand_units, sage_reorder_level,
+       reorder_point_units, projected_stockout_week, max_shortage_units
+FROM kdapt_plan_sku_plan
+WHERE plan_status IN ('Critical', 'At Risk') AND sage_reorder_would_trigger = false
+ORDER BY projected_stockout_week, max_shortage_units DESC"""),
+    ("How much stock is in transit by factory?",
+     """SELECT s.supplier_name AS factory, COUNT(DISTINCT l.shipment_id) AS containers,
+       SUM(l.quantity_ordered - l.quantity_received) AS units_in_transit,
+       SUM((l.quantity_ordered - l.quantity_received) * l.unit_buying_price_gbp) AS value_in_transit_gbp
+FROM sage_pop_order_line l
+JOIN sage_pop_order o ON o.pop_order_id = l.pop_order_id
+JOIN sage_pl_supplier_account s ON s.supplier_id = o.supplier_id
+WHERE l.line_status IN ('Shipped', 'At Port')
+GROUP BY s.supplier_name
+ORDER BY value_in_transit_gbp DESC"""),
+    ("What planning parameters and business rules are we using?",
+     """SELECT parameter_name, parameter_value, unit, description
+FROM kdapt_plan_planning_parameter
+WHERE parameter_name <> 'as_of_date_yyyymmdd'
+ORDER BY parameter_name"""),
     ("Which SKUs will run out of stock in the next 4 weeks?",
      """SELECT item_code, item_name, product_group, plan_status, on_hand_units, in_transit_units, on_order_units,
        projected_stockout_week, weeks_until_stockout, max_shortage_units, next_inbound_eta
