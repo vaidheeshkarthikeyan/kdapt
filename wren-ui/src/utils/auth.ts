@@ -46,6 +46,30 @@ export const setActiveModelSetId = (id: number | null): void => {
   window.localStorage.setItem(ACTIVE_MODEL_SET_KEY, String(id));
 };
 
+export const getStoredTokenExpiry = (): number | null => {
+  if (!isBrowser()) return null;
+  const expiresAt = window.localStorage.getItem(TOKEN_EXPIRY_KEY);
+  const time = expiresAt ? new Date(expiresAt).getTime() : NaN;
+  return Number.isNaN(time) ? null : time;
+};
+
 export const isAuthRequired = (): boolean => {
   return process.env.NEXT_PUBLIC_AUTH_REQUIRED === 'true';
+};
+
+// Self sign-up is closed by default when auth is on (admins invite users);
+// set NEXT_PUBLIC_ALLOW_SIGNUP=true to show the signup page.
+export const isSelfSignupAllowed = (): boolean => {
+  return process.env.NEXT_PUBLIC_ALLOW_SIGNUP === 'true';
+};
+
+// Session expired or was revoked: drop the token and hard-navigate to the
+// login page (a full reload also clears any in-memory Apollo state).
+export const redirectToLogin = (): void => {
+  if (!isBrowser()) return;
+  clearStoredToken();
+  const { pathname, search } = window.location;
+  if (pathname.startsWith('/login')) return;
+  const from = encodeURIComponent(`${pathname}${search}`);
+  window.location.replace(`/login?from=${from}`);
 };

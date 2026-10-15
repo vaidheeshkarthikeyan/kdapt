@@ -4,10 +4,11 @@ import traceback
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.config import get_settings
 from app.database import SessionLocal, init_db
+from app.email_policy import is_email_allowed, normalize_email
 from app.models import User
 from app.routers import auth, users
 from app.security import hash_password
@@ -65,18 +66,31 @@ async def healthz():
 async def on_startup():
     await init_db()
 
+    logger.info(
+        "Email domains allowed: %s; self sign-up: %s",
+        ", ".join(_settings.allowed_domains) or "any",
+        "enabled" if _settings.allow_self_signup else "disabled",
+    )
+
     if _settings.bootstrap_admin_email and _settings.bootstrap_admin_password:
+        email = normalize_email(_settings.bootstrap_admin_email)
+        if not is_email_allowed(email):
+            logger.error(
+                "Bootstrap admin %s is outside ALLOWED_EMAIL_DOMAINS — skipped",
+                email,
+            )
+            return
         async with SessionLocal() as db:
             existing = await db.scalar(
-                select(User).where(User.email == _settings.bootstrap_admin_email)
+                select(User).where(func.lower(User.email) == email)
             )
+            # Create-only: changing the password in .env later does not
+            # reset an existing account (use change-password instead).
             if existing is None:
-                logger.info(
-                    "Bootstrapping admin user %s", _settings.bootstrap_admin_email
-                )
+                logger.info("Bootstrapping admin user %s", email)
                 db.add(
                     User(
-                        email=_settings.bootstrap_admin_email,
+                        email=email,
                         password_hash=hash_password(_settings.bootstrap_admin_password),
                         full_name="Bootstrap Admin",
                         is_admin=True,

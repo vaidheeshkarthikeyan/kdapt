@@ -13,6 +13,7 @@ import {
   getActiveModelSetId,
   setActiveModelSetId as persistActive,
 } from '@/utils/auth';
+import { useAuth } from '@/contexts/AuthContext';
 
 export interface ModelSetSummary {
   id: number;
@@ -66,10 +67,15 @@ const SET_ACTIVE = gql`
 export function ModelSetProvider({ children }: { children: ReactNode }) {
   const client = useApolloClient();
   const router = useRouter();
-  const [activeId, setActiveId] = useState<number | null>(getActiveModelSetId());
+  const [activeId, setActiveId] = useState<number | null>(
+    getActiveModelSetId(),
+  );
+
+  const { user, authRequired } = useAuth();
 
   const { data, loading, refetch } = useQuery(LIST_MODEL_SETS, {
     fetchPolicy: 'cache-and-network',
+    skip: authRequired && !user,
   });
 
   const [setActiveMutation] = useMutation(SET_ACTIVE);
@@ -136,7 +142,6 @@ export function ModelSetProvider({ children }: { children: ReactNode }) {
 
 export function useModelSet(): ModelSetContextValue {
   const ctx = useContext(ModelSetContext);
-  if (!ctx)
-    throw new Error('useModelSet must be used within ModelSetProvider');
+  if (!ctx) throw new Error('useModelSet must be used within ModelSetProvider');
   return ctx;
 }

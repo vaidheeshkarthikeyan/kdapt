@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Button, Tooltip } from 'antd';
@@ -6,6 +7,8 @@ import { Path } from '@/utils/enum';
 import SettingOutlined from '@ant-design/icons/SettingOutlined';
 import MenuFoldOutlined from '@ant-design/icons/MenuFoldOutlined';
 import MenuUnfoldOutlined from '@ant-design/icons/MenuUnfoldOutlined';
+import KeyOutlined from '@ant-design/icons/KeyOutlined';
+import ChangePasswordModal from '@/components/auth/ChangePasswordModal';
 import Home, { Props as HomeSidebarProps } from './Home';
 import Modeling, { Props as ModelingSidebarProps } from './Modeling';
 import Knowledge from './Knowledge';
@@ -181,6 +184,7 @@ export default function Sidebar(props: Props) {
   const { onOpenSettings, onToggleCollapse, collapsed = false } = props;
   const router = useRouter();
   const { user, authRequired, logout } = useAuth();
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
 
   const onSettingsClick = (event) => {
     onOpenSettings && onOpenSettings();
@@ -225,6 +229,17 @@ export default function Sidebar(props: Props) {
               </IconButton>
             </Tooltip>
             {authRequired && user && (
+              <Tooltip title="Change password" placement="right">
+                <IconButton
+                  type="text"
+                  onClick={() => setChangePasswordOpen(true)}
+                  aria-label="Change password"
+                >
+                  <KeyOutlined />
+                </IconButton>
+              </Tooltip>
+            )}
+            {authRequired && user && (
               <Tooltip title={`Sign out ${user.email}`} placement="right">
                 <IconButton
                   type="text"
@@ -262,8 +277,20 @@ export default function Sidebar(props: Props) {
               Settings
             </StyledButton>
             {authRequired && user && (
+              <StyledButton
+                type="text"
+                block
+                onClick={() => setChangePasswordOpen(true)}
+              >
+                <KeyOutlined className="text-md" />
+                Change password
+              </StyledButton>
+            )}
+            {authRequired && user && (
               <StyledButton type="text" block onClick={onLogoutClick}>
-                <span className="mr-2" style={{ fontSize: 16 }}>↩</span>
+                <span className="mr-2" style={{ fontSize: 16 }}>
+                  ↩
+                </span>
                 Sign out ({user.email})
               </StyledButton>
             )}
@@ -289,6 +316,10 @@ export default function Sidebar(props: Props) {
           </>
         )}
       </FooterWrapper>
+      <ChangePasswordModal
+        visible={changePasswordOpen}
+        onClose={() => setChangePasswordOpen(false)}
+      />
     </Layout>
   );
 }

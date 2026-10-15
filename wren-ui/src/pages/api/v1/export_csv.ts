@@ -1,3 +1,4 @@
+import { withAuth } from '@server/utils/requestAuth';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { components } from '@/common';
 import { getLogger } from '@server/utils';
@@ -22,10 +23,7 @@ const formatCSVCell = (v: any) => {
   return String(v);
 };
 
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse,
-) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   const startTime = Date.now();
   let project;
   try {
@@ -109,3 +107,5 @@ export default async function handler(
     });
   }
 }
+
+export default withAuth(handler);

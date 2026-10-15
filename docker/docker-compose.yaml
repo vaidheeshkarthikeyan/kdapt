@@ -26,9 +26,11 @@ services:
     expose:
       - ${WREN_ENGINE_PORT}
       - ${WREN_ENGINE_SQL_PORT}
+    # Internal services publish to INTERNAL_BIND_ADDRESS (default loopback)
+    # so only wren-ui (port HOST_PORT) is reachable from other machines.
     ports:
-      - ${WREN_ENGINE_PORT}
-      - ${WREN_ENGINE_SQL_PORT}
+      - ${INTERNAL_BIND_ADDRESS:-127.0.0.1}::${WREN_ENGINE_PORT}
+      - ${INTERNAL_BIND_ADDRESS:-127.0.0.1}::${WREN_ENGINE_SQL_PORT}
     volumes:
       - data:/usr/src/app/etc
       - ${PROJECT_DIR}/data:/usr/src/app/data
@@ -81,7 +83,7 @@ services:
     expose:
       - ${WREN_AI_SERVICE_PORT}
     ports:
-      - ${AI_SERVICE_FORWARD_PORT}:${WREN_AI_SERVICE_PORT}
+      - ${INTERNAL_BIND_ADDRESS:-127.0.0.1}:${AI_SERVICE_FORWARD_PORT}:${WREN_AI_SERVICE_PORT}
     environment:
       # using PYTHONUNBUFFERED: 1 can fix this
       PYTHONUNBUFFERED: 1
@@ -192,10 +194,12 @@ services:
       KDAPT_AUTH_CORS_ORIGINS: ${KDAPT_AUTH_CORS_ORIGINS:-*}
       KDAPT_AUTH_BOOTSTRAP_ADMIN_EMAIL: ${KDAPT_AUTH_BOOTSTRAP_ADMIN_EMAIL:-}
       KDAPT_AUTH_BOOTSTRAP_ADMIN_PASSWORD: ${KDAPT_AUTH_BOOTSTRAP_ADMIN_PASSWORD:-}
+      ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-}
+      ALLOW_SELF_SIGNUP: ${ALLOW_SELF_SIGNUP:-false}
     expose:
       - "8090"
     ports:
-      - ${KDAPT_AUTH_FORWARD_PORT:-8090}:8090
+      - ${INTERNAL_BIND_ADDRESS:-127.0.0.1}:${KDAPT_AUTH_FORWARD_PORT:-8090}:8090
     networks:
       - wren
     depends_on:
@@ -223,6 +227,7 @@ services:
         NEXT_PUBLIC_DRILL_DOWNS_PAGE_ENABLED: "true"
         NEXT_PUBLIC_SUPPLY_CHAIN_ENABLED: "true"
         NEXT_PUBLIC_AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
+        NEXT_PUBLIC_ALLOW_SIGNUP: ${ALLOW_SELF_SIGNUP:-false}
         # Monetary "amount" columns render as fixed-decimal currency instead
         # of raw 6–8 decimal doubles. Symbol/decimals are a global default;
         # an explicit MDL/AI per-column classification overrides them.
@@ -302,6 +307,7 @@ services:
       AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
       JWT_SECRET: ${JWT_SECRET}
       NEXT_PUBLIC_AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
+      NEXT_PUBLIC_ALLOW_SIGNUP: ${ALLOW_SELF_SIGNUP:-false}
       NEXT_PUBLIC_KDAPT_AUTH_ENDPOINT: http://localhost:${KDAPT_AUTH_FORWARD_PORT:-8090}
     ports:
       # HOST_PORT is the port you want to expose to the host machine
@@ -332,7 +338,7 @@ services:
     environment:
       PROMPTS_DIR: /srv
     ports:
-      - ${PROMPT_EDIT_PORT:-8081}:8080
+      - ${INTERNAL_BIND_ADDRESS:-127.0.0.1}:${PROMPT_EDIT_PORT:-8081}:8080
     volumes:
       # Make prompts editable from the web UI (read-write)
       - ../prompts2:/srv:rw

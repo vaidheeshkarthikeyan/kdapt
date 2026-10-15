@@ -7,6 +7,7 @@ export class AuthResolver {
     this.login = this.login.bind(this);
     this.logout = this.logout.bind(this);
     this.me = this.me.bind(this);
+    this.changePassword = this.changePassword.bind(this);
   }
 
   public async signup(
@@ -24,6 +25,7 @@ export class AuthResolver {
     ctx: IContext,
   ) {
     const result = await ctx.authService.login(args.data);
+    getRequestScope()?.setSessionCookie?.(result.accessToken, result.expiresAt);
     return {
       accessToken: result.accessToken,
       expiresAt: result.expiresAt,
@@ -36,6 +38,20 @@ export class AuthResolver {
     if (scope?.bearerToken) {
       await ctx.authService.logout(scope.bearerToken);
     }
+    scope?.setSessionCookie?.(null);
+    return true;
+  }
+
+  public async changePassword(
+    _root: any,
+    args: { data: { currentPassword: string; newPassword: string } },
+    ctx: IContext,
+  ) {
+    const token = getRequestScope()?.bearerToken;
+    if (!token) {
+      throw new Error('Sign in to change your password');
+    }
+    await ctx.authService.changePassword(token, args.data);
     return true;
   }
 

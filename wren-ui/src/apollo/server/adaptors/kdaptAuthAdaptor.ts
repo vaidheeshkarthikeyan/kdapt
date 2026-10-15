@@ -32,8 +32,15 @@ export interface IKdaptAuthAdaptor {
     password: string;
     fullName?: string;
   }): Promise<KdaptAuthUser>;
-  login(input: { email: string; password: string }): Promise<KdaptAuthLoginResponse>;
+  login(input: {
+    email: string;
+    password: string;
+  }): Promise<KdaptAuthLoginResponse>;
   logout(token: string): Promise<void>;
+  changePassword(
+    token: string,
+    input: { currentPassword: string; newPassword: string },
+  ): Promise<void>;
   verify(token: string): Promise<KdaptAuthVerifyResponse>;
   me(token: string): Promise<KdaptAuthUser>;
   listUsers(adminToken: string): Promise<KdaptAuthUser[]>;
@@ -98,6 +105,20 @@ export class KdaptAuthAdaptor implements IKdaptAuthAdaptor {
     await this.client.post('/api/v1/auth/logout', null, {
       headers: this.bearer(token),
     });
+  }
+
+  public async changePassword(
+    token: string,
+    input: { currentPassword: string; newPassword: string },
+  ): Promise<void> {
+    await this.client.post(
+      '/api/v1/auth/change-password',
+      {
+        current_password: input.currentPassword,
+        new_password: input.newPassword,
+      },
+      { headers: this.bearer(token) },
+    );
   }
 
   public async verify(token: string): Promise<KdaptAuthVerifyResponse> {

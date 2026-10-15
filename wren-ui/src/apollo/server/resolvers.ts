@@ -21,6 +21,7 @@ import { UserResolver } from './resolvers/userResolver';
 import { ModelSetResolver } from './resolvers/modelSetResolver';
 import { DataSourceResolver } from './resolvers/dataSourceResolver';
 import { ModelSetSnapshotResolver } from './resolvers/modelSetSnapshotResolver';
+import { PUBLIC_OPERATIONS, requireAuthenticated } from './utils/requestScope';
 
 const projectResolver = new ProjectResolver();
 const modelResolver = new ModelResolver();
@@ -294,6 +295,7 @@ const resolvers = {
     signup: authResolver.signup,
     login: authResolver.login,
     logout: authResolver.logout,
+    changePassword: authResolver.changePassword,
     createModelSet: modelSetResolver.createModelSet,
     renameModelSet: modelSetResolver.renameModelSet,
     deleteModelSet: modelSetResolver.deleteModelSet,
@@ -338,5 +340,20 @@ const resolvers = {
   // Add ApiHistoryResponse nested resolvers
   ApiHistoryResponse: apiHistoryResolver.getApiHistoryNestedResolver(),
 };
+
+// AUTH_REQUIRED=true: every top-level Query/Mutation except the public auth
+// operations requires a signed-in user. Nested type resolvers only run under
+// a guarded root field, so they need no wrapping.
+const guardRootFields = (fields: Record<string, any>) => {
+  for (const [name, fn] of Object.entries(fields)) {
+    if (PUBLIC_OPERATIONS.has(name) || typeof fn !== 'function') continue;
+    fields[name] = (...args: any[]) => {
+      requireAuthenticated();
+      return fn(...args);
+    };
+  }
+};
+guardRootFields(resolvers.Query);
+guardRootFields(resolvers.Mutation);
 
 export default resolvers;

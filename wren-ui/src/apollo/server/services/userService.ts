@@ -5,6 +5,7 @@ import {
   IUserProjectRoleRepository,
   UserProjectRoleWithRoleName,
 } from '@server/repositories/userProjectRoleRepository';
+import { toAuthError } from '@server/services/authService';
 
 export interface UserWithRoles extends User {
   roles: { projectId: number; roleName: string }[];
@@ -67,7 +68,12 @@ export class UserService implements IUserService {
       isAdmin?: boolean;
     },
   ): Promise<User> {
-    const remote = await this.kdaptAuth.createUser(adminToken, input);
+    let remote;
+    try {
+      remote = await this.kdaptAuth.createUser(adminToken, input);
+    } catch (err: any) {
+      throw toAuthError(err, 'Failed to create user');
+    }
     return this.userRepository.upsertFromAuth({
       externalId: remote.id,
       email: remote.email,
@@ -109,7 +115,11 @@ export class UserService implements IUserService {
   public async deleteUser(adminToken: string, userId: number): Promise<void> {
     const local = await this.userRepository.findOneBy({ id: userId });
     if (!local) return;
-    await this.kdaptAuth.deleteUser(adminToken, local.externalId);
+    try {
+      await this.kdaptAuth.deleteUser(adminToken, local.externalId);
+    } catch (err: any) {
+      throw toAuthError(err, 'Failed to delete user');
+    }
     await this.userRepository.deleteOne(userId);
   }
 

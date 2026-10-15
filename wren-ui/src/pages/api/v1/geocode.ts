@@ -1,3 +1,4 @@
+import { withAuth } from '@server/utils/requestAuth';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 type GeocodePoint = { lat: number; lng: number };
@@ -125,10 +126,7 @@ const geocodeCity = async (
   return { point, metadata };
 };
 
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse,
-) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method Not Allowed' });
     return;
@@ -177,3 +175,5 @@ export default async function handler(
     countryBiasCodes: resolvedCountryBiasCodes,
   });
 }
+
+export default withAuth(handler);

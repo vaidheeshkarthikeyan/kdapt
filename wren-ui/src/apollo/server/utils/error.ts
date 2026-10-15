@@ -3,6 +3,9 @@ import { WrenService } from '../telemetry/telemetry';
 
 export enum GeneralErrorCodes {
   INTERNAL_SERVER_ERROR = 'INTERNAL_SERVER_ERROR',
+  // auth (AUTH_REQUIRED=true)
+  UNAUTHENTICATED = 'UNAUTHENTICATED',
+  FORBIDDEN = 'FORBIDDEN',
   // AI service errors
   NO_RELEVANT_DATA = 'NO_RELEVANT_DATA',
   NO_RELEVANT_SQL = 'NO_RELEVANT_SQL',
@@ -64,6 +67,8 @@ export enum GeneralErrorCodes {
 
 export const errorMessages = {
   [GeneralErrorCodes.INTERNAL_SERVER_ERROR]: 'Internal server error',
+  [GeneralErrorCodes.UNAUTHENTICATED]: 'Please sign in to continue',
+  [GeneralErrorCodes.FORBIDDEN]: 'You do not have permission for this action',
 
   // AI service errors
   [GeneralErrorCodes.NO_RELEVANT_DATA]:
@@ -132,6 +137,8 @@ export const errorMessages = {
 
 export const shortMessages = {
   [GeneralErrorCodes.INTERNAL_SERVER_ERROR]: 'Internal server error',
+  [GeneralErrorCodes.UNAUTHENTICATED]: 'Sign-in required',
+  [GeneralErrorCodes.FORBIDDEN]: 'Forbidden',
   [GeneralErrorCodes.NO_RELEVANT_DATA]: 'Try a different query',
   [GeneralErrorCodes.NO_RELEVANT_SQL]: 'Clarification needed',
   [GeneralErrorCodes.NO_CHART]: 'Chart not available',

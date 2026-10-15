@@ -51,7 +51,14 @@ export class UserRepository
     const existing = await this.findByExternalId(profile.externalId);
     if (existing) {
       // Mirror canonical fields back from Kdapt-Auth — they're the source
-      // of truth for email and admin flag.
+      // of truth for email and admin flag. Skip the write when unchanged.
+      if (
+        existing.email === profile.email &&
+        Boolean(existing.isAdmin) === profile.isAdmin &&
+        (profile.fullName == null || existing.fullName === profile.fullName)
+      ) {
+        return existing;
+      }
       return this.updateOne(existing.id, {
         email: profile.email,
         fullName: profile.fullName ?? existing.fullName,

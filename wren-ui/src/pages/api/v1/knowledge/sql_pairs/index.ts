@@ -1,3 +1,4 @@
+import { withAuth } from '@server/utils/requestAuth';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { components } from '@/common';
 import { ApiType } from '@server/repositories/apiHistoryRepository';
@@ -98,10 +99,7 @@ const handleCreateSqlPair = async (
   });
 };
 
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse,
-) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   const startTime = Date.now();
   let project;
 
@@ -136,3 +134,5 @@ export default async function handler(
     });
   }
 }
+
+export default withAuth(handler, { permission: 'analyze' });

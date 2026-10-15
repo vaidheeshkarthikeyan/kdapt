@@ -1,3 +1,4 @@
+import { withAuth } from '@server/utils/requestAuth';
 import axios from 'axios';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { components } from '@/common';
@@ -25,10 +26,7 @@ const ACTIONS: Record<string, { path: string; timeout: number }> = {
   run: { path: '/v1/run', timeout: 300_000 },
 };
 
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse,
-) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -65,3 +63,5 @@ export default async function handler(
     return res.status(status).json({ error: detail });
   }
 }
+
+export default withAuth(handler, { permission: 'analyze' });

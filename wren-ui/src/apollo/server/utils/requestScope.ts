@@ -1,5 +1,7 @@
 import { AsyncLocalStorage } from 'async_hooks';
 import { User } from '@server/repositories/userRepository';
+import { getConfig } from '@server/config';
+import * as Errors from '@server/utils/error';
 
 export type Permission =
   | 'view'
@@ -19,6 +21,9 @@ export interface RequestScope {
   permissions: Set<Permission>;
   // Bearer token from Authorization header (may be undefined in anon mode).
   bearerToken?: string;
+  // Sets/clears the HttpOnly session cookie on the HTTP response (used by
+  // login/logout so EventSource streams and download links are authorized).
+  setSessionCookie?: (token: string | null, expiresAt?: string) => void;
 }
 
 const storage = new AsyncLocalStorage<RequestScope>();
@@ -63,8 +68,10 @@ export const buildPermissions = (
       perms.add('view');
       break;
     default:
-      // Anonymous (no auth required) → grant everything for legacy mode
-      // so existing single-user installs continue to work unchanged.
+      // No role on this ModelSet. With AUTH_REQUIRED=true that means no
+      // access at all; in anonymous (legacy single-user) mode grant
+      // everything so existing installs continue to work unchanged.
+      if (getConfig().authRequired) break;
       perms.add('view');
       perms.add('analyze');
       perms.add('model');
@@ -87,8 +94,19 @@ export const requirePermission = (permission: Permission) => {
   const scope = requireScope();
   if (!scope.permissions.has(permission)) {
     const role = scope.roleName ?? 'no role';
-    throw new Error(
-      `Forbidden: this action requires '${permission}' permission (current role: ${role})`,
-    );
+    throw Errors.create(Errors.GeneralErrorCodes.FORBIDDEN, {
+      customMessage: `Forbidden: this action requires '${permission}' permission (current role: ${role})`,
+    });
+  }
+};
+
+// GraphQL operations reachable without a signed-in user when
+// AUTH_REQUIRED=true. Everything else is rejected by requireAuthenticated.
+export const PUBLIC_OPERATIONS = new Set(['login', 'signup', 'logout', 'me']);
+
+export const requireAuthenticated = () => {
+  if (!getConfig().authRequired) return;
+  if (!getRequestScope()?.user) {
+    throw Errors.create(Errors.GeneralErrorCodes.UNAUTHENTICATED);
   }
 };

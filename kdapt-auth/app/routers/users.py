@@ -1,11 +1,12 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_session
 from app.dependencies import require_admin
+from app.email_policy import normalize_email, require_allowed_email
 from app.models import User
 from app.schemas import UserCreate, UserOut, UserUpdate
 from app.security import hash_password
@@ -25,13 +26,15 @@ async def list_users(db: AsyncSession = Depends(get_session)):
 
 @router.post("", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def create_user(payload: UserCreate, db: AsyncSession = Depends(get_session)):
-    existing = await db.scalar(select(User).where(User.email == payload.email))
+    email = normalize_email(payload.email)
+    require_allowed_email(email)
+    existing = await db.scalar(select(User).where(func.lower(User.email) == email))
     if existing is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail="Email already registered"
         )
     user = User(
-        email=payload.email,
+        email=email,
         password_hash=hash_password(payload.password),
         full_name=payload.full_name,
         is_admin=payload.is_admin,

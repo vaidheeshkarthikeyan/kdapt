@@ -1858,6 +1858,11 @@ export const typeDefs = gql`
     password: String!
   }
 
+  input ChangePasswordInput {
+    currentPassword: String!
+    newPassword: String!
+  }
+
   type Role {
     id: Int!
     name: String!
@@ -1981,6 +1986,7 @@ export const typeDefs = gql`
     signup(data: AuthSignupInput!): AuthUser!
     login(data: AuthLoginInput!): AuthLoginResult!
     logout: Boolean!
+    changePassword(data: ChangePasswordInput!): Boolean!
 
     createModelSet(data: CreateModelSetInput!): ModelSet!
     renameModelSet(

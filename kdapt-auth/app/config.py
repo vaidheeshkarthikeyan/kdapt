@@ -26,6 +26,23 @@ class Settings(BaseSettings):
         default=None, alias="KDAPT_AUTH_BOOTSTRAP_ADMIN_PASSWORD"
     )
 
+    # Comma-separated email domains allowed to hold accounts (e.g.
+    # "karyatech.com"). Empty = any domain. Enforced on signup, admin
+    # create-user, login and bootstrap.
+    allowed_email_domains: str = Field(default="", alias="ALLOWED_EMAIL_DOMAINS")
+    # When false, /auth/signup only works for the very first user (so a
+    # fresh install without a bootstrap admin can still be claimed); every
+    # later account must be created by an admin.
+    allow_self_signup: bool = Field(default=True, alias="ALLOW_SELF_SIGNUP")
+
+    @property
+    def allowed_domains(self) -> list[str]:
+        return [
+            d.strip().lower().lstrip("@")
+            for d in self.allowed_email_domains.split(",")
+            if d.strip()
+        ]
+
 
 @lru_cache
 def get_settings() -> Settings:

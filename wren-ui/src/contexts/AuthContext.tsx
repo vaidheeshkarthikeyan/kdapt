@@ -11,7 +11,9 @@ import { gql, useApolloClient, useMutation, useQuery } from '@apollo/client';
 import {
   clearStoredToken,
   getStoredToken,
+  getStoredTokenExpiry,
   isAuthRequired,
+  redirectToLogin,
   setStoredToken,
 } from '@/utils/auth';
 
@@ -36,6 +38,10 @@ interface AuthContextValue {
     fullName?: string,
   ) => Promise<AuthUser>;
   logout: () => Promise<void>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+  ) => Promise<void>;
   refresh: () => Promise<void>;
 }
 
@@ -92,6 +98,12 @@ const LOGOUT_MUTATION = gql`
   }
 `;
 
+const CHANGE_PASSWORD_MUTATION = gql`
+  mutation AuthChangePassword($data: ChangePasswordInput!) {
+    changePassword(data: $data)
+  }
+`;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const authRequired = isAuthRequired();
   const client = useApolloClient();
@@ -124,6 +136,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loginMutation] = useMutation(LOGIN_MUTATION);
   const [signupMutation] = useMutation(SIGNUP_MUTATION);
   const [logoutMutation] = useMutation(LOGOUT_MUTATION);
+  const [changePasswordMutation] = useMutation(CHANGE_PASSWORD_MUTATION);
+
+  // Tokens are not refreshed: when the stored token expires, send the user
+  // back to the login page instead of letting requests fail one by one.
+  useEffect(() => {
+    if (!authRequired || !user) return;
+    const expiresAt = getStoredTokenExpiry();
+    if (expiresAt === null) return;
+    // setTimeout overflows above ~24.8 days; tokens are far shorter.
+    const delay = Math.min(Math.max(expiresAt - Date.now(), 0), 2 ** 31 - 1);
+    const timer = setTimeout(() => {
+      setUser(null);
+      redirectToLogin();
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [authRequired, user]);
 
   const login = useCallback(
     async (email: string, password: string): Promise<AuthUser> => {
@@ -167,13 +195,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await client.resetStore();
   }, [logoutMutation, client]);
 
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      await changePasswordMutation({
+        variables: { data: { currentPassword, newPassword } },
+      });
+    },
+    [changePasswordMutation],
+  );
+
   const refresh = useCallback(async () => {
     await meQuery.refetch();
   }, [meQuery]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, authRequired, login, signup, logout, refresh }),
-    [user, loading, authRequired, login, signup, logout, refresh],
+    () => ({
+      user,
+      loading,
+      authRequired,
+      login,
+      signup,
+      logout,
+      changePassword,
+      refresh,
+    }),
+    [
+      user,
+      loading,
+      authRequired,
+      login,
+      signup,
+      logout,
+      changePassword,
+      refresh,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

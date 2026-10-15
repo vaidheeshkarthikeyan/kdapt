@@ -2,9 +2,31 @@ import { ApolloClient, HttpLink, InMemoryCache, from } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
 import errorHandler from '@/utils/errorHandler';
-import { getActiveModelSetId, getStoredToken } from '@/utils/auth';
+import {
+  getActiveModelSetId,
+  getStoredToken,
+  isAuthRequired,
+  redirectToLogin,
+} from '@/utils/auth';
 
-const apolloErrorLink = onError((error) => errorHandler(error));
+// Operations whose UNAUTHENTICATED errors are shown in-place (wrong
+// password, etc.) rather than bouncing to the login page.
+const AUTH_FORM_OPERATIONS = new Set(['AuthLogin', 'AuthSignup']);
+
+const apolloErrorLink = onError((error) => {
+  const unauthenticated = error.graphQLErrors?.some(
+    (err) => err.extensions?.code === 'UNAUTHENTICATED',
+  );
+  if (
+    unauthenticated &&
+    isAuthRequired() &&
+    !AUTH_FORM_OPERATIONS.has(error.operation?.operationName)
+  ) {
+    redirectToLogin();
+    return;
+  }
+  errorHandler(error);
+});
 
 // Inject auth + active ModelSet on every request. Reads from localStorage so
 // switching ModelSets in one tab doesn't require an Apollo client rebuild.

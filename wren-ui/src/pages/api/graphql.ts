@@ -17,9 +17,12 @@ import { components } from '@/common';
 import {
   buildPermissions,
   getRequestScope,
-  RequestScope,
   runWithRequestScope,
 } from '@/apollo/server/utils/requestScope';
+import {
+  buildSessionCookie,
+  resolveRequestScope,
+} from '@/apollo/server/utils/requestAuth';
 
 const serverConfig = getConfig();
 const logger = getLogger('APOLLO');
@@ -224,62 +227,12 @@ const bootstrapServer = async () => {
 
 const startServer = bootstrapServer();
 
-// Resolve the auth/RBAC context for this HTTP request: verify JWT (if any),
-// load the local user, pick the active ModelSet (header or user's last
-// active), and compute permissions. In anonymous mode (AUTH_REQUIRED=false)
-// or when no token is present, scope.user is null and permissions default to
-// "everything allowed" for legacy single-user installs.
-const resolveRequestScope = async (
-  req: NextApiRequest,
-): Promise<RequestScope> => {
-  const authHeader = req.headers.authorization;
-  const modelSetIdHeader =
-    (req.headers['x-model-set-id'] as string | undefined) ?? null;
-
-  let user = null;
-  let bearerToken: string | undefined;
-
-  if (authHeader && /^bearer\s+/i.test(authHeader)) {
-    bearerToken = authHeader.replace(/^bearer\s+/i, '').trim();
-    try {
-      user = await components.authService.resolveUserFromToken(bearerToken);
-    } catch (err: any) {
-      logger.warn(`Token resolution failed: ${err.message}`);
-    }
-  }
-
-  let modelSetId: number | null = null;
-  let roleName: string | null = null;
-
-  if (modelSetIdHeader) {
-    const parsed = parseInt(modelSetIdHeader, 10);
-    if (!Number.isNaN(parsed)) modelSetId = parsed;
-  }
-  if (!modelSetId && user?.lastActiveProjectId) {
-    modelSetId = user.lastActiveProjectId;
-  }
-
-  if (user && modelSetId) {
-    const assignment =
-      await components.userProjectRoleRepository.findForUserAndProject(
-        user.id,
-        modelSetId,
-      );
-    roleName = assignment?.roleName ?? null;
-  }
-
-  return {
-    user,
-    modelSetId,
-    roleName,
-    permissions: buildPermissions(user?.isAdmin ?? false, roleName),
-    bearerToken,
-  };
-};
-
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const apolloServer = await startServer;
-  const scope = await resolveRequestScope(req);
+  // Bearer header only (no cookie) — see SESSION_COOKIE in requestAuth.
+  const scope = await resolveRequestScope(req, { allowCookie: false });
+  scope.setSessionCookie = (token, expiresAt) =>
+    res.setHeader('Set-Cookie', buildSessionCookie(req, token, expiresAt));
   await runWithRequestScope(scope, async () => {
     await apolloServer.createHandler({
       path: '/api/graphql',

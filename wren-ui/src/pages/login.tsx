@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { Alert, Button, Card, Form, Input, Typography } from 'antd';
 import { useAuth } from '@/contexts/AuthContext';
+import { isSelfSignupAllowed } from '@/utils/auth';
 
 const { Title, Text, Link } = Typography;
 
@@ -16,8 +17,10 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(values.email, values.password);
-      const from = (router.query.from as string) || '/';
-      router.replace(from);
+      const from = router.query.from;
+      router.replace(
+        typeof from === 'string' && /^\/(?!\/)/.test(from) ? from : '/',
+      );
     } catch (err: any) {
       setError(err?.message || 'Login failed');
     } finally {
@@ -80,8 +83,13 @@ export default function LoginPage() {
 
         <div style={{ textAlign: 'center', marginTop: 16 }}>
           <Text type="secondary">
-            New here?{' '}
-            <Link href="/signup">Create an account</Link>
+            {isSelfSignupAllowed() ? (
+              <>
+                New here? <Link href="/signup">Create an account</Link>
+              </>
+            ) : (
+              'Need an account? Ask your KDAPT administrator.'
+            )}
           </Text>
         </div>
       </Card>
