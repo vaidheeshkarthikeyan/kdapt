@@ -240,7 +240,11 @@ services:
     restart: on-failure
     platform: ${PLATFORM}
     environment:
-      DB_TYPE: sqlite
+      # wren-ui metadata (models, relationships, threads, ModelSets, knowledge)
+      # lives in PostgreSQL: database wren_ui in postgres-kdapt (moved from
+      # SQLite 2026-10-15). Roll back: DB_TYPE: sqlite (SQLITE_FILE is kept).
+      DB_TYPE: pg
+      PG_URL: postgres://wrenai:kdapt@postgres-kdapt:5432/wren_ui
       # /app is the working directory in the container
       SQLITE_FILE: /app/data/db.sqlite3
       WREN_ENGINE_ENDPOINT: http://wren-engine:${WREN_ENGINE_PORT}
@@ -307,10 +311,16 @@ services:
     networks:
       - wren
     depends_on:
-      - wren-ai-service
-      - wren-engine
-      - kdapt-auth
-      - supply-planner
+      wren-ai-service:
+        condition: service_started
+      wren-engine:
+        condition: service_started
+      kdapt-auth:
+        condition: service_started
+      supply-planner:
+        condition: service_started
+      postgres-kdapt:
+        condition: service_healthy
 
   prompt-edit:
     build:
