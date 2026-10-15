@@ -74,7 +74,7 @@ yarn generate-gql       # regenerate GraphQL types from schema
 yarn rollback           # rollback last migration
 ```
 
-The UI defaults to SQLite. For PostgreSQL, set `DB_TYPE=pg` and `PG_URL=postgres://...`.
+The UI defaults to SQLite. For PostgreSQL, set `DB_TYPE=pg` and `PG_URL=postgres://...`. **In the Docker stack wren-ui uses PostgreSQL** (since 2026-10-15): database `wren_ui` in the `postgres-kdapt` container (`kdapt-auth` uses the separate `kdapt` database there). Migrations run automatically at container start. The one-time SQLite → PG copy tool is `docker/migrate/sqlite_to_pg.py`; the pre-switch SQLite file is kept in the `data` volume for rollback (`DB_TYPE: sqlite`).
 
 **Feature flags** are passed as `NEXT_PUBLIC_*` env vars (and build args):
 
