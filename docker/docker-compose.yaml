@@ -132,6 +132,20 @@ services:
     networks:
       - wren
 
+  # KDAPT supply-chain demo: planning engine + Control Tower data. Internal
+  # only — wren-ui passes the active ModelSet's connection with each request.
+  supply-planner:
+    build:
+      context: ../supply-planner
+      dockerfile: Dockerfile
+    image: newmultimodel-supply-planner:local
+    restart: on-failure
+    platform: ${PLATFORM}
+    expose:
+      - "8200"
+    networks:
+      - wren
+
   qdrant:
     image: qdrant/qdrant:v1.11.0
     restart: on-failure
@@ -207,6 +221,7 @@ services:
         NEXT_PUBLIC_FULL_REPORTS_PAGE_ENABLED: "true"
         NEXT_PUBLIC_DRILL_DOWN_ENABLED: "true"
         NEXT_PUBLIC_DRILL_DOWNS_PAGE_ENABLED: "true"
+        NEXT_PUBLIC_SUPPLY_CHAIN_ENABLED: "true"
         NEXT_PUBLIC_AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
         # Monetary "amount" columns render as fixed-decimal currency instead
         # of raw 6–8 decimal doubles. Symbol/decimals are a global default;
@@ -256,6 +271,8 @@ services:
       NEXT_PUBLIC_FULL_REPORTS_PAGE_ENABLED: "true"
       NEXT_PUBLIC_DRILL_DOWN_ENABLED: "true"
       NEXT_PUBLIC_DRILL_DOWNS_PAGE_ENABLED: "true"
+      NEXT_PUBLIC_SUPPLY_CHAIN_ENABLED: "true"
+      SUPPLY_PLANNER_ENDPOINT: http://supply-planner:8200
       NEXT_PUBLIC_AMOUNT_FORMAT_ENABLED: ${AMOUNT_FORMAT_ENABLED:-true}
       NEXT_PUBLIC_DEFAULT_CURRENCY_SYMBOL: ${DEFAULT_CURRENCY_SYMBOL:-}
       NEXT_PUBLIC_AMOUNT_DECIMALS: ${AMOUNT_DECIMALS:-2}
@@ -293,6 +310,7 @@ services:
       - wren-ai-service
       - wren-engine
       - kdapt-auth
+      - supply-planner
 
   prompt-edit:
     build:
