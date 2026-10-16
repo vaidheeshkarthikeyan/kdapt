@@ -28,8 +28,29 @@ from app.security import (
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 
+def _require_local_login() -> None:
+    if not get_settings().local_login_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Password sign-in is disabled — use single sign-on",
+        )
+
+
+async def issue_session(db: AsyncSession, user: User) -> TokenResponse:
+    """Create a JWT + revocable session row for an authenticated user."""
+    token, jti, expires_at = create_access_token(user.id, user.email, user.is_admin)
+    db.add(Session(user_id=user.id, jwt_id=jti, expires_at=expires_at))
+    await db.commit()
+    return TokenResponse(
+        access_token=token,
+        expires_at=expires_at,
+        user=UserOut.model_validate(user),
+    )
+
+
 @router.post("/signup", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def signup(payload: UserCreate, db: AsyncSession = Depends(get_session)):
+    _require_local_login()
     email = normalize_email(payload.email)
     require_allowed_email(email)
 
@@ -69,6 +90,7 @@ async def signup(payload: UserCreate, db: AsyncSession = Depends(get_session)):
 
 @router.post("/login", response_model=TokenResponse)
 async def login(payload: LoginRequest, db: AsyncSession = Depends(get_session)):
+    _require_local_login()
     email = normalize_email(payload.email)
     require_allowed_email(email)
     user = await db.scalar(select(User).where(func.lower(User.email) == email))
@@ -81,15 +103,7 @@ async def login(payload: LoginRequest, db: AsyncSession = Depends(get_session)):
             status_code=status.HTTP_403_FORBIDDEN, detail="Account disabled"
         )
 
-    token, jti, expires_at = create_access_token(user.id, user.email, user.is_admin)
-    db.add(Session(user_id=user.id, jwt_id=jti, expires_at=expires_at))
-    await db.commit()
-
-    return TokenResponse(
-        access_token=token,
-        expires_at=expires_at,
-        user=UserOut.model_validate(user),
-    )
+    return await issue_session(db, user)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
@@ -114,6 +128,7 @@ async def change_password(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
+    _require_local_login()
     if not verify_password(payload.current_password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

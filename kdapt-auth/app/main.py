@@ -10,8 +10,9 @@ from app.config import get_settings
 from app.database import SessionLocal, init_db
 from app.email_policy import is_email_allowed, normalize_email
 from app.models import User
-from app.routers import auth, users
+from app.routers import auth, sso, users
 from app.security import hash_password
+from app import sso as sso_flow
 
 logger = logging.getLogger("kdapt-auth")
 logging.basicConfig(level=logging.INFO)
@@ -54,6 +55,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(sso.router)
 app.include_router(users.router)
 
 
@@ -71,6 +73,15 @@ async def on_startup():
         ", ".join(_settings.allowed_domains) or "any",
         "enabled" if _settings.allow_self_signup else "disabled",
     )
+    enabled = sso_flow.enabled_providers()
+    logger.info("Sign-in methods: %s", ", ".join(enabled) or "none")
+    for name in _settings.requested_providers:
+        if name not in enabled:
+            logger.warning(
+                "AUTH_PROVIDERS lists %r but it is not configured "
+                "(client id/secret/tenant missing) — not offered",
+                name,
+            )
 
     if _settings.bootstrap_admin_email and _settings.bootstrap_admin_password:
         email = normalize_email(_settings.bootstrap_admin_email)

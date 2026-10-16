@@ -27,10 +27,18 @@ export interface AuthUser {
   lastActiveProjectId?: number | null;
 }
 
+export interface AuthProviderOption {
+  id: string; // local | microsoft | google
+  name: string;
+}
+
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   authRequired: boolean;
+  // Sign-in methods enabled in kdapt-auth (AUTH_PROVIDERS); null = loading.
+  providers: AuthProviderOption[] | null;
+  completeSso: (accessToken: string, expiresAt: string) => Promise<AuthUser>;
   login: (email: string, password: string) => Promise<AuthUser>;
   signup: (
     email: string,
@@ -109,6 +117,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const client = useApolloClient();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState<boolean>(authRequired);
+  const [providers, setProviders] = useState<AuthProviderOption[] | null>(null);
+
+  useEffect(() => {
+    if (!authRequired) return;
+    fetch('/api/auth/providers')
+      .then((res) => res.json())
+      .then((data) => setProviders(data?.providers ?? []))
+      .catch(() => setProviders([{ id: 'local', name: 'Email and password' }]));
+  }, [authRequired]);
 
   const meQuery = useQuery(ME_QUERY, {
     skip: !authRequired || !getStoredToken(),
@@ -170,6 +187,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [loginMutation, client],
   );
 
+  // Single sign-on: the callback route hands the session token to the login
+  // page (URL fragment); store it and load the user like a password login.
+  const completeSso = useCallback(
+    async (accessToken: string, expiresAt: string): Promise<AuthUser> => {
+      setStoredToken(accessToken, expiresAt);
+      const { data } = await client.query({
+        query: ME_QUERY,
+        fetchPolicy: 'network-only',
+      });
+      if (!data?.me) {
+        clearStoredToken();
+        throw new Error('Sign-in failed — please try again');
+      }
+      setUser(data.me);
+      await client.resetStore();
+      return data.me;
+    },
+    [client],
+  );
+
   const signup = useCallback(
     async (
       email: string,
@@ -213,6 +250,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       authRequired,
+      providers,
+      completeSso,
       login,
       signup,
       logout,
@@ -223,6 +262,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       authRequired,
+      providers,
+      completeSso,
       login,
       signup,
       logout,

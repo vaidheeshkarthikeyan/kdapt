@@ -56,3 +56,28 @@ class VerifyResponse(BaseModel):
     valid: bool
     user: UserOut | None = None
     reason: str | None = None
+
+
+class AuthProvider(BaseModel):
+    id: str
+    name: str
+
+
+class AuthProvidersResponse(BaseModel):
+    providers: list[AuthProvider]
+
+
+class SsoAuthorizeRequest(BaseModel):
+    redirect_uri: str
+
+
+class SsoAuthorizeResponse(BaseModel):
+    authorization_url: str
+    flow_token: str
+
+
+class SsoCallbackRequest(BaseModel):
+    flow_token: str
+    code: str
+    state: str
+    redirect_uri: str

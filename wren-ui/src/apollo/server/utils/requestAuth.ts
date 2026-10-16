@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'crypto';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { components } from '@/common';
 import { getConfig } from '@server/config';
@@ -17,7 +18,55 @@ const logger = getLogger('REQUEST_AUTH');
 // does NOT accept it (bearer header only) to keep mutations CSRF-safe.
 export const SESSION_COOKIE = 'kdapt_session';
 
-const readCookie = (req: NextApiRequest, name: string): string | undefined => {
+const readBearer = (req: NextApiRequest): string | undefined => {
+  const header = req.headers.authorization;
+  if (header && /^bearer\s+/i.test(header)) {
+    return header.replace(/^bearer\s+/i, '').trim() || undefined;
+  }
+  return undefined;
+};
+
+// True when the browser reached us over HTTPS (directly or via a proxy
+// such as Caddy/nginx that sets X-Forwarded-Proto).
+export const isHttpsRequest = (req: NextApiRequest): boolean =>
+  String(req.headers['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim() === 'https' || Boolean((req.socket as any)?.encrypted);
+
+export const buildCookie = (
+  req: NextApiRequest,
+  name: string,
+  value: string | null,
+  {
+    maxAge,
+    path = '/',
+    sameSite = 'Strict',
+  }: { maxAge: number; path?: string; sameSite?: 'Strict' | 'Lax' },
+): string =>
+  [
+    `${name}=${value ? encodeURIComponent(value) : ''}`,
+    `Path=${path}`,
+    'HttpOnly',
+    `SameSite=${sameSite}`,
+    `Max-Age=${value ? Math.max(0, Math.floor(maxAge)) : 0}`,
+    ...(isHttpsRequest(req) ? ['Secure'] : []),
+  ].join('; ');
+
+export const buildSessionCookie = (
+  req: NextApiRequest,
+  token: string | null,
+  expiresAt?: string,
+): string =>
+  buildCookie(req, SESSION_COOKIE, token, {
+    maxAge:
+      ((expiresAt ? new Date(expiresAt).getTime() : Date.now()) - Date.now()) /
+      1000,
+  });
+
+export const readCookie = (
+  req: NextApiRequest,
+  name: string,
+): string | undefined => {
   if (req.cookies?.[name]) return req.cookies[name];
   const header = req.headers.cookie;
   if (!header) return undefined;
@@ -28,40 +77,30 @@ const readCookie = (req: NextApiRequest, name: string): string | undefined => {
   return undefined;
 };
 
-const readBearer = (req: NextApiRequest): string | undefined => {
-  const header = req.headers.authorization;
-  if (header && /^bearer\s+/i.test(header)) {
-    return header.replace(/^bearer\s+/i, '').trim() || undefined;
-  }
-  return undefined;
+export const INTERNAL_TOKEN_HEADER = 'x-internal-token';
+
+// Constant-time check of the service-to-service secret (INTERNAL_API_TOKEN).
+const isInternalServiceRequest = (req: NextApiRequest): boolean => {
+  const expected = getConfig().internalApiToken;
+  const presented = req.headers[INTERNAL_TOKEN_HEADER];
+  if (!expected || typeof presented !== 'string') return false;
+  const a = Buffer.from(presented);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 };
 
-export const buildSessionCookie = (
-  req: NextApiRequest,
-  token: string | null,
-  expiresAt?: string,
-): string => {
-  const secure =
-    req.headers['x-forwarded-proto'] === 'https' ||
-    Boolean((req.socket as any)?.encrypted);
-  const maxAge = token
-    ? Math.max(
-        0,
-        Math.floor(
-          ((expiresAt ? new Date(expiresAt).getTime() : Date.now()) -
-            Date.now()) /
-            1000,
-        ),
-      )
-    : 0;
-  return [
-    `${SESSION_COOKIE}=${token ? encodeURIComponent(token) : ''}`,
-    'Path=/',
-    'HttpOnly',
-    'SameSite=Strict',
-    `Max-Age=${maxAge}`,
-    ...(secure ? ['Secure'] : []),
-  ].join('; ');
+// External origin of the UI, e.g. https://kdapt.example.com. PUBLIC_URL is
+// authoritative (set it in production); otherwise derive it from the
+// proxy-forwarded / Host headers.
+export const getPublicBaseUrl = (req: NextApiRequest): string => {
+  const configured = getConfig().publicUrl;
+  if (configured) return configured.replace(/\/+$/, '');
+  const proto = isHttpsRequest(req) ? 'https' : 'http';
+  const host =
+    String(req.headers['x-forwarded-host'] || '')
+      .split(',')[0]
+      .trim() || req.headers.host;
+  return `${proto}://${host}`;
 };
 
 // Resolve the auth/RBAC context for this HTTP request: verify JWT (if any),
@@ -115,6 +154,7 @@ export const resolveRequestScope = async (
     roleName,
     permissions: buildPermissions(user?.isAdmin ?? false, roleName),
     bearerToken,
+    isInternalService: !user && isInternalServiceRequest(req),
   };
 };
 

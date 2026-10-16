@@ -348,7 +348,7 @@ const guardRootFields = (fields: Record<string, any>) => {
   for (const [name, fn] of Object.entries(fields)) {
     if (PUBLIC_OPERATIONS.has(name) || typeof fn !== 'function') continue;
     fields[name] = (...args: any[]) => {
-      requireAuthenticated();
+      requireAuthenticated(name);
       return fn(...args);
     };
   }

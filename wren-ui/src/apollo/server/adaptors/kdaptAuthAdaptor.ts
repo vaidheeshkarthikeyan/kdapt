@@ -26,7 +26,23 @@ export interface KdaptAuthVerifyResponse {
   reason: string | null;
 }
 
+export interface KdaptAuthProvider {
+  id: string;
+  name: string;
+}
+
 export interface IKdaptAuthAdaptor {
+  providers(): Promise<KdaptAuthProvider[]>;
+  ssoAuthorize(
+    provider: string,
+    redirectUri: string,
+  ): Promise<{ authorizationUrl: string; flowToken: string }>;
+  ssoCallback(input: {
+    flowToken: string;
+    code: string;
+    state: string;
+    redirectUri: string;
+  }): Promise<KdaptAuthLoginResponse>;
   signup(input: {
     email: string;
     password: string;
@@ -78,6 +94,45 @@ export class KdaptAuthAdaptor implements IKdaptAuthAdaptor {
 
   private bearer(token: string) {
     return { Authorization: `Bearer ${token}` };
+  }
+
+  public async providers(): Promise<KdaptAuthProvider[]> {
+    const { data } = await this.client.get('/api/v1/auth/providers');
+    return data.providers;
+  }
+
+  public async ssoAuthorize(
+    provider: string,
+    redirectUri: string,
+  ): Promise<{ authorizationUrl: string; flowToken: string }> {
+    const { data } = await this.client.post(
+      `/api/v1/auth/sso/${encodeURIComponent(provider)}/authorize`,
+      { redirect_uri: redirectUri },
+    );
+    return {
+      authorizationUrl: data.authorization_url,
+      flowToken: data.flow_token,
+    };
+  }
+
+  public async ssoCallback(input: {
+    flowToken: string;
+    code: string;
+    state: string;
+    redirectUri: string;
+  }): Promise<KdaptAuthLoginResponse> {
+    const { data } = await this.client.post(
+      '/api/v1/auth/sso/callback',
+      {
+        flow_token: input.flowToken,
+        code: input.code,
+        state: input.state,
+        redirect_uri: input.redirectUri,
+      },
+      // Token exchange + JWKS fetch at the provider can take a few seconds.
+      { timeout: 30_000 },
+    );
+    return data;
   }
 
   public async signup(input: {

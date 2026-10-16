@@ -56,6 +56,13 @@ def kdapt_dialect_rewrite(sql: str) -> str:
         return sql
 
 
+def wren_ui_internal_headers() -> Dict[str, str]:
+    # wren-ui (AUTH_REQUIRED=true) rejects calls without a signed-in user;
+    # this shared secret identifies the AI service as an internal caller.
+    token = os.getenv("INTERNAL_API_TOKEN")
+    return {"X-Internal-Token": token} if token else {}
+
+
 @provider("wren_ui")
 class WrenUI(Engine):
     def __init__(
@@ -101,6 +108,7 @@ class WrenUI(Engine):
                     "query": "mutation PreviewSql($data: PreviewSQLDataInput) { previewSql(data: $data) }",
                     "variables": {"data": data},
                 },
+                headers=wren_ui_internal_headers(),
                 timeout=aiohttp.ClientTimeout(total=timeout),
             ) as response:
                 res_json = await response.json()

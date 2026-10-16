@@ -1,0 +1,11 @@
+# KDAPT HTTPS reverse proxy (docker compose --profile proxy up -d).
+# PUBLIC_DOMAIN comes from docker/.env; Caddy obtains and renews the
+# certificate automatically (Let's Encrypt for a public DNS name, its own
+# local CA for "localhost"). It forwards X-Forwarded-Proto/Host/For, which
+# wren-ui uses for Secure cookies and the SSO redirect URI.
+{$PUBLIC_DOMAIN} {
+	reverse_proxy wren-ui:3000 {
+		# Stream server-sent events (ask/answer streaming) unbuffered.
+		flush_interval -1
+	}
+}

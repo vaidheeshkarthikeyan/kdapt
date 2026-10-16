@@ -1,6 +1,7 @@
 import { getLogger } from '@server/utils';
 import * as Errors from '@server/utils/error';
 import {
+  KdaptAuthProvider,
   IKdaptAuthAdaptor,
   KdaptAuthLoginResponse,
 } from '@server/adaptors/kdaptAuthAdaptor';
@@ -27,6 +28,17 @@ export interface IAuthService {
     input: { currentPassword: string; newPassword: string },
   ): Promise<void>;
   resolveUserFromToken(token: string): Promise<User | null>;
+  listProviders(): Promise<KdaptAuthProvider[]>;
+  ssoStart(
+    provider: string,
+    redirectUri: string,
+  ): Promise<{ authorizationUrl: string; flowToken: string }>;
+  ssoComplete(input: {
+    flowToken: string;
+    code: string;
+    state: string;
+    redirectUri: string;
+  }): Promise<AuthLoginResult>;
 }
 
 // Every GraphQL/REST request resolves its token; caching the verification
@@ -93,6 +105,50 @@ export class AuthService implements IAuthService {
       remote = await this.kdaptAuth.login(input);
     } catch (err: any) {
       throw toAuthError(err, 'Login failed');
+    }
+    const user = await this.userRepository.upsertFromAuth({
+      externalId: remote.user.id,
+      email: remote.user.email,
+      fullName: remote.user.full_name,
+      isAdmin: remote.user.is_admin,
+    });
+    return {
+      accessToken: remote.access_token,
+      expiresAt: remote.expires_at,
+      user,
+    };
+  }
+
+  public async listProviders(): Promise<KdaptAuthProvider[]> {
+    try {
+      return await this.kdaptAuth.providers();
+    } catch (err: any) {
+      throw toAuthError(err, 'Could not load sign-in options');
+    }
+  }
+
+  public async ssoStart(
+    provider: string,
+    redirectUri: string,
+  ): Promise<{ authorizationUrl: string; flowToken: string }> {
+    try {
+      return await this.kdaptAuth.ssoAuthorize(provider, redirectUri);
+    } catch (err: any) {
+      throw toAuthError(err, 'Could not start single sign-on');
+    }
+  }
+
+  public async ssoComplete(input: {
+    flowToken: string;
+    code: string;
+    state: string;
+    redirectUri: string;
+  }): Promise<AuthLoginResult> {
+    let remote: KdaptAuthLoginResponse;
+    try {
+      remote = await this.kdaptAuth.ssoCallback(input);
+    } catch (err: any) {
+      throw toAuthError(err, 'Single sign-on failed');
     }
     const user = await this.userRepository.upsertFromAuth({
       externalId: remote.user.id,

@@ -183,7 +183,10 @@ const DynamicSidebar = (
 export default function Sidebar(props: Props) {
   const { onOpenSettings, onToggleCollapse, collapsed = false } = props;
   const router = useRouter();
-  const { user, authRequired, logout } = useAuth();
+  const { user, authRequired, providers, logout } = useAuth();
+  // Password changes only apply to email/password sign-in.
+  const canChangePassword =
+    authRequired && user && providers?.some((p) => p.id === 'local');
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
 
   const onSettingsClick = (event) => {
@@ -228,7 +231,7 @@ export default function Sidebar(props: Props) {
                 <SettingOutlined />
               </IconButton>
             </Tooltip>
-            {authRequired && user && (
+            {canChangePassword && (
               <Tooltip title="Change password" placement="right">
                 <IconButton
                   type="text"
@@ -276,7 +279,7 @@ export default function Sidebar(props: Props) {
               <SettingOutlined className="text-md" />
               Settings
             </StyledButton>
-            {authRequired && user && (
+            {canChangePassword && (
               <StyledButton
                 type="text"
                 block

@@ -50,6 +50,12 @@ export interface IConfig {
   // KDAPT auth
   kdaptAuthEndpoint?: string;
   authRequired?: boolean;
+  // External base URL users reach the UI at (e.g. https://kdapt.example.com);
+  // used to build the SSO redirect URI. Derived from request headers if unset.
+  publicUrl?: string;
+  // Shared secret for service-to-service calls into wren-ui (wren-ai-service
+  // SQL validation). Sent as the X-Internal-Token header.
+  internalApiToken?: string;
 }
 
 const defaultConfig = {
@@ -160,6 +166,8 @@ const config = {
   // KDAPT auth
   kdaptAuthEndpoint: process.env.KDAPT_AUTH_ENDPOINT,
   authRequired: process.env.AUTH_REQUIRED === 'true',
+  publicUrl: process.env.PUBLIC_URL,
+  internalApiToken: process.env.INTERNAL_API_TOKEN,
 };
 
 export function getConfig(): IConfig {

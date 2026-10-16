@@ -21,6 +21,9 @@ export interface RequestScope {
   permissions: Set<Permission>;
   // Bearer token from Authorization header (may be undefined in anon mode).
   bearerToken?: string;
+  // Request came from an internal service holding INTERNAL_API_TOKEN (no
+  // user). Only INTERNAL_SERVICE_OPERATIONS are allowed for it.
+  isInternalService?: boolean;
   // Sets/clears the HttpOnly session cookie on the HTTP response (used by
   // login/logout so EventSource streams and download links are authorized).
   setSessionCookie?: (token: string | null, expiresAt?: string) => void;
@@ -104,9 +107,21 @@ export const requirePermission = (permission: Permission) => {
 // AUTH_REQUIRED=true. Everything else is rejected by requireAuthenticated.
 export const PUBLIC_OPERATIONS = new Set(['login', 'signup', 'logout', 'me']);
 
-export const requireAuthenticated = () => {
+// Operations internal services may call with X-Internal-Token and no user:
+// wren-ai-service dry-runs generated SQL (previewSql) and force-deploys the
+// MDL at startup (deploy).
+export const INTERNAL_SERVICE_OPERATIONS = new Set(['previewSql', 'deploy']);
+
+export const requireAuthenticated = (operation?: string) => {
   if (!getConfig().authRequired) return;
-  if (!getRequestScope()?.user) {
-    throw Errors.create(Errors.GeneralErrorCodes.UNAUTHENTICATED);
+  const scope = getRequestScope();
+  if (scope?.user) return;
+  if (
+    scope?.isInternalService &&
+    operation &&
+    INTERNAL_SERVICE_OPERATIONS.has(operation)
+  ) {
+    return;
   }
+  throw Errors.create(Errors.GeneralErrorCodes.UNAUTHENTICATED);
 };

@@ -23,6 +23,11 @@ async def force_deploy():
                 "query": "mutation Deploy($force: Boolean) { deploy(force: $force) }",
                 "variables": {"force": True},
             },
+            headers=(
+                {"X-Internal-Token": os.environ["INTERNAL_API_TOKEN"]}
+                if os.getenv("INTERNAL_API_TOKEN")
+                else {}
+            ),
             timeout=aiohttp.ClientTimeout(total=60),  # 60 seconds
         ) as response:
             res = await response.json()

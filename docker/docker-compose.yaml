@@ -3,6 +3,8 @@ version: "3"
 volumes:
   data:
   kdapt_pgdata:
+  caddy_data:
+  caddy_config:
 
 networks:
   wren:
@@ -196,6 +198,15 @@ services:
       KDAPT_AUTH_BOOTSTRAP_ADMIN_PASSWORD: ${KDAPT_AUTH_BOOTSTRAP_ADMIN_PASSWORD:-}
       ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-}
       ALLOW_SELF_SIGNUP: ${ALLOW_SELF_SIGNUP:-false}
+      # Sign-in methods (local, microsoft, google) and SSO app registrations.
+      AUTH_PROVIDERS: ${AUTH_PROVIDERS:-local}
+      SSO_AUTO_PROVISION: ${SSO_AUTO_PROVISION:-true}
+      MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_HOSTED_DOMAIN: ${GOOGLE_HOSTED_DOMAIN:-}
     expose:
       - "8090"
     ports:
@@ -306,12 +317,20 @@ services:
       KDAPT_AUTH_ENDPOINT: http://kdapt-auth:8090
       AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
       JWT_SECRET: ${JWT_SECRET}
+      # Lets wren-ai-service call back into wren-ui (SQL dry runs) while
+      # AUTH_REQUIRED=true. wren-ai-service reads it from .env (env_file).
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
       NEXT_PUBLIC_AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
       NEXT_PUBLIC_ALLOW_SIGNUP: ${ALLOW_SELF_SIGNUP:-false}
       NEXT_PUBLIC_KDAPT_AUTH_ENDPOINT: http://localhost:${KDAPT_AUTH_FORWARD_PORT:-8090}
+      # External URL users reach the UI at (SSO redirect URI base), e.g.
+      # https://kdapt.example.com. Blank = derived from request headers.
+      PUBLIC_URL: ${PUBLIC_URL:-}
     ports:
-      # HOST_PORT is the port you want to expose to the host machine
-      - ${HOST_PORT}:3000
+      # HOST_PORT is the port you want to expose to the host machine. Behind a
+      # reverse proxy on the same host set WREN_UI_BIND_ADDRESS=127.0.0.1 so
+      # the UI is only reachable through the proxy (HTTPS).
+      - ${WREN_UI_BIND_ADDRESS:-0.0.0.0}:${HOST_PORT}:3000
     volumes:
       - data:/app/data
     networks:
@@ -344,3 +363,27 @@ services:
       - ../prompts2:/srv:rw
     networks:
       - wren
+
+  # Optional HTTPS reverse proxy (automatic Let's Encrypt certificates).
+  # Start with:  docker compose --profile proxy up -d
+  # Needs PUBLIC_DOMAIN (DNS pointing at this host, ports 80/443 open);
+  # PUBLIC_DOMAIN=localhost gives a locally-trusted dev certificate. Skip it when the server's own nginx terminates TLS — see
+  # docker/nginx/kdapt.conf.example.
+  caddy:
+    image: caddy:2.8.4-alpine
+    profiles: ["proxy"]
+    restart: unless-stopped
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-localhost}
+    ports:
+      - ${CADDY_HTTP_PORT:-80}:80
+      - ${CADDY_HTTPS_PORT:-443}:443
+      - ${CADDY_HTTPS_PORT:-443}:443/udp
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - wren
+    depends_on:
+      - wren-ui

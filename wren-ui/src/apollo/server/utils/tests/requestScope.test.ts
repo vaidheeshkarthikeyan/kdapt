@@ -63,6 +63,21 @@ describe('requireAuthenticated', () => {
     });
   });
 
+  it('lets an internal service call only its allowed operations', async () => {
+    mockConfig(true);
+    await runWithRequestScope(
+      scopeFor({ isInternalService: true }),
+      async () => {
+        expect(() => requireAuthenticated('previewSql')).not.toThrow();
+        expect(() => requireAuthenticated('deploy')).not.toThrow();
+        expect(() => requireAuthenticated('listModelSets')).toThrow(
+          'Please sign in',
+        );
+        expect(() => requireAuthenticated()).toThrow('Please sign in');
+      },
+    );
+  });
+
   it('is a no-op in anonymous mode', async () => {
     mockConfig(false);
     await runWithRequestScope(scopeFor({}), async () => {

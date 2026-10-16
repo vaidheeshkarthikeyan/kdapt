@@ -1,0 +1,55 @@
+# KDAPT behind an existing nginx (alternative to the bundled Caddy proxy).
+#
+# Assumes the KDAPT compose stack runs on the same host with, in docker/.env:
+#   HOST_PORT=3000
+#   WREN_UI_BIND_ADDRESS=127.0.0.1      # UI reachable only through nginx
+#   PUBLIC_URL=https://kdapt.example.com
+# Only wren-ui is proxied; every other service stays internal.
+#
+# Install: copy to /etc/nginx/conf.d/kdapt.conf (or sites-available +
+# symlink), replace kdapt.example.com and the certificate paths, then
+#   sudo nginx -t && sudo systemctl reload nginx
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name kdapt.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    # nginx >= 1.25.1. On older nginx (e.g. Ubuntu 22.04's 1.18) delete this
+    # line and use "listen 443 ssl http2;" above instead.
+    http2 on;
+    server_name kdapt.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/kdapt.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/kdapt.example.com/privkey.pem;
+
+    # Model-set snapshot uploads and large SQL/knowledge payloads
+    # (nginx default is 1 MB).
+    client_max_body_size 100m;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+
+        # wren-ui uses these for Secure cookies and the SSO redirect URI.
+        proxy_set_header Host              $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Real-IP         $remote_addr;
+
+        # Answers stream as server-sent events: do not buffer them.
+        proxy_buffering off;
+        proxy_cache off;
+
+        # AI generation, full reports and the supply-chain planning run can
+        # take several minutes (nginx default is 60 s).
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+}
