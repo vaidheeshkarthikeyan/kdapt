@@ -44,15 +44,20 @@ def clean_generation_result(result: str) -> str:
 
 
 def remove_limit_statement(sql: str) -> str:
-    # Remove any LIMIT [n|:p|?|$1] [OFFSET m|:p|?|$1] clauses anywhere in the SQL.
+    # Remove the outer row cap: a trailing LIMIT [n|:p|?|$1] [OFFSET m|:p|?|$1]
+    # at the very end of the statement (the caller applies its own row limit).
     # Examples handled:
     #   ... ORDER BY x LIMIT 500
     #   ... LIMIT :n OFFSET :m
     #   ... LIMIT ? OFFSET ?
     #   ... LIMIT $1
+    # KDAPT: only the trailing, top-level LIMIT is removed. A LIMIT inside a CTE
+    # or subquery is part of the query's meaning ("the first 13 forecast weeks",
+    # "top 5 per group") and stripping it silently changed answers. A trailing
+    # LIMIT cannot be inside parentheses, since a ")" would follow it.
     # We intentionally do not try to rewrite FETCH FIRST here.
     placeholder = r"(?:\d+|:[a-zA-Z_][a-zA-Z0-9_]*|\?|\$\d+)"
-    limit_pattern = rf"(?is)\blimit\s+{placeholder}(?:\s+offset\s+{placeholder})?\b"
+    limit_pattern = rf"(?is)\s*\blimit\s+{placeholder}(?:\s+offset\s+{placeholder})?\s*;?\s*$"
     modified_sql = re.sub(limit_pattern, "", sql)
     # Clean up redundant spaces that may result from removal
     modified_sql = re.sub(r"\s+", " ", modified_sql).strip()

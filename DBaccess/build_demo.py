@@ -7,11 +7,15 @@ database (kdapt_demo, service demo-db). Steps, in order:
   setup      create/refresh the ModelSet: data source, tables, relationships, deploy
   knowledge  seed business instructions + verified SQL pairs (each test-run first)
   check      ask the vertical's demo questions through the real AI pipeline
+  threads    ask the graded question set (easy/medium/complex) like a user and
+             save each answered thread in the ModelSet (replaces earlier copies),
+             then the forecast questions, running the Forecast tab on each
 
 Examples:
   python build_demo.py --as-of 2026-11-20 --reset                 # everything
   python build_demo.py --verticals wholesale --steps setup,knowledge
   python build_demo.py --verticals retail,hotel --steps check
+  python build_demo.py --steps threads                          # refresh saved threads
   python build_demo.py --verticals mfg --steps setup --recreate-modelset
 
 Needs the Docker stack running (wren-ui on localhost:3000, demo-db on
@@ -37,7 +41,7 @@ from demo_common.env import setting  # noqa: E402
 from demo_common.wren import WrenClient, WrenError  # noqa: E402
 
 DATA_SOURCE_NAME = "KDAPT Demo (local)"
-STEPS = ["generate", "setup", "knowledge", "check"]
+STEPS = ["generate", "setup", "knowledge", "check", "threads"]
 
 
 @dataclass
@@ -140,6 +144,68 @@ def step_check(key: str, v: Vertical, w: WrenClient) -> dict:
     return {"ok": ok, "total": len(results)}
 
 
+def pick_forecast_columns(columns: list[str], rows: list[list]) -> tuple[str | None, str | None]:
+    """First column whose values are dates; the numeric column named *total*, else the first numeric one."""
+    import datetime as _dt
+    def is_date(v):
+        if not isinstance(v, str) or len(v) < 8:
+            return False
+        try:
+            _dt.date.fromisoformat(v[:10])
+            return True
+        except ValueError:
+            return False
+    date_col = next((c for i, c in enumerate(columns) if rows and all(is_date(r[i]) for r in rows)), None)
+    numeric = [c for i, c in enumerate(columns) if c != date_col and rows
+               and all(isinstance(r[i], (int, float)) and not isinstance(r[i], bool) for r in rows)]
+    # With several measures (e.g. food, beverage, total) forecast the total.
+    num_col = next((c for c in numeric if "total" in c.lower()), numeric[0] if numeric else None)
+    return date_col, num_col
+
+
+def step_threads(key: str, v: Vertical, w: WrenClient) -> dict:
+    k = load_knowledge(key, v)
+    wanted = {q for _, q in k.THREAD_QUESTIONS} | {q for q, _, _ in getattr(k, "FORECAST_QUESTIONS", [])}
+    old = [t for t in w.list_threads() if t["summary"] in wanted]
+    for t in old:
+        w.delete_thread(t["id"])
+    if old:
+        print(f"  removed {len(old)} earlier copies of these threads")
+    results = []
+    for level, q in k.THREAD_QUESTIONS:
+        r = w.create_answered_thread(q)
+        r["level"] = level
+        results.append(r)
+        detail = (f"thread {r['thread_id']}, {r['row_count']} rows" if r["status"] == "OK"
+                  else f"{r.get('error') or ''} empty={r['empty_columns']}")
+        print(f"  {'ok ' if r['status'] == 'OK' else 'XX '} [{r['seconds']:>3}s] {level:<7} {q}  ->  "
+              f"{r['status']} {str(detail)[:140]}", flush=True)
+    for q, freq, periods in getattr(k, "FORECAST_QUESTIONS", []):
+        r = w.create_answered_thread(q)
+        r.update(level="forecast", frequency=freq, periods=periods)
+        if r["status"] == "OK":
+            date_col, target_col = pick_forecast_columns(r["columns"], r["rows"])
+            if date_col and target_col:
+                f = w.generate_forecast(r["response_id"], date_column=date_col, target_column=target_col,
+                                        frequency=freq, periods=periods)
+                r["forecast"] = {"date_column": date_col, "target_column": target_col, **f}
+                if f["status"] != "FINISHED":
+                    r["status"] = "FORECAST_" + str(f["status"])
+            else:
+                r["status"] = "NO_DATE_OR_NUMBER_COLUMN"
+        results.append(r)
+        fc = r.get("forecast") or {}
+        print(f"  {'ok ' if r['status'] == 'OK' else 'XX '} [{r['seconds'] + fc.get('seconds', 0):>3}s] forecast {q}  ->  "
+              f"{r['status']} {r['row_count']} rows, {freq} x{periods} on {fc.get('target_column')} "
+              f"{(fc.get('error') or r.get('error') or '')}", flush=True)
+    ok = sum(r["status"] == "OK" for r in results)
+    out = HERE / "output" / f"demo_threads_{key}.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
+    print(f"  {ok}/{len(results)} threads answered with data (details: {out.name})")
+    return {"ok": ok, "total": len(results)}
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description="Build the KDAPT industry demo ModelSets.")
     p.add_argument("--verticals", default="all", help=f"comma list of {', '.join(VERTICALS)} or 'all'")
@@ -159,8 +225,8 @@ def main() -> int:
     keys = [k for k in keys if (VERTICALS[k].path / "knowledge.py").exists()
             or print(f"skipping {k}: {VERTICALS[k].folder}/ not built yet")]
 
-    w = WrenClient() if set(steps) & {"setup", "knowledge", "check"} else None
-    summary = {}
+    w = WrenClient() if set(steps) & {"setup", "knowledge", "check", "threads"} else None
+    summary, thread_summary = {}, {}
     for key in keys:
         v = VERTICALS[key]
         print(f"\n=== {key}: {v.model_set} ===")
@@ -179,10 +245,14 @@ def main() -> int:
                     step_knowledge(key, v, w)
                 if "check" in steps:
                     summary[key] = step_check(key, v, w)
+                if "threads" in steps:
+                    thread_summary[key] = step_threads(key, v, w)
             except WrenError as exc:
                 print(f"  ERROR: {exc}")
     if summary:
         print("\nDemo question check:", ", ".join(f"{k} {s['ok']}/{s['total']}" for k, s in summary.items()))
+    if thread_summary:
+        print("Saved threads:", ", ".join(f"{k} {s['ok']}/{s['total']}" for k, s in thread_summary.items()))
     return 0
 
 

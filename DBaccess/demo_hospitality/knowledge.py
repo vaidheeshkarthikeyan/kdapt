@@ -190,3 +190,27 @@ DEMO_QUESTIONS = [
     "Show the menu engineering analysis for Pike & Pine Steakhouse",
     "What is the labor cost per cover by outlet by month?",
 ]
+
+# Graded question set (easy / medium / complex). build_demo.py --steps threads
+# asks each one like a user would and saves the answered thread in the ModelSet,
+# so they appear in the sidebar ready to open.
+THREAD_QUESTIONS = [
+    ("easy", "How many rooms does each property have, by room type?"),
+    ("easy", "What was total room revenue by property by month this year?"),
+    ("easy", "What are the top 10 menu items by revenue in the last 3 months, and which outlet sells each one?"),
+    ("medium", "What is the average length of stay and booking lead time by market segment?"),
+    ("medium", "What were the average covers per check and average check total by meal period for each outlet last month?"),
+    ("medium", "What percentage of reservations were cancelled or no-shows, by property, over the last 6 months?"),
+    ("medium", "Which vendors did we spend the most with in SAP B1 over the last 6 months, by property?"),
+    ("complex", "What is the year-over-year change in room revenue by property and market segment for the last 90 days?"),
+    ("complex", "How much do in-house hotel guests spend in our restaurants per occupied room night, by property, over the last 3 months?"),
+    ("complex", "What is the theoretical food cost of each Pike & Pine Steakhouse menu item, from its recipe and ingredient average prices, compared with its menu price?"),
+]
+
+# Forecast threads: (question, frequency, periods). Each answer is one date column
+# and one number per complete period; build_demo.py --steps threads saves the thread
+# and runs the Forecast tab on it (MS = monthly, W = weekly, D = daily).
+FORECAST_QUESTIONS = [
+    ("Show total occupied rooms across all properties per day for the last 365 days, excluding today and future dates", "D", 30),
+    ("Show total food and beverage revenue across all outlets per week for each of the last 100 complete weeks", "W", 12),
+]

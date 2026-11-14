@@ -177,3 +177,27 @@ DEMO_QUESTIONS = [
     "Which customers ordered more in the last 8 weeks than in the 8 weeks before?",
     "What is the planned load on each work center for the next 8 weeks compared with capacity?",
 ]
+
+# Graded question set (easy / medium / complex). build_demo.py --steps threads
+# asks each one like a user would and saves the answered thread in the ModelSet,
+# so they appear in the sidebar ready to open.
+THREAD_QUESTIONS = [
+    ("easy", "How many production orders did we finish each month this year?"),
+    ("easy", "Who are our top 10 customers by sales over the last 12 months?"),
+    ("easy", "Which items are below safety stock right now?"),
+    ("medium", "What is the average production delay in days by product family over the last 6 months?"),
+    ("medium", "What were the top downtime reasons by work center over the last 3 months, in hours?"),
+    ("medium", "Which receipt inspections failed in the last 90 days, by vendor and defect type?"),
+    ("medium", "How much did we spend with each vendor over the last 12 months, and how many purchase orders did we place?"),
+    ("complex", "For each product family, compare standard cost with actual production cost per good unit over the last 6 months, with the variance percentage"),
+    ("complex", "Which open sales order lines due to ship in the next 4 weeks are for items whose available inventory (physical minus reserved) is less than the quantity ordered?"),
+    ("complex", "Rank vendors over the last 6 months by on-time delivery rate, inspection pass rate and purchase spend"),
+]
+
+# Forecast threads: (question, frequency, periods). Each answer is one date column
+# and one number per complete period; build_demo.py --steps threads saves the thread
+# and runs the Forecast tab on it (MS = monthly, W = weekly, D = daily).
+FORECAST_QUESTIONS = [
+    ("Show total shipped sales revenue for each complete month over the last 24 months, excluding the current month", "MS", 6),
+    ("Show total good units produced per week for each of the last 100 complete weeks", "W", 12),
+]

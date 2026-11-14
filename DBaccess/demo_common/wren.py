@@ -218,3 +218,120 @@ class WrenClient:
                 out["status"] = "SQL_FAILED"
                 out["error"] = {"message": str(exc)}
         return out
+
+    # ── saved threads (the conversations listed in the sidebar) ─────────
+    def list_threads(self) -> list[dict]:
+        return self.gql("query { threads { id summary } }")["threads"]
+
+    def delete_thread(self, thread_id: int) -> None:
+        self.gql("mutation($w: ThreadUniqueWhereInput!) { deleteThread(where: $w) }",
+                 {"w": {"id": thread_id}})
+
+    def _poll_asking_task(self, task_id: str, deadline: float) -> dict:
+        result: dict = {}
+        while time.time() < deadline:
+            result = self.gql(
+                "query($t: String!) { askingTask(taskId: $t) { status type error { code message } candidates { sql } } }",
+                {"t": task_id},
+            )["askingTask"] or {}
+            if result.get("status") in ("FINISHED", "FAILED", "STOPPED"):
+                break
+            time.sleep(2)
+        return result
+
+    def _stream_answer(self, response_id: int, timeout: int) -> None:
+        """Consume the answer stream, as the thread page does; wren-ui saves the
+        text (answerDetail.content) only when this stream reaches its end."""
+        base = self.url.rsplit("/api/graphql", 1)[0]
+        req = urllib.request.Request(
+            f"{base}/api/ask_task/streaming_answer?responseId={response_id}",
+            headers={"authorization": f"Bearer {self.token}", "accept": "text/event-stream",
+                     **({"x-model-set-id": str(self.model_set)} if self.model_set else {})},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            for raw in resp:
+                if b'"done":true' in raw.replace(b" ", b""):
+                    break
+
+    def create_answered_thread(self, question: str, timeout: int = 300) -> dict:
+        """Ask a question exactly like the home page and leave a finished thread.
+
+        createAskingTask -> poll -> createThread(taskId) -> generateThreadResponseAnswer
+        -> stream the answer -> poll until the answer is FINISHED. Then re-run the
+        SQL to check it returns rows.
+        """
+        t0 = time.time()
+        deadline = t0 + timeout
+        out = {"question": question, "status": None, "seconds": 0, "thread_id": None,
+               "response_id": None, "sql": None, "answer": None, "columns": [], "rows": [],
+               "row_count": 0, "empty_columns": [], "error": None}
+        task_id = self.gql("mutation($d: AskingTaskInput!) { createAskingTask(data: $d) { id } }",
+                           {"d": {"question": question}})["createAskingTask"]["id"]
+        task = self._poll_asking_task(task_id, deadline)
+        if task.get("status") != "FINISHED" or task.get("type") != "TEXT_TO_SQL" or not task.get("candidates"):
+            out.update(status=f"ASK_{task.get('status')}_{task.get('type')}", error=task.get("error"),
+                       seconds=round(time.time() - t0))
+            return out
+
+        thread_id = self.gql("mutation($d: CreateThreadInput!) { createThread(data: $d) { id } }",
+                             {"d": {"taskId": task_id}})["createThread"]["id"]
+        resp = self.gql("query($t: Int!) { thread(threadId: $t) { responses { id sql } } }",
+                        {"t": thread_id})["thread"]["responses"][0]
+        out.update(thread_id=thread_id, response_id=resp["id"], sql=resp["sql"])
+
+        self.gql("mutation($r: Int!) { generateThreadResponseAnswer(responseId: $r) { id } }",
+                 {"r": resp["id"]})
+        detail_q = ("query($r: Int!) { threadResponse(responseId: $r) "
+                    "{ answerDetail { status content numRowsUsedInLLM error { code message } } } }")
+        streamed = False
+        detail: dict = {}
+        while time.time() < deadline:
+            detail = self.gql(detail_q, {"r": resp["id"]})["threadResponse"]["answerDetail"] or {}
+            status = detail.get("status")
+            if status == "STREAMING" and not streamed:
+                self._stream_answer(resp["id"], max(30, int(deadline - time.time())))
+                streamed = True
+                continue
+            if status in ("FINISHED", "FAILED", "INTERRUPTED"):
+                break
+            time.sleep(2)
+        out.update(status=f"ANSWER_{detail.get('status')}", answer=detail.get("content"),
+                   error=detail.get("error"), seconds=round(time.time() - t0))
+        if detail.get("status") == "FINISHED":
+            try:
+                preview = self.preview(resp["sql"], limit=500)
+                cols = [c["name"] for c in preview["columns"]]
+                data = preview["data"]
+                out.update(columns=cols, rows=data[:5], row_count=len(data),
+                           empty_columns=[c for i, c in enumerate(cols)
+                                          if data and all(r[i] is None for r in data)])
+                out["status"] = "OK" if data and not out["empty_columns"] and (out["answer"] or "").strip() \
+                    else "OK_BUT_EMPTY"
+            except WrenError as exc:
+                out.update(status="SQL_FAILED", error={"message": str(exc)})
+        return out
+
+    def generate_forecast(self, response_id: int, *, date_column: str, target_column: str,
+                          frequency: str, periods: int, timeout: int = 300) -> dict:
+        """Run the Forecast tab on a thread response and wait for the result."""
+        t0 = time.time()
+        self.gql(
+            "mutation($r: Int!, $d: GenerateForecastInput!) { generateThreadResponseForecast(responseId: $r, data: $d) { id } }",
+            {"r": response_id, "d": {"dateColumn": date_column, "targetColumn": target_column,
+                                     "frequency": frequency, "periods": periods}},
+        )
+        detail: dict = {}
+        while time.time() - t0 < timeout:
+            detail = self.gql(
+                "query($r: Int!) { threadResponse(responseId: $r) { forecastDetail "
+                "{ status executionTimeMs error { code message } results } } }",
+                {"r": response_id},
+            )["threadResponse"]["forecastDetail"] or {}
+            if detail.get("status") in ("FINISHED", "FAILED", "STOPPED"):
+                break
+            time.sleep(2)
+        results = detail.get("results") or {}
+        return {"status": detail.get("status"), "seconds": round(time.time() - t0),
+                "error": detail.get("error"), "models": sorted((results.get("predictions") or {}).keys())
+                if isinstance(results.get("predictions"), dict) else results.get("metadata", {}).get("models"),
+                "metadata": results.get("metadata")}

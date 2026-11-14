@@ -1,0 +1,638 @@
+[
+  {
+    "question": "How many rooms does each property have, by room type?",
+    "status": "OK",
+    "seconds": 32,
+    "thread_id": 136,
+    "response_id": 138,
+    "sql": "SELECT\n  \"t\".\"property_code\" AS \"property_code\",\n  \"t\".\"room_type\" AS \"room_type\",\n  \"t\".\"room_type_name\" AS \"room_type_name\",\n  \"t\".\"room_count\" AS \"room_count\"\nFROM\n  \"opera_room_type\" AS \"t\"",
+    "answer": "| Property | Standard King | Standard Two Queens | Deluxe King View | One-Bedroom Suite | Total |\n|---|---:|---:|---:|---:|---:|\n| SEA | 136 | 119 | 58 | 27 | 340 |\n| SCT | 112 | 98 | 48 | 22 | 280 |\n| DEN | 104 | 91 | 44 | 21 | 260 |\n| PDX | 68 | 59 | 29 | 14 | 170 |",
+    "columns": [
+      "property_code",
+      "room_type",
+      "room_type_name",
+      "room_count"
+    ],
+    "rows": [
+      [
+        "SEA",
+        "KNG",
+        "Standard King",
+        136
+      ],
+      [
+        "SEA",
+        "QQ",
+        "Standard Two Queens",
+        119
+      ],
+      [
+        "SEA",
+        "DLX",
+        "Deluxe King View",
+        58
+      ],
+      [
+        "SEA",
+        "STE",
+        "One-Bedroom Suite",
+        27
+      ],
+      [
+        "SCT",
+        "KNG",
+        "Standard King",
+        112
+      ]
+    ],
+    "row_count": 16,
+    "empty_columns": [],
+    "error": null,
+    "level": "easy"
+  },
+  {
+    "question": "What was total room revenue by property by month this year?",
+    "status": "OK",
+    "seconds": 35,
+    "thread_id": 137,
+    "response_id": 139,
+    "sql": "SELECT\n  \"p\".\"property_name\" AS \"property_name\",\n  DATE_TRUNC ('MONTH', \"n\".\"stay_date\") AS \"month\",\n  SUM(\"n\".\"room_revenue\") AS \"total_room_revenue\"\nFROM\n  \"opera_reservation_daily\" AS \"n\"\n  JOIN \"opera_property\" AS \"p\" USING (\"property_code\")\nWHERE\n  \"n\".\"stay_date\" >= DATE_TRUNC ('YEAR', CURRENT_DATE)\n  AND \"n\".\"stay_date\" < CURRENT_DATE\nGROUP BY\n  \"property_code\",\n  \"p\".\"property_name\",\n  DATE_TRUNC ('MONTH', \"n\".\"stay_date\")\nORDER BY\n  \"p\".\"property_name\",\n  DATE_TRUNC ('MONTH', \"n\".\"stay_date\")",
+    "answer": "Room revenue for **2026 to date** is shown below. November is partial, covering stays through **November 13**.\n\n| Property | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov* |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| Cascade Denver Airport | $846,705.08 | $771,722.66 | $860,967.29 | $836,279.08 | $858,674.67 | $873,723.43 | $887,523.17 | $874,792.22 | $859,625.03 | $990,012.59 | $383,066.04 |\n| Cascade Portland Pearl | $754,002.96 | $728,244.75 | $962,123.60 | $903,195.45 | $1,006,129.36 | $1,048,218.44 | $1,203,902.84 | $1,207,673.12 | $1,053,952.16 | $1,012,879.77 | $439,558.28 |\n| Cascade Scottsdale Resort & Spa | $2,841,109.38 | $2,897,014.78 | $3,371,023.36 | $2,545,663.53 | $1,606,095.71 | $718,061.68 | $559,393.58 | $628,090.07 | $992,932.42 | $1,636,320.67 | $890,615.77 |\n| Cascade Seattle Downtown | $1,367,011.79 | $1,383,603.47 | $1,935,935.22 | $1,824,616.92 | $1,782,351.26 | $1,954,803.03 | $2,046,578.82 | $2,109,668.55 | $1,878,557.99 | $1,738,149.68 | $694,000.00 |\n\n\\\\*November totals are month-to-date.",
+    "columns": [
+      "property_name",
+      "month",
+      "total_room_revenue",
+      "date_trunc"
+    ],
+    "rows": [
+      [
+        "Cascade Denver Airport",
+        "2026-01-01 00:00:00.000000",
+        846705.08,
+        "2026-01-01 00:00:00.000000"
+      ],
+      [
+        "Cascade Denver Airport",
+        "2026-02-01 00:00:00.000000",
+        771722.66,
+        "2026-02-01 00:00:00.000000"
+      ],
+      [
+        "Cascade Denver Airport",
+        "2026-03-01 00:00:00.000000",
+        860967.29,
+        "2026-03-01 00:00:00.000000"
+      ],
+      [
+        "Cascade Denver Airport",
+        "2026-04-01 00:00:00.000000",
+        836279.08,
+        "2026-04-01 00:00:00.000000"
+      ],
+      [
+        "Cascade Denver Airport",
+        "2026-05-01 00:00:00.000000",
+        858674.67,
+        "2026-05-01 00:00:00.000000"
+      ]
+    ],
+    "row_count": 44,
+    "empty_columns": [],
+    "error": null,
+    "level": "easy"
+  },
+  {
+    "question": "What are the top 10 menu items by revenue in the last 3 months, and which outlet sells each one?",
+    "status": "OK",
+    "seconds": 53,
+    "thread_id": 138,
+    "response_id": 140,
+    "sql": "WITH\n  \"ranked_item_revenue\" AS (\n    SELECT\n      \"menu_item_id\",\n      \"m\".\"item_name\" AS \"menu_item\",\n      \"rvc_number\",\n      \"r\".\"rvc_name\" AS \"outlet\",\n      SUM(\"d\".\"line_total\") AS \"revenue\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          SUM(\"d\".\"line_total\") DESC NULLS FIRST\n      ) AS \"revenue_rank\"\n    FROM\n      \"simphony_check_detail\" AS \"d\"\n      JOIN \"simphony_guest_check\" AS \"c\" USING (\"check_id\")\n      JOIN \"simphony_revenue_center\" AS \"r\" USING (\"rvc_number\")\n      JOIN \"simphony_menu_item\" AS \"m\" USING (\"menu_item_id\", \"rvc_number\")\n    WHERE\n      \"c\".\"business_date\" >= CURRENT_DATE - INTERVAL '3' MONTH\n    GROUP BY\n      \"menu_item_id\",\n      \"m\".\"item_name\",\n      \"rvc_number\",\n      \"r\".\"rvc_name\"\n  )\nSELECT\n  \"ranked_item_revenue\".\"menu_item\",\n  \"ranked_item_revenue\".\"outlet\",\n  \"ranked_item_revenue\".\"revenue\",\n  \"ranked_item_revenue\".\"revenue_rank\"\nFROM\n  \"ranked_item_revenue\"\nWHERE\n  \"ranked_item_revenue\".\"revenue_rank\" <= 10\nORDER BY\n  \"ranked_item_revenue\".\"revenue_rank\",\n  \"ranked_item_revenue\".\"revenue\" DESC NULLS FIRST",
+    "answer": "## Top 10 menu item and outlet combinations by revenue\n\n| Rank | Menu item | Outlet | Revenue |\n|---:|---|---|---:|\n| 1 | Ribeye 16 oz | Pike & Pine Steakhouse | $119,770.00 |\n| 2 | Ribeye 16 oz | Pearl Bistro | $81,548.00 |\n| 3 | Breakfast Burrito | Runway Cafe | $81,390.00 |\n| 4 | New York Strip 14 oz | Saguaro Grill | $76,819.60 |\n| 5 | Filet Mignon 8 oz | Pike & Pine Steakhouse | $75,874.00 |\n| 6 | Filet Mignon 8 oz | Saguaro Grill | $75,284.00 |\n| 7 | Ribeye 16 oz | Saguaro Grill | $73,242.40 |\n| 8 | House Margarita | Lobby Bar Seattle | $72,315.00 |\n| 9 | Cheeseburger | Runway Cafe | $70,452.00 |\n| 10 | Turkey Pesto Panini | Runway Cafe | $65,904.00 |\n\nThese are the top item-and-outlet combinations for the last three months.",
+    "columns": [
+      "menu_item",
+      "outlet",
+      "revenue",
+      "revenue_rank"
+    ],
+    "rows": [
+      [
+        "Ribeye 16 oz",
+        "Pike & Pine Steakhouse",
+        119770,
+        1
+      ],
+      [
+        "Ribeye 16 oz",
+        "Pearl Bistro",
+        81548,
+        2
+      ],
+      [
+        "Breakfast Burrito",
+        "Runway Cafe",
+        81390,
+        3
+      ],
+      [
+        "New York Strip 14 oz",
+        "Saguaro Grill",
+        76819.6,
+        4
+      ],
+      [
+        "Filet Mignon 8 oz",
+        "Pike & Pine Steakhouse",
+        75874,
+        5
+      ]
+    ],
+    "row_count": 10,
+    "empty_columns": [],
+    "error": null,
+    "level": "easy"
+  },
+  {
+    "question": "What is the average length of stay and booking lead time by market segment?",
+    "status": "OK",
+    "seconds": 36,
+    "thread_id": 139,
+    "response_id": 141,
+    "sql": "SELECT\n  \"ms\".\"description\" AS \"market_segment\",\n  ROUND(CAST(AVG(\"r\".\"nights\") AS DECIMAL), 2) AS \"average_length_of_stay_nights\",\n  ROUND(\n    CAST(\n      AVG(\"r\".\"arrival_date\" - \"r\".\"booking_date\") AS DECIMAL\n    ),\n    2\n  ) AS \"average_booking_lead_time_days\"\nFROM\n  \"opera_reservation\" AS \"r\"\n  JOIN \"opera_market_segment\" AS \"ms\" USING (\"segment_code\")\nWHERE\n  \"r\".\"arrival_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n  AND \"r\".\"arrival_date\" < CURRENT_DATE\n  AND NOT LOWER(\"r\".\"reservation_status\") IN (LOWER('Cancelled'), LOWER('No Show'))\nGROUP BY\n  \"segment_code\",\n  \"ms\".\"description\"\nORDER BY\n  \"ms\".\"description\"",
+    "answer": "Over the past 12 months, excluding canceled and no-show reservations:\n\n| Market segment | Average stay | Average booking lead time |\n|---|---:|---:|\n| Business travelers | 1.52 nights | 8.52 days |\n| Conferences, weddings, and groups | 2.02 nights | 74.74 days |\n| Contracted airline crew | 1.19 nights | 19.44 days |\n| Government travelers | 1.47 nights | 13.83 days |\n| Vacation and leisure travelers | 2.51 nights | 34.21 days |",
+    "columns": [
+      "market_segment",
+      "average_length_of_stay_nights",
+      "average_booking_lead_time_days"
+    ],
+    "rows": [
+      [
+        "Business travelers on company or negotiated rates",
+        1.52,
+        8.52
+      ],
+      [
+        "Conferences, weddings and group blocks",
+        2.02,
+        74.74
+      ],
+      [
+        "Contracted airline crew rooms",
+        1.19,
+        19.44
+      ],
+      [
+        "Government travelers on per-diem rates",
+        1.47,
+        13.83
+      ],
+      [
+        "Vacation and individual leisure travelers",
+        2.51,
+        34.21
+      ]
+    ],
+    "row_count": 5,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "What were the average covers per check and average check total by meal period for each outlet last month?",
+    "status": "OK",
+    "seconds": 34,
+    "thread_id": 140,
+    "response_id": 142,
+    "sql": "SELECT\n  \"r\".\"rvc_name\" AS \"outlet\",\n  \"m\".\"name\" AS \"meal_period\",\n  ROUND(CAST(AVG(\"c\".\"covers\") AS DECIMAL), 2) AS \"average_covers_per_check\",\n  ROUND(AVG(\"c\".\"check_total\"), 2) AS \"average_check_total\"\nFROM\n  \"simphony_guest_check\" AS \"c\"\n  JOIN \"simphony_revenue_center\" AS \"r\" USING (\"rvc_number\")\n  JOIN \"simphony_meal_period\" AS \"m\" USING (\"meal_period_id\")\nWHERE\n  \"c\".\"business_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE - INTERVAL '1' MONTH)\n  AND \"c\".\"business_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  \"rvc_number\",\n  \"r\".\"rvc_name\",\n  \"meal_period_id\",\n  \"m\".\"name\"\nORDER BY\n  \"r\".\"rvc_name\",\n  \"m\".\"name\"",
+    "answer": "## Last month (October 2026)\n\n| Outlet | Meal period | Avg. covers per check | Avg. check total |\n|---|---|---:|---:|\n| Altitude Bar | Dinner | 1.88 | $52.01 |\n| Altitude Bar | Late Night | 1.85 | $50.81 |\n| In-Room Dining Scottsdale | Breakfast | 1.94 | $97.46 |\n| In-Room Dining Scottsdale | Dinner | 1.98 | $104.26 |\n| In-Room Dining Scottsdale | Late Night | 1.94 | $100.11 |\n| In-Room Dining Scottsdale | Lunch | 1.63 | $82.38 |\n| Lobby Bar Seattle | Dinner | 1.95 | $51.78 |\n| Lobby Bar Seattle | Late Night | 1.91 | $51.15 |\n| Oasis Pool Bar | Dinner | 1.86 | $48.87 |\n| Oasis Pool Bar | Late Night | 1.92 | $48.88 |\n| Pearl Bistro | Dinner | 1.88 | $86.03 |\n| Pearl Bistro | Lunch | 1.83 | $83.29 |\n| Pike & Pine Steakhouse | Dinner | 1.91 | $86.50 |\n| Pike & Pine Steakhouse | Lunch | 1.92 | $87.75 |\n| Runway Cafe | Breakfast | 1.30 | $28.61 |\n| Runway Cafe | Lunch | 1.31 | $28.43 |\n| Saguaro Grill | Dinner | 1.92 | $91.43 |\n| Saguaro Grill | Lunch | 1.85 | $89.84 |",
+    "columns": [
+      "outlet",
+      "meal_period",
+      "average_covers_per_check",
+      "average_check_total"
+    ],
+    "rows": [
+      [
+        "Altitude Bar",
+        "Dinner",
+        1.88,
+        52.01
+      ],
+      [
+        "Altitude Bar",
+        "Late Night",
+        1.85,
+        50.81
+      ],
+      [
+        "In-Room Dining Scottsdale",
+        "Breakfast",
+        1.94,
+        97.46
+      ],
+      [
+        "In-Room Dining Scottsdale",
+        "Dinner",
+        1.98,
+        104.26
+      ],
+      [
+        "In-Room Dining Scottsdale",
+        "Late Night",
+        1.94,
+        100.11
+      ]
+    ],
+    "row_count": 18,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "What percentage of reservations were cancelled or no-shows, by property, over the last 6 months?",
+    "status": "OK",
+    "seconds": 33,
+    "thread_id": 141,
+    "response_id": 143,
+    "sql": "SELECT\n  \"p\".\"property_name\" AS \"property_name\",\n  ROUND(\n    100.0 * COUNT(*) FILTER (\n      WHERE\n        \"r\".\"reservation_status\" IN ('Cancelled', 'No Show')\n    ) / NULLIF(COUNT(*), 0),\n    1\n  ) AS \"cancelled_or_no_show_pct\"\nFROM\n  \"opera_reservation\" AS \"r\"\n  JOIN \"opera_property\" AS \"p\" USING (\"property_code\")\nWHERE\n  \"r\".\"arrival_date\" >= CURRENT_DATE - INTERVAL '6' MONTH\n  AND \"r\".\"arrival_date\" < CURRENT_DATE\nGROUP BY\n  \"property_code\",\n  \"p\".\"property_name\"\nORDER BY\n  \"p\".\"property_name\"",
+    "answer": "Over the last 6 months, the percentage of reservations that were cancelled or no-shows by property was:\n\n- Cascade Denver Airport: **11.8%**\n- Cascade Portland Pearl: **12.9%**\n- Cascade Scottsdale Resort & Spa: **13.5%**\n- Cascade Seattle Downtown: **11.7%**",
+    "columns": [
+      "property_name",
+      "cancelled_or_no_show_pct"
+    ],
+    "rows": [
+      [
+        "Cascade Denver Airport",
+        11.8
+      ],
+      [
+        "Cascade Portland Pearl",
+        12.9
+      ],
+      [
+        "Cascade Scottsdale Resort & Spa",
+        13.5
+      ],
+      [
+        "Cascade Seattle Downtown",
+        11.7
+      ]
+    ],
+    "row_count": 4,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "Which vendors did we spend the most with in SAP B1 over the last 6 months, by property?",
+    "status": "OK",
+    "seconds": 45,
+    "thread_id": 142,
+    "response_id": 144,
+    "sql": "WITH\n  \"vendor_spend\" AS (\n    SELECT\n      \"w\".\"u_property\" AS \"property_code\",\n      \"v\".\"cardname\" AS \"vendor_name\",\n      SUM(\"i\".\"doctotal\") AS \"total_invoiced_spend\"\n    FROM\n      \"sapb1_hotel_opch\" AS \"i\"\n      JOIN \"sapb1_hotel_ocrd\" AS \"v\" USING (\"cardcode\")\n      JOIN \"sapb1_hotel_owhs\" AS \"w\" USING (\"whscode\")\n    WHERE\n      \"i\".\"docdate\" >= CURRENT_DATE - INTERVAL '6' MONTH\n      AND \"i\".\"docdate\" < CURRENT_DATE + INTERVAL '1' DAY\n    GROUP BY\n      \"w\".\"u_property\",\n      \"v\".\"cardcode\",\n      \"v\".\"cardname\"\n  ),\n  \"ranked_vendor_spend\" AS (\n    SELECT\n      \"s\".\"property_code\",\n      \"s\".\"vendor_name\",\n      \"s\".\"total_invoiced_spend\",\n      DENSE_RANK() OVER (\n        PARTITION BY\n          \"s\".\"property_code\"\n        ORDER BY\n          \"s\".\"total_invoiced_spend\" DESC NULLS FIRST\n      ) AS \"spend_rank\"\n    FROM\n      \"vendor_spend\" AS \"s\"\n  )\nSELECT\n  \"r\".\"property_code\",\n  \"r\".\"vendor_name\",\n  \"r\".\"total_invoiced_spend\",\n  \"r\".\"spend_rank\"\nFROM\n  \"ranked_vendor_spend\" AS \"r\"\nWHERE\n  \"r\".\"spend_rank\" = 1\nORDER BY\n  \"r\".\"property_code\",\n  \"r\".\"total_invoiced_spend\" DESC NULLS FIRST",
+    "answer": "Over the last six months, **Pacific Prime Meats** was the top vendor at every property:\n\n- **DEN:** 105,062.36\n- **PDX:** 181,242.29\n- **SCT:** 263,793.34\n- **SEA:** 262,052.52\n\nAmounts are shown as recorded; the data doesn\u2019t specify a currency.",
+    "columns": [
+      "property_code",
+      "vendor_name",
+      "total_invoiced_spend",
+      "spend_rank"
+    ],
+    "rows": [
+      [
+        "DEN",
+        "Pacific Prime Meats",
+        105062.36,
+        1
+      ],
+      [
+        "PDX",
+        "Pacific Prime Meats",
+        181242.29,
+        1
+      ],
+      [
+        "SCT",
+        "Pacific Prime Meats",
+        263793.34,
+        1
+      ],
+      [
+        "SEA",
+        "Pacific Prime Meats",
+        262052.52,
+        1
+      ]
+    ],
+    "row_count": 4,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "What is the year-over-year change in room revenue by property and market segment for the last 90 days?",
+    "status": "OK",
+    "seconds": 76,
+    "thread_id": 143,
+    "response_id": 145,
+    "sql": "WITH\n  \"revenue_by_period\" AS (\n    SELECT\n      \"p\".\"property_name\" AS \"property_name\",\n      \"r\".\"segment_code\" AS \"segment_code\",\n      COALESCE(\n        SUM(\n          CASE\n            WHEN \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '90' DAY\n            AND \"n\".\"stay_date\" < CURRENT_DATE THEN \"n\".\"room_revenue\"\n            ELSE 0\n          END\n        ),\n        0\n      ) AS \"current_room_revenue\",\n      COALESCE(\n        SUM(\n          CASE\n            WHEN \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '454' DAY\n            AND \"n\".\"stay_date\" < CURRENT_DATE - INTERVAL '364' DAY THEN \"n\".\"room_revenue\"\n            ELSE 0\n          END\n        ),\n        0\n      ) AS \"prior_room_revenue\"\n    FROM\n      \"opera_reservation_daily\" AS \"n\"\n      JOIN \"opera_reservation\" AS \"r\" USING (\"reservation_id\", \"property_code\")\n      JOIN \"opera_property\" AS \"p\" USING (\"property_code\")\n    WHERE\n      \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '454' DAY\n      AND \"n\".\"stay_date\" < CURRENT_DATE\n    GROUP BY\n      \"property_code\",\n      \"p\".\"property_name\",\n      \"r\".\"segment_code\"\n  )\nSELECT\n  \"rbp\".\"property_name\" AS \"property_name\",\n  \"rbp\".\"segment_code\" AS \"segment_code\",\n  \"rbp\".\"current_room_revenue\" AS \"current_room_revenue\",\n  \"rbp\".\"prior_room_revenue\" AS \"prior_room_revenue\",\n  ROUND(\n    \"rbp\".\"current_room_revenue\" - \"rbp\".\"prior_room_revenue\",\n    2\n  ) AS \"revenue_change_usd\",\n  ROUND(\n    100.0 * (\n      \"rbp\".\"current_room_revenue\" - \"rbp\".\"prior_room_revenue\"\n    ) / NULLIF(\"rbp\".\"prior_room_revenue\", 0),\n    2\n  ) AS \"revenue_change_pct\"\nFROM\n  \"revenue_by_period\" AS \"rbp\"\nORDER BY\n  \"rbp\".\"property_name\",\n  \"rbp\".\"segment_code\"",
+    "answer": "Room revenue over the **last 90 days** compared with the same 90-day period a year earlier:\n\n| Property | Market segment | Change in revenue | Change |\n|---|---|---:|---:|\n| Cascade Denver Airport | Airline Crew | +$5,032.24 | +2.33% |\n| Cascade Denver Airport | Corporate | +$8,649.17 | +1.09% |\n| Cascade Denver Airport | Government | +$19,846.93 | +11.02% |\n| Cascade Denver Airport | Group | +$142,137.50 | +52.99% |\n| Cascade Denver Airport | Leisure | +$67,598.27 | +6.76% |\n| Cascade Portland Pearl | Airline Crew | \u2212$992.04 | \u22121.71% |\n| Cascade Portland Pearl | Corporate | \u2212$17,528.77 | \u22123.47% |\n| Cascade Portland Pearl | Government | +$7,692.44 | +9.12% |\n| Cascade Portland Pearl | Group | +$30,646.41 | +11.07% |\n| Cascade Portland Pearl | Leisure | +$112,021.76 | +5.41% |\n| Cascade Scottsdale Resort & Spa | Airline Crew | +$15,610.65 | +34.45% |\n| Cascade Scottsdale Resort & Spa | Corporate | +$18,507.41 | +8.36% |\n| Cascade Scottsdale Resort & Spa | Government | +$3,725.49 | +9.18% |\n| Cascade Scottsdale Resort & Spa | Group | +$87,905.10 | +16.22% |\n| Cascade Scottsdale Resort & Spa | Leisure | +$195,034.20 | +7.31% |\n| Cascade Seattle Downtown | Airline Crew | \u2212$3,322.81 | \u22124.42% |\n| Cascade Seattle Downtown | Corporate | \u2212$118,475.51 | \u22125.27% |\n| Cascade Seattle Downtown | Government | \u2212$29,148.44 | \u221210.59% |\n| Cascade Seattle Downtown | Group | \u2212$91,759.83 | \u22129.71% |\n| Cascade Seattle Downtown | Leisure | \u2212$203,351.47 | \u22128.80% |\n\n**Highlights:** Revenue increased in every segment at Denver and Scottsdale. Seattle declined across all segments; Portland grew in three of five segments. The largest increase was Denver\u2019s Group segment (**+$142,137.50, +52.99%**), while the largest decrease was Seattle\u2019s Leisure segment (**\u2212$203,351.47, \u22128.80%**).",
+    "columns": [
+      "property_name",
+      "segment_code",
+      "current_room_revenue",
+      "prior_room_revenue",
+      "revenue_change_usd",
+      "revenue_change_pct"
+    ],
+    "rows": [
+      [
+        "Cascade Denver Airport",
+        "Airline Crew",
+        221093.7,
+        216061.46,
+        5032.24,
+        2.33
+      ],
+      [
+        "Cascade Denver Airport",
+        "Corporate",
+        802971.06,
+        794321.89,
+        8649.17,
+        1.09
+      ],
+      [
+        "Cascade Denver Airport",
+        "Government",
+        199956.62,
+        180109.69,
+        19846.93,
+        11.02
+      ],
+      [
+        "Cascade Denver Airport",
+        "Group",
+        410350.71,
+        268213.21,
+        142137.5,
+        52.99
+      ],
+      [
+        "Cascade Denver Airport",
+        "Leisure",
+        1067099.93,
+        999501.66,
+        67598.27,
+        6.76
+      ]
+    ],
+    "row_count": 20,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex"
+  },
+  {
+    "question": "How much do in-house hotel guests spend in our restaurants per occupied room night, by property, over the last 3 months?",
+    "status": "OK",
+    "seconds": 53,
+    "thread_id": 144,
+    "response_id": 146,
+    "sql": "WITH\n  \"restaurant_revenue\" AS (\n    SELECT\n      \"rc\".\"property_code\" AS \"property_code\",\n      SUM(\"cd\".\"line_total\") AS \"restaurant_revenue\"\n    FROM\n      \"simphony_guest_check\" AS \"gc\"\n      JOIN \"simphony_revenue_center\" AS \"rc\" USING (\"rvc_number\")\n      JOIN \"simphony_check_detail\" AS \"cd\" USING (\"check_id\")\n    WHERE\n      \"gc\".\"business_date\" >= CURRENT_DATE - INTERVAL '3' MONTH\n      AND \"gc\".\"business_date\" < CURRENT_DATE\n      AND NOT \"gc\".\"reservation_id\" IS NULL\n      AND LOWER(\"rc\".\"rvc_type\") = LOWER('restaurant')\n    GROUP BY\n      \"rc\".\"property_code\"\n  ),\n  \"occupied_room_nights\" AS (\n    SELECT\n      \"rd\".\"property_code\" AS \"property_code\",\n      COUNT(*) AS \"occupied_room_nights\"\n    FROM\n      \"opera_reservation_daily\" AS \"rd\"\n    WHERE\n      \"rd\".\"stay_date\" >= CURRENT_DATE - INTERVAL '3' MONTH\n      AND \"rd\".\"stay_date\" < CURRENT_DATE\n    GROUP BY\n      \"rd\".\"property_code\"\n  ),\n  \"by_property\" AS (\n    SELECT\n      \"property_code\",\n      COALESCE(\"rr\".\"restaurant_revenue\", 0) AS \"restaurant_revenue\",\n      \"orn\".\"occupied_room_nights\" AS \"occupied_room_nights\"\n    FROM\n      \"occupied_room_nights\" AS \"orn\"\n      LEFT JOIN \"restaurant_revenue\" AS \"rr\" USING (\"property_code\")\n  )\nSELECT\n  \"bp\".\"property_code\" AS \"property_code\",\n  \"bp\".\"restaurant_revenue\" AS \"restaurant_revenue\",\n  \"bp\".\"occupied_room_nights\" AS \"occupied_room_nights\",\n  ROUND(\n    \"bp\".\"restaurant_revenue\" / NULLIF(\"bp\".\"occupied_room_nights\", 0),\n    2\n  ) AS \"restaurant_spend_per_occupied_room_night\"\nFROM\n  \"by_property\" AS \"bp\"\nORDER BY\n  \"bp\".\"property_code\"",
+    "answer": "In-house guests spent per occupied room night over the last three months:\n\n- **DEN:** 0\n- **PDX:** 12.07\n- **SCT:** 12.64\n- **SEA:** 8.73\n\nThese figures cover **August 14\u2013November 13, 2026**. The currency isn\u2019t specified in the data.",
+    "columns": [
+      "property_code",
+      "restaurant_revenue",
+      "occupied_room_nights",
+      "restaurant_spend_per_occupied_room_night"
+    ],
+    "rows": [
+      [
+        "DEN",
+        0,
+        19184,
+        0
+      ],
+      [
+        "PDX",
+        170327,
+        14113,
+        12.07
+      ],
+      [
+        "SCT",
+        213832.3,
+        16915,
+        12.64
+      ],
+      [
+        "SEA",
+        210955,
+        24161,
+        8.73
+      ]
+    ],
+    "row_count": 4,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex"
+  },
+  {
+    "question": "What is the theoretical food cost of each Pike & Pine Steakhouse menu item, from its recipe and ingredient average prices, compared with its menu price?",
+    "status": "OK",
+    "seconds": 38,
+    "thread_id": 145,
+    "response_id": 147,
+    "sql": "SELECT\n  \"m\".\"item_name\" AS \"item_name\",\n  SUM(\"r\".\"quantity\" * \"i\".\"avgprice\") AS \"theoretical_recipe_cost\",\n  \"m\".\"menu_price\" AS \"menu_price\",\n  \"m\".\"menu_price\" - SUM(\"r\".\"quantity\" * \"i\".\"avgprice\") AS \"contribution_margin\"\nFROM\n  \"simphony_menu_item\" AS \"m\"\n  JOIN \"sapb1_hotel_kd_recipe\" AS \"r\" USING (\"menu_item_id\")\n  JOIN \"sapb1_hotel_oitm\" AS \"i\" USING (\"itemcode\")\nWHERE\n  \"m\".\"rvc_number\" = 101\nGROUP BY\n  \"m\".\"menu_item_id\",\n  \"m\".\"item_name\",\n  \"m\".\"menu_price\"",
+    "answer": "The estimated recipe cost for each item, based on ingredient average prices, compared with its menu price:\n\n| Menu item | Theoretical recipe cost | Menu price | Difference |\n|---|---:|---:|---:|\n| Shrimp Cocktail | $6.27 | $19.00 | $12.73 |\n| Burrata & Heirloom Tomato | $4.59 | $17.00 | $12.41 |\n| Crispy Calamari | $3.84 | $16.00 | $12.16 |\n| Wedge Salad | $3.08 | $14.00 | $10.92 |\n| Pan-Roasted Salmon | $11.61 | $36.00 | $24.39 |\n| Herb Roasted Chicken | $7.55 | $29.00 | $21.45 |\n| Wild Mushroom Risotto | $5.20 | $26.00 | $20.80 |\n| Seared Halibut | $14.85 | $42.00 | $27.15 |\n| Ribeye 16 oz | $20.36 | $58.00 | $37.64 |\n| New York Strip 14 oz | $18.25 | $52.00 | $33.75 |\n| Filet Mignon 8 oz | $22.24 | $59.00 | $36.76 |\n| Braised Short Rib | $13.86 | $41.00 | $27.14 |\n| Wagyu Burger | $9.80 | $26.00 | $16.20 |\n| Chocolate Lava Cake | $2.60 | $13.00 | $10.40 |\n| Seasonal Fruit Tart | $2.64 | $12.00 | $9.36 |\n| Glass of Cabernet | $3.84 | $16.00 | $12.16 |\n| Glass of Chardonnay | $3.60 | $15.00 | $11.40 |\n| Old Fashioned | $3.23 | $17.00 | $13.77 |\n| Local IPA Draft | $1.98 | $9.00 | $7.02 |\n| Sparkling Water | $0.90 | $6.00 | $5.10 |\n\nThe difference is the menu price minus the estimated recipe cost; it does not account for labor or other operating expenses.",
+    "columns": [
+      "item_name",
+      "theoretical_recipe_cost",
+      "menu_price",
+      "contribution_margin"
+    ],
+    "rows": [
+      [
+        "Shrimp Cocktail",
+        6.26944,
+        19,
+        12.73056
+      ],
+      [
+        "Burrata & Heirloom Tomato",
+        4.59,
+        17,
+        12.41
+      ],
+      [
+        "Crispy Calamari",
+        3.83985,
+        16,
+        12.16015
+      ],
+      [
+        "Wedge Salad",
+        3.0818,
+        14,
+        10.9182
+      ],
+      [
+        "Pan-Roasted Salmon",
+        11.607024,
+        36,
+        24.392976
+      ]
+    ],
+    "row_count": 20,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex"
+  },
+  {
+    "question": "Show total occupied rooms across all properties per day for the last 365 days, excluding today and future dates",
+    "status": "OK",
+    "seconds": 30,
+    "thread_id": 146,
+    "response_id": 148,
+    "sql": "SELECT\n  \"i\".\"business_date\" AS \"business_date\",\n  SUM(\"i\".\"rooms_sold\") AS \"total_occupied_rooms\"\nFROM\n  \"opera_room_inventory_daily\" AS \"i\"\nWHERE\n  \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '365' DAY\n  AND \"i\".\"business_date\" < CURRENT_DATE\nGROUP BY\n  \"i\".\"business_date\"\nORDER BY\n  \"i\".\"business_date\" ASC",
+    "answer": "Across all properties, occupied rooms were reported for **365 days**, from **Nov. 14, 2025, through Nov. 13, 2026**. Today and future dates are excluded.\n\n| Date | Occupied rooms |\n|---|---:|\n| Nov. 14, 2025 | 860 |\n| Nov. 15, 2025 | 851 |\n| Nov. 16, 2025 | 846 |\n| Nov. 17, 2025 | 883 |\n| Nov. 18, 2025 | 848 |\n| \u2026 | *Daily results omitted* |\n| Nov. 9, 2026 | 816 |\n| Nov. 10, 2026 | 823 |\n| Nov. 11, 2026 | 782 |\n| Nov. 12, 2026 | 834 |\n| Nov. 13, 2026 | 852 |\n\nThere are **355 additional daily totals** not shown.",
+    "columns": [
+      "business_date",
+      "total_occupied_rooms"
+    ],
+    "rows": [
+      [
+        "2025-11-14",
+        860
+      ],
+      [
+        "2025-11-15",
+        851
+      ],
+      [
+        "2025-11-16",
+        846
+      ],
+      [
+        "2025-11-17",
+        883
+      ],
+      [
+        "2025-11-18",
+        848
+      ]
+    ],
+    "row_count": 365,
+    "empty_columns": [],
+    "error": null,
+    "level": "forecast",
+    "frequency": "D",
+    "periods": 30,
+    "forecast": {
+      "date_column": "business_date",
+      "target_column": "total_occupied_rooms",
+      "status": "FINISHED",
+      "seconds": 4,
+      "error": null,
+      "models": [
+        "arima",
+        "exponential_smoothing",
+        "prophet"
+      ],
+      "metadata": {
+        "frequency": "D",
+        "num_samples": 200,
+        "forecast_horizon": 30,
+        "models_requested": [
+          "exponential_smoothing",
+          "arima",
+          "prophet"
+        ],
+        "confidence_levels": [
+          0.5,
+          0.8,
+          0.95
+        ]
+      }
+    }
+  },
+  {
+    "question": "Show total food and beverage revenue across all outlets per week for each of the last 100 complete weeks",
+    "status": "OK",
+    "seconds": 41,
+    "thread_id": 150,
+    "response_id": 152,
+    "sql": "SELECT\n  DATE_TRUNC ('WEEK', \"c\".\"business_date\") AS \"week\",\n  SUM(\"d\".\"line_total\") FILTER (\n    WHERE\n      \"m\".\"major_group\" = 'Food'\n  ) AS \"food_revenue\",\n  SUM(\"d\".\"line_total\") FILTER (\n    WHERE\n      \"m\".\"major_group\" = 'Beverage'\n  ) AS \"beverage_revenue\",\n  SUM(\"d\".\"line_total\") FILTER (\n    WHERE\n      \"m\".\"major_group\" IN ('Food', 'Beverage')\n  ) AS \"total_fb_revenue\"\nFROM\n  \"simphony_guest_check\" AS \"c\"\n  JOIN \"simphony_check_detail\" AS \"d\" USING (\"check_id\")\n  JOIN \"simphony_menu_item\" AS \"m\" USING (\"menu_item_id\")\nWHERE\n  \"c\".\"business_date\" >= DATE_TRUNC ('WEEK', CURRENT_DATE) - (100 * INTERVAL '7' DAY)\n  AND \"c\".\"business_date\" < DATE_TRUNC ('WEEK', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('WEEK', \"c\".\"business_date\")\nORDER BY\n  DATE_TRUNC ('WEEK', \"c\".\"business_date\")",
+    "answer": "Across all outlets, the data covers **100 complete weeks**, from **December 9, 2024, through November 8, 2026**. Here are the five most recent weeks:\n\n| Week beginning | Food revenue | Beverage revenue | Total food & beverage |\n|---|---:|---:|---:|\n| Oct 5, 2026 | 156,531.30 | 99,039.30 | 255,570.60 |\n| Oct 12, 2026 | 162,828.30 | 104,605.10 | 267,433.40 |\n| Oct 19, 2026 | 157,240.70 | 98,959.60 | 256,200.30 |\n| Oct 26, 2026 | 159,987.30 | 100,800.10 | 260,787.40 |\n| Nov 2, 2026 | 163,150.30 | 103,689.30 | 266,839.60 |\n\nThe other 95 weeks are omitted for brevity.",
+    "columns": [
+      "week",
+      "food_revenue",
+      "beverage_revenue",
+      "total_fb_revenue"
+    ],
+    "rows": [
+      [
+        "2024-12-09 00:00:00.000000 +00:00",
+        170634.6,
+        105567.1,
+        276201.7
+      ],
+      [
+        "2024-12-16 00:00:00.000000 +00:00",
+        160764,
+        105712.6,
+        266476.6
+      ],
+      [
+        "2024-12-23 00:00:00.000000 +00:00",
+        165390.8,
+        105056.2,
+        270447
+      ],
+      [
+        "2024-12-30 00:00:00.000000 +00:00",
+        163971.1,
+        104056.3,
+        268027.4
+      ],
+      [
+        "2025-01-06 00:00:00.000000 +00:00",
+        169919.1,
+        105323.4,
+        275242.5
+      ]
+    ],
+    "row_count": 100,
+    "empty_columns": [],
+    "error": null,
+    "level": "forecast",
+    "frequency": "W",
+    "periods": 12,
+    "forecast": {
+      "date_column": "week",
+      "target_column": "total_fb_revenue",
+      "status": "FINISHED",
+      "seconds": 8,
+      "error": null,
+      "models": [
+        "arima",
+        "exponential_smoothing",
+        "prophet"
+      ],
+      "metadata": {
+        "frequency": "W",
+        "num_samples": 200,
+        "forecast_horizon": 12,
+        "models_requested": [
+          "exponential_smoothing",
+          "arima",
+          "prophet"
+        ],
+        "confidence_levels": [
+          0.5,
+          0.8,
+          0.95
+        ]
+      }
+    }
+  }
+]

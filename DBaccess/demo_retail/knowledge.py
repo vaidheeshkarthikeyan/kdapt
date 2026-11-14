@@ -13,6 +13,7 @@ INSTRUCTIONS = [
     """Inventory metrics: stock on hand = SUM(oitw.onhand) (stores have owhs.u_store_type = 'Store'; WEB01 = online, DC01 = distribution center). Sell-through % of a collection or style = (units sold - units returned) / units received (pdn1.quantity) * 100. Planned sell-through and planned units are in kd_otb_plan by u_season and itmsgrpcod. Current collections are items whose u_launch_date is within the last 12 months and not in the future. Units on order = oitw.onorder (open purchase orders, DC01).""",
     """Returns and promotions: return rate % = returned units (rin1.quantity) / sold units (inv1.quantity) * 100, matched through rin1.baseentry = inv1.docentry AND rin1.baseline = inv1.linenum; rin1.u_return_reason gives the reason. Promotions are in kd_promo (start_date, end_date, discount_pct, eligibility); inv1.u_promo_code marks lines sold on a promotion. Basic tees and tanks are oitm.u_basic = true. Markdown history per style is in kd_markdown.""",
     """Loyalty: loyalty members are customers whose cardcode starts with 'M' (ocrd.u_loyalty_tier Silver/Gold/Platinum); 'C-WALKIN' (store) and 'C-WEBGUEST' (online) are anonymous shoppers. All money is USD. For relative dates use CURRENT_DATE (last 13 weeks = docdate >= CURRENT_DATE - INTERVAL '91' DAY).""",
+    """Discount cost definitions (all USD): a markdown lowers the ticket price itself, so inv1.pricebefdi is already the marked-down price (oitm.u_retail_price * (1 - inv1.u_markdown_pct / 100)). Markdown cost = SUM((oitm.u_retail_price - inv1.pricebefdi) * inv1.quantity). Promotion discount cost = SUM((inv1.pricebefdi - inv1.price) * inv1.quantity) on lines with inv1.u_promo_code. Total discount cost = SUM((oitm.u_retail_price - inv1.price) * inv1.quantity). When asked which items, colors, vendors or stores are top, list a ranking (top 10 unless a number is given), not only the single best.""",
 ]
 
 SQL_PAIRS = [
@@ -197,4 +198,28 @@ DEMO_QUESTIONS = [
     "Which styles have the highest online return rate and why?",
     "How did the BOGO promotion on basic tees perform, and did it hurt other tops?",
     "How much more do loyalty members spend per transaction than other customers?",
+]
+
+# Graded question set (easy / medium / complex). build_demo.py --steps threads
+# asks each one like a user would and saves the answered thread in the ModelSet,
+# so they appear in the sidebar ready to open.
+THREAD_QUESTIONS = [
+    ("easy", "What were net sales by month for the last 12 months?"),
+    ("easy", "How many stores do we have in each state and region?"),
+    ("easy", "What are the top 10 colors by units sold in the last 3 months?"),
+    ("medium", "What is the average transaction value and units per transaction by store over the last 4 weeks?"),
+    ("medium", "What share of sales came from the webstore versus physical stores each month this year?"),
+    ("medium", "What are the most common return reasons by category over the last 6 months?"),
+    ("medium", "Show units delivered and average cost per unit for each vendor over the last 6 months"),
+    ("complex", "Which stores' net sales changed most in the last 13 weeks versus the same 13 weeks last year, and how did their transaction counts and average basket change?"),
+    ("complex", "What are the weeks of supply by category, using stock on hand divided by average weekly units sold over the last 4 weeks?"),
+    ("complex", "How much revenue did markdowns and promotions each cost us by category over the last 6 months?"),
+]
+
+# Forecast threads: (question, frequency, periods). Each answer is one date column
+# and one number per complete period; build_demo.py --steps threads saves the thread
+# and runs the Forecast tab on it (MS = monthly, W = weekly, D = daily).
+FORECAST_QUESTIONS = [
+    ("Show total net sales per week for each of the last 100 complete weeks", "W", 12),
+    ("Show the number of webstore orders per day for the last 365 days, excluding today", "D", 30),
 ]

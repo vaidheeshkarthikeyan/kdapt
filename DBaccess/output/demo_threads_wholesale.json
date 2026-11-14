@@ -1,0 +1,660 @@
+[
+  {
+    "question": "How many active products do we have in each product group?",
+    "status": "OK",
+    "seconds": 32,
+    "thread_id": 112,
+    "response_id": 114,
+    "sql": "SELECT\n  \"g\".\"name\" AS \"product_group\",\n  COUNT(DISTINCT \"i\".\"item_id\") FILTER (\n    WHERE\n      LOWER(\"i\".\"lifecycle_status\") = LOWER('Active')\n  ) AS \"active_product_count\"\nFROM\n  \"sage_product_group\" AS \"g\"\n  LEFT JOIN \"sage_stock_item\" AS \"i\" USING (\"product_group_id\")\nGROUP BY\n  \"g\".\"product_group_id\",\n  \"g\".\"name\"\nORDER BY\n  \"g\".\"name\"",
+    "answer": "Active products by product group:\n\n- Bath: 74\n- Christmas & Holiday: 107\n- Cleaning: 84\n- Garden & Patio: 73\n- Heating & Comfort: 56\n- Home Decor: 75\n- Kitchenware: 149\n- Laundry: 83\n- Small Appliances: 87\n- Storage & Organization: 112",
+    "columns": [
+      "product_group",
+      "active_product_count"
+    ],
+    "rows": [
+      [
+        "Bath",
+        74
+      ],
+      [
+        "Christmas & Holiday",
+        107
+      ],
+      [
+        "Cleaning",
+        84
+      ],
+      [
+        "Garden & Patio",
+        73
+      ],
+      [
+        "Heating & Comfort",
+        56
+      ]
+    ],
+    "row_count": 10,
+    "empty_columns": [],
+    "error": null,
+    "level": "easy"
+  },
+  {
+    "question": "What were total sales by month for the last 12 months?",
+    "status": "OK",
+    "seconds": 33,
+    "thread_id": 113,
+    "response_id": 115,
+    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\") AS \"month\",\n  SUM(\"l\".\"line_total_usd\") AS \"total_sales_usd\"\nFROM\n  \"sage_sop_order_line\" AS \"l\"\nWHERE\n  LOWER(\"l\".\"line_status\") = LOWER('Despatched')\n  AND \"l\".\"despatch_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\nGROUP BY\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\")\nORDER BY\n  \"month\"",
+    "answer": "Sales from **November 14, 2025, through November 14, 2026** are shown below. November 2025 and November 2026 are partial months.\n\n| Month | Sales (USD) |\n|---|---:|\n| November 2025 | $1,788,688.14 |\n| December 2025 | $2,127,031.37 |\n| January 2026 | $1,929,235.25 |\n| February 2026 | $1,553,061.29 |\n| March 2026 | $1,596,285.86 |\n| April 2026 | $1,534,349.73 |\n| May 2026 | $1,790,387.80 |\n| June 2026 | $1,707,215.71 |\n| July 2026 | $1,589,411.19 |\n| August 2026 | $1,604,383.79 |\n| September 2026 | $1,655,831.08 |\n| October 2026 | $2,770,881.08 |\n| November 2026 (through Nov 14) | $1,017,429.21 |",
+    "columns": [
+      "month",
+      "total_sales_usd"
+    ],
+    "rows": [
+      [
+        "2025-11-01 00:00:00.000000",
+        1788688.14
+      ],
+      [
+        "2025-12-01 00:00:00.000000",
+        2127031.37
+      ],
+      [
+        "2026-01-01 00:00:00.000000",
+        1929235.25
+      ],
+      [
+        "2026-02-01 00:00:00.000000",
+        1553061.29
+      ],
+      [
+        "2026-03-01 00:00:00.000000",
+        1596285.86
+      ]
+    ],
+    "row_count": 13,
+    "empty_columns": [],
+    "error": null,
+    "level": "easy"
+  },
+  {
+    "question": "List our suppliers by country with their production and transit lead times",
+    "status": "OK",
+    "seconds": 30,
+    "thread_id": 114,
+    "response_id": 116,
+    "sql": "SELECT\n  \"s\".\"supplier_name\" AS \"supplier_name\",\n  \"s\".\"country\" AS \"country\",\n  \"s\".\"production_lead_time_days\" AS \"production_lead_time_days\",\n  \"s\".\"transit_days\" AS \"transit_days\"\nFROM\n  \"sage_pl_supplier_account\" AS \"s\"\nORDER BY\n  \"s\".\"country\",\n  \"s\".\"supplier_name\"",
+    "answer": "Lead times are in days.\n\n### China\n| Supplier | Production | Transit |\n|---|---:|---:|\n| Dongguan Pinnacle Plastics | 28 | 28 |\n| Guangzhou Homecraft Industrial | 30 | 29 |\n| Ningbo Hengda Plastics Co. | 30 | 30 |\n| Ningbo Silverline Housewares | 35 | 30 |\n| Ningbo Xinhe Christmas Products | 30 | 30 |\n| Shanghai Meridian Metalware | 38 | 31 |\n| Shenzhen Everbright Electrical | 40 | 28 |\n| Shenzhen Greenleaf Garden Tech | 32 | 28 |\n| Shenzhen Lumina Lighting Ltd | 35 | 28 |\n| Tianjin Steelhome Products | 36 | 33 |\n| Xiamen Tidewater Textiles | 32 | 30 |\n| Yiwu Festive Decorations Co. | 28 | 30 |\n| Zhejiang Apex Appliances | 42 | 30 |\n\n### India\n| Supplier | Production | Transit |\n|---|---:|---:|\n| Coimbatore Cotton Mills Pvt | 35 | 34 |\n| Moradabad Crafted Metals Pvt | 40 | 33 |\n\n### Mexico\n| Supplier | Production | Transit |\n|---|---:|---:|\n| Monterrey Plasticos del Norte S.A. de C.V. | 20 | 5 |\n| Saltillo Metal Works S.A. de C.V. | 18 | 4 |\n| Textiles Puebla Hogar S.A. | 22 | 6 |\n| Vidrio Artesanal de Jalisco | 21 | 6 |\n\n### Vietnam\n| Supplier | Production | Transit |\n|---|---:|---:|\n| Haiphong Bamboo & Home JSC | 34 | 29 |\n| Mekong Electric Components | 38 | 27 |\n| Saigon Harmony Manufacturing | 30 | 27 |",
+    "columns": [
+      "supplier_name",
+      "country",
+      "production_lead_time_days",
+      "transit_days"
+    ],
+    "rows": [
+      [
+        "Dongguan Pinnacle Plastics",
+        "China",
+        28,
+        28
+      ],
+      [
+        "Guangzhou Homecraft Industrial",
+        "China",
+        30,
+        29
+      ],
+      [
+        "Ningbo Hengda Plastics Co.",
+        "China",
+        30,
+        30
+      ],
+      [
+        "Ningbo Silverline Housewares",
+        "China",
+        35,
+        30
+      ],
+      [
+        "Ningbo Xinhe Christmas Products",
+        "China",
+        30,
+        30
+      ]
+    ],
+    "row_count": 22,
+    "empty_columns": [],
+    "error": null,
+    "level": "easy"
+  },
+  {
+    "question": "Who are our top 10 customers by sales this year, and what share of total sales does each represent?",
+    "status": "OK",
+    "seconds": 45,
+    "thread_id": 115,
+    "response_id": 117,
+    "sql": "WITH\n  \"customer_sales\" AS (\n    SELECT\n      \"customer_id\",\n      \"c\".\"customer_name\" AS \"customer_name\",\n      SUM(\"l\".\"line_total_usd\") AS \"shipped_sales_usd\"\n    FROM\n      \"sage_sop_order_line\" AS \"l\"\n      JOIN \"sage_sop_order\" AS \"o\" USING (\"sop_order_id\")\n      JOIN \"sage_sl_customer_account\" AS \"c\" USING (\"customer_id\")\n    WHERE\n      LOWER(\"l\".\"line_status\") = LOWER('Despatched')\n      AND \"l\".\"despatch_date\" >= CAST(DATE_TRUNC ('YEAR', CURRENT_DATE) AS DATE)\n      AND \"l\".\"despatch_date\" <= CURRENT_DATE\n    GROUP BY\n      \"customer_id\",\n      \"c\".\"customer_name\"\n  ),\n  \"ranked_customer_sales\" AS (\n    SELECT\n      \"cs\".\"customer_name\",\n      \"cs\".\"shipped_sales_usd\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"cs\".\"shipped_sales_usd\" DESC NULLS FIRST\n      ) AS \"sales_rank\",\n      ROUND(\n        100.0 * \"cs\".\"shipped_sales_usd\" / NULLIF(SUM(\"cs\".\"shipped_sales_usd\") OVER (), 0),\n        2\n      ) AS \"percentage_of_total_shipped_sales\"\n    FROM\n      \"customer_sales\" AS \"cs\"\n  )\nSELECT\n  \"sales_rank\",\n  \"customer_name\",\n  \"shipped_sales_usd\",\n  \"percentage_of_total_shipped_sales\"\nFROM\n  \"ranked_customer_sales\"\nWHERE\n  \"sales_rank\" <= 10\nORDER BY\n  \"sales_rank\",\n  \"customer_name\"",
+    "answer": "## Top 10 customers by sales this year\n\nSales are for orders shipped so far in 2026. Each customer\u2019s share is of total shipped sales.\n\n| Rank | Customer | Sales (USD) | Share of total |\n|---:|---|---:|---:|\n| 1 | ShopRiver Online | $1,384,570.18 | 7.38% |\n| 2 | DollarDen Stores | $1,274,497.00 | 6.80% |\n| 3 | FreshFields Markets | $1,272,911.10 | 6.79% |\n| 4 | ValueCorner Retail Group | $1,271,489.37 | 6.78% |\n| 5 | BrightBuy Bargains | $1,044,934.07 | 5.57% |\n| 6 | ClickNest Direct | $889,762.76 | 4.75% |\n| 7 | Greenway Grocers | $885,426.41 | 4.72% |\n| 8 | Thrifty Nickel Stores | $884,489.77 | 4.72% |\n| 9 | TradeLine Wholesale Club | $845,708.87 | 4.51% |\n| 10 | HomeSaver Outlets | $839,038.26 | 4.48% |",
+    "columns": [
+      "sales_rank",
+      "customer_name",
+      "shipped_sales_usd",
+      "percentage_of_total_shipped_sales"
+    ],
+    "rows": [
+      [
+        1,
+        "ShopRiver Online",
+        1384570.18,
+        7.38
+      ],
+      [
+        2,
+        "DollarDen Stores",
+        1274497,
+        6.8
+      ],
+      [
+        3,
+        "FreshFields Markets",
+        1272911.1,
+        6.79
+      ],
+      [
+        4,
+        "ValueCorner Retail Group",
+        1271489.37,
+        6.78
+      ],
+      [
+        5,
+        "BrightBuy Bargains",
+        1044934.07,
+        5.57
+      ]
+    ],
+    "row_count": 10,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "What is the receiving reject rate by supplier over the last 6 months?",
+    "status": "OK",
+    "seconds": 33,
+    "thread_id": 116,
+    "response_id": 118,
+    "sql": "SELECT\n  \"s\".\"supplier_name\" AS \"supplier_name\",\n  SUM(\"r\".\"quantity_rejected\") AS \"rejected_quantity\",\n  SUM(\"r\".\"quantity_received\") AS \"received_quantity\",\n  CAST(SUM(\"r\".\"quantity_rejected\") AS DECIMAL) / NULLIF(SUM(\"r\".\"quantity_received\"), 0) * 100 AS \"reject_rate_percent\"\nFROM\n  \"sage_pop_receipt\" AS \"r\"\n  JOIN \"sage_pop_order_line\" AS \"l\" USING (\"pop_order_line_id\")\n  JOIN \"sage_pop_order\" AS \"o\" USING (\"pop_order_id\")\n  JOIN \"sage_pl_supplier_account\" AS \"s\" USING (\"supplier_id\")\nWHERE\n  \"r\".\"receipt_date\" >= CURRENT_DATE - INTERVAL '6' MONTH\n  AND \"r\".\"receipt_date\" <= CURRENT_DATE\nGROUP BY\n  \"s\".\"supplier_id\",\n  \"s\".\"supplier_name\"\nORDER BY\n  \"s\".\"supplier_name\"",
+    "answer": "Over the last six months, **Ningbo Hengda Plastics Co.** had the highest receiving reject rate, at **2.49%**.\n\n| Supplier | Reject rate |\n|---|---:|\n| Ningbo Hengda Plastics Co. | 2.49% |\n| Yiwu Festive Decorations Co. | 2.00% |\n| Moradabad Crafted Metals Pvt | 1.77% |\n| Shenzhen Everbright Electrical | 1.76% |\n| Dongguan Pinnacle Plastics | 1.59% |\n\nThe lowest rate was **Saltillo Metal Works S.A. de C.V.**, at **0.68%**. The other 16 suppliers are omitted here.",
+    "columns": [
+      "supplier_name",
+      "rejected_quantity",
+      "received_quantity",
+      "reject_rate_percent"
+    ],
+    "rows": [
+      [
+        "Coimbatore Cotton Mills Pvt",
+        270,
+        19742,
+        1.367642589
+      ],
+      [
+        "Dongguan Pinnacle Plastics",
+        405,
+        25474,
+        1.589856324
+      ],
+      [
+        "Guangzhou Homecraft Industrial",
+        482,
+        41598,
+        1.158709553
+      ],
+      [
+        "Haiphong Bamboo & Home JSC",
+        444,
+        48396,
+        0.917431193
+      ],
+      [
+        "Mekong Electric Components",
+        373,
+        27206,
+        1.371021098
+      ]
+    ],
+    "row_count": 22,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "Show stock on hand and stock value by warehouse and product group",
+    "status": "OK",
+    "seconds": 37,
+    "thread_id": 117,
+    "response_id": 119,
+    "sql": "SELECT\n  \"w\".\"name\" AS \"warehouse\",\n  \"g\".\"name\" AS \"product_group\",\n  SUM(\"wi\".\"quantity_on_hand\") AS \"stock_on_hand_units\",\n  SUM(\"wi\".\"quantity_on_hand\" * \"i\".\"standard_cost_usd\") AS \"stock_value_usd\"\nFROM\n  \"sage_warehouse_item\" AS \"wi\"\n  JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n  JOIN \"sage_product_group\" AS \"g\" USING (\"product_group_id\")\n  JOIN \"sage_warehouse\" AS \"w\" USING (\"warehouse_id\")\nGROUP BY\n  \"warehouse_id\",\n  \"product_group_id\",\n  \"w\".\"name\",\n  \"g\".\"name\"",
+    "answer": "| Warehouse | Product group | Stock on hand (units) | Stock value (USD) |\n|---|---|---:|---:|\n| East Coast Distribution Center | Garden & Patio | 4,562 | $34,037.25 |\n| East Coast Distribution Center | Bath | 16,799 | $65,007.17 |\n| East Coast Distribution Center | Cleaning | 29,136 | $86,201.64 |\n| East Coast Distribution Center | Small Appliances | 17,358 | $190,498.74 |\n| East Coast Distribution Center | Christmas & Holiday | 39,245 | $296,911.97 |\n| East Coast Distribution Center | Kitchenware | 32,878 | $175,117.71 |\n| East Coast Distribution Center | Laundry | 18,483 | $93,573.18 |\n| East Coast Distribution Center | Home Decor | 22,503 | $116,133.29 |\n| East Coast Distribution Center | Storage & Organization | 14,080 | $96,089.03 |\n| East Coast Distribution Center | Heating & Comfort | 22,089 | $172,514.65 |\n| West Coast Distribution Center | Christmas & Holiday | 24,285 | $181,746.47 |\n| West Coast Distribution Center | Bath | 10,353 | $40,080.71 |\n| West Coast Distribution Center | Storage & Organization | 8,599 | $60,123.10 |\n| West Coast Distribution Center | Kitchenware | 20,063 | $107,641.33 |\n| West Coast Distribution Center | Garden & Patio | 2,822 | $21,020.62 |\n| West Coast Distribution Center | Small Appliances | 10,573 | $115,301.58 |\n| West Coast Distribution Center | Heating & Comfort | 13,514 | $104,988.41 |\n| West Coast Distribution Center | Cleaning | 17,782 | $53,315.78 |\n| West Coast Distribution Center | Home Decor | 13,780 | $70,394.63 |\n| West Coast Distribution Center | Laundry | 11,497 | $59,192.73 |",
+    "columns": [
+      "warehouse",
+      "product_group",
+      "stock_on_hand_units",
+      "stock_value_usd"
+    ],
+    "rows": [
+      [
+        "East Coast Distribution Center",
+        "Garden & Patio",
+        4562,
+        34037.25
+      ],
+      [
+        "East Coast Distribution Center",
+        "Bath",
+        16799,
+        65007.17
+      ],
+      [
+        "East Coast Distribution Center",
+        "Cleaning",
+        29136,
+        86201.64
+      ],
+      [
+        "East Coast Distribution Center",
+        "Small Appliances",
+        17358,
+        190498.74
+      ],
+      [
+        "East Coast Distribution Center",
+        "Christmas & Holiday",
+        39245,
+        296911.97
+      ]
+    ],
+    "row_count": 20,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "How many open order lines are past their promised delivery date, by customer channel, and what is their value?",
+    "status": "OK",
+    "seconds": 33,
+    "thread_id": 118,
+    "response_id": 120,
+    "sql": "SELECT\n  \"c\".\"channel\" AS \"channel\",\n  COUNT(\"l\".\"sop_order_line_id\") AS \"open_overdue_order_lines\",\n  SUM(\"l\".\"line_total_usd\") AS \"total_value_usd\"\nFROM\n  \"sage_sop_order_line\" AS \"l\"\n  JOIN \"sage_sop_order\" AS \"o\" USING (\"sop_order_id\")\n  JOIN \"sage_sl_customer_account\" AS \"c\" USING (\"customer_id\")\nWHERE\n  LOWER(\"l\".\"line_status\") = LOWER('Open')\n  AND \"l\".\"promised_delivery_date\" < CURRENT_DATE\nGROUP BY\n  \"c\".\"channel\"",
+    "answer": "As of **November 14, 2026**, there are **944 open order lines past their promised delivery date**, worth **$507,533.02**.\n\n| Customer channel | Overdue open order lines | Total value |\n|---|---:|---:|\n| Discount Retailer | 325 | $147,096.52 |\n| Online Marketplace | 169 | $81,561.93 |\n| Supermarket | 148 | $78,047.36 |\n| Wholesale | 84 | $58,417.52 |\n| Garden Center | 57 | $34,842.82 |\n| Department Store | 56 | $62,038.96 |\n| Export | 57 | $17,791.80 |\n| Independent | 48 | $27,736.11 |",
+    "columns": [
+      "channel",
+      "open_overdue_order_lines",
+      "total_value_usd"
+    ],
+    "rows": [
+      [
+        "Department Store",
+        56,
+        62038.96
+      ],
+      [
+        "Discount Retailer",
+        325,
+        147096.52
+      ],
+      [
+        "Export",
+        57,
+        17791.8
+      ],
+      [
+        "Garden Center",
+        57,
+        34842.82
+      ],
+      [
+        "Independent",
+        48,
+        27736.11
+      ]
+    ],
+    "row_count": 8,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "Compare the demand forecast for the next 13 weeks with actual sales in the same weeks last year, by product group",
+    "status": "OK",
+    "seconds": 46,
+    "thread_id": 151,
+    "response_id": 153,
+    "sql": "WITH\n  \"weeks\" AS (\n    SELECT DISTINCT\n      \"f\".\"week_start\"\n    FROM\n      \"kdapt_plan_demand_forecast\" AS \"f\"\n    ORDER BY\n      \"f\".\"week_start\"\n    LIMIT\n      13\n  ),\n  \"forecast_by_group\" AS (\n    SELECT\n      \"product_group_id\",\n      \"g\".\"name\" AS \"product_group\",\n      SUM(\"f\".\"forecast_units\") AS \"forecast_units\"\n    FROM\n      \"kdapt_plan_demand_forecast\" AS \"f\"\n      JOIN \"weeks\" AS \"w\" USING (\"week_start\")\n      JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n      JOIN \"sage_product_group\" AS \"g\" USING (\"product_group_id\")\n    GROUP BY\n      \"product_group_id\",\n      \"g\".\"name\"\n  ),\n  \"sales_by_group\" AS (\n    SELECT\n      \"product_group_id\",\n      \"g\".\"name\" AS \"product_group\",\n      SUM(\"s\".\"units\") AS \"last_year_sales_units\"\n    FROM\n      \"kdapt_plan_sales_history_weekly\" AS \"s\"\n      JOIN \"weeks\" AS \"w\" ON \"s\".\"week_start\" = \"w\".\"week_start\" - INTERVAL '364' DAY\n      JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n      JOIN \"sage_product_group\" AS \"g\" USING (\"product_group_id\")\n    GROUP BY\n      \"product_group_id\",\n      \"g\".\"name\"\n  )\nSELECT\n  \"f\".\"product_group\" AS \"product_group\",\n  \"f\".\"forecast_units\" AS \"forecast_units_next_13_weeks\",\n  \"ly\".\"last_year_sales_units\" AS \"sales_units_same_weeks_last_year\",\n  ROUND(\n    100.0 * (\n      \"f\".\"forecast_units\" - \"ly\".\"last_year_sales_units\"\n    ) / NULLIF(\"ly\".\"last_year_sales_units\", 0),\n    1\n  ) AS \"change_pct\"\nFROM\n  \"forecast_by_group\" AS \"f\"\n  LEFT JOIN \"sales_by_group\" AS \"ly\" USING (\"product_group_id\")\nORDER BY\n  \"f\".\"product_group\"",
+    "answer": "The forecast is higher than sales in the same weeks last year for **6 of 10 product groups**. The largest percentage increases are in **Cleaning (+13.4%)** and **Christmas & Holiday (+13.0%)**. **Home Decor** has the largest percentage decline (**\u221211.2%**).\n\n| Product group | Forecast: next 13 weeks | Sales: same weeks last year | Change |\n|---|---:|---:|---:|\n| Bath | 49,765.4 | 45,009 | +10.6% |\n| Christmas & Holiday | 71,773.8 | 63,526 | +13.0% |\n| Cleaning | 81,458.6 | 71,833 | +13.4% |\n| Garden & Patio | 13,836.6 | 13,557 | +2.1% |\n| Heating & Comfort | 62,104.9 | 67,451 | \u22127.9% |\n| Home Decor | 52,000.8 | 58,530 | \u221211.2% |\n| Kitchenware | 85,255.8 | 88,283 | \u22123.4% |\n| Laundry | 51,003.8 | 52,424 | \u22122.7% |\n| Small Appliances | 39,818.8 | 39,256 | +1.4% |\n| Storage & Organization | 39,685.6 | 38,482 | +3.1% |",
+    "columns": [
+      "product_group",
+      "forecast_units_next_13_weeks",
+      "sales_units_same_weeks_last_year",
+      "change_pct"
+    ],
+    "rows": [
+      [
+        "Bath",
+        49765.4,
+        45009,
+        10.6
+      ],
+      [
+        "Christmas & Holiday",
+        71773.8,
+        63526,
+        13
+      ],
+      [
+        "Cleaning",
+        81458.6,
+        71833,
+        13.4
+      ],
+      [
+        "Garden & Patio",
+        13836.6,
+        13557,
+        2.1
+      ],
+      [
+        "Heating & Comfort",
+        62104.9,
+        67451,
+        -7.9
+      ]
+    ],
+    "row_count": 10,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex"
+  },
+  {
+    "question": "Show receivables aging by customer: current, 1-30, 31-60, 61-90 and over 90 days overdue",
+    "status": "OK",
+    "seconds": 32,
+    "thread_id": 120,
+    "response_id": 122,
+    "sql": "SELECT\n  \"c\".\"customer_name\" AS \"customer_name\",\n  SUM(\"t\".\"outstanding_usd\") FILTER (\n    WHERE\n      \"t\".\"due_date\" >= CURRENT_DATE\n  ) AS \"current_usd\",\n  SUM(\"t\".\"outstanding_usd\") FILTER (\n    WHERE\n      CURRENT_DATE - \"t\".\"due_date\" BETWEEN 1 AND 30\n  ) AS \"overdue_1_30_usd\",\n  SUM(\"t\".\"outstanding_usd\") FILTER (\n    WHERE\n      CURRENT_DATE - \"t\".\"due_date\" BETWEEN 31 AND 60\n  ) AS \"overdue_31_60_usd\",\n  SUM(\"t\".\"outstanding_usd\") FILTER (\n    WHERE\n      CURRENT_DATE - \"t\".\"due_date\" BETWEEN 61 AND 90\n  ) AS \"overdue_61_90_usd\",\n  SUM(\"t\".\"outstanding_usd\") FILTER (\n    WHERE\n      CURRENT_DATE - \"t\".\"due_date\" > 90\n  ) AS \"overdue_over_90_usd\"\nFROM\n  \"sage_sl_transaction\" AS \"t\"\n  JOIN \"sage_sl_customer_account\" AS \"c\" USING (\"customer_id\")\nWHERE\n  \"t\".\"transaction_type\" = 'Invoice'\n  AND \"t\".\"outstanding_usd\" > 0\nGROUP BY\n  \"c\".\"customer_id\",\n  \"c\".\"customer_name\"\nORDER BY\n  \"c\".\"customer_name\"",
+    "answer": "### Receivables aging by customer (USD)\n\n| Customer | Current | 1\u201330 days | 31\u201360 days | 61\u201390 days | Over 90 days |\n|---|---:|---:|---:|---:|---:|\n| BrightBuy Bargains | $221,881.94 | $29,110.55 | \u2014 | \u2014 | \u2014 |\n| BudgetBox Stores | $96,002.31 | \u2014 | \u2014 | \u2014 | \u2014 |\n| Casa Bonita Hogar | $56,770.39 | $15,878.54 | \u2014 | \u2014 | \u2014 |\n| ClickNest Direct | $110,970.90 | \u2014 | \u2014 | \u2014 | \u2014 |\n| Corner Hardware Co-op | $51,218.74 | $17,654.14 | \u2014 | \u2014 | \u2014 |\n| DollarDen Stores | $321,480.69 | \u2014 | \u2014 | \u2014 | \u2014 |\n| FreshFields Markets | $192,063.53 | $38,370.38 | \u2014 | \u2014 | \u2014 |\n| Greenway Grocers | $242,284.09 | \u2014 | \u2014 | \u2014 | \u2014 |\n| Hamilton & Reed | $66,067.34 | \u2014 | \u2014 | \u2014 | \u2014 |\n| Harvest Basket Foods | $116,533.16 | $9,809.85 | \u2014 | \u2014 | \u2014 |\n| Hearth & Home Independents | $37,936.50 | \u2014 | \u2014 | \u2014 | \u2014 |\n| HomeSaver Outlets | $231,182.13 | \u2014 | \u2014 | \u2014 | \u2014 |\n| Homestead Home & Garden | $113,026.91 | $28,693.40 | \u2014 | \u2014 | \u2014 |\n| Kingsway Pharmacy & Home | $65,744.27 | \u2014 | \u2014 | \u2014 | \u2014 |\n| Main Street Living | $35,182.56 | \u2014 | \u2014 | \u2014 | \u2014 |\n| Maple Leaf Home Retail | $71,140.34 | $8,656.98 | \u2014 | \u2014 | \u2014 |\n| Midwest Cash & Carry | $96,970.67 | $38,981.56 | \u2014 | \u2014 | \u2014 |\n| Northern Lights Housewares | $92,090.71 | \u2014 | \u2014 | \u2014 | \u2014 |\n| ParcelPal Marketplace | $84,287.65 | $42,922.78 | \u2014 | \u2014 | \u2014 |\n| Riverside Homewares | $30,067.64 | $2,322.81 | \u2014 | \u2014 | \u2014 |\n| Seaside Variety Stores | $24,395.13 | $8,375.87 | \u2014 | \u2014 | \u2014 |\n| ShopRiver Online | $206,296.16 | $68,974.58 | \u2014 | \u2014 | \u2014 |\n| ShopSmart Express | $62,685.05 | \u2014 | \u2014 | \u2014 | \u2014 |\n| Thrifty Nickel Stores | $180,844.39 | \u2014 | \u2014 | \u2014 | \u2014 |\n| TradeLine Wholesale Club | $192,544.24 | $34,195.80 | \u2014 | \u2014 | \u2014 |\n| ValueCorner Retail Group | $204,288.74 | $153,005.98 | $90,408.53 | $96,986.56 | $24,829.47 |\n| Westbrook Department Stores | $129,178.30 | $9,153.04 | \u2014 | \u2014 | \u2014 |\n| Willow Creek Garden Centers | $81,809.47 | \u2014 | \u2014 | \u2014 | \u2014 |\n\n\u2014 means no outstanding balance in that age range. **ValueCorner Retail Group is the only customer with balances more than 30 days overdue.**",
+    "columns": [
+      "customer_name",
+      "current_usd",
+      "overdue_1_30_usd",
+      "overdue_31_60_usd",
+      "overdue_61_90_usd",
+      "overdue_over_90_usd"
+    ],
+    "rows": [
+      [
+        "BrightBuy Bargains",
+        221881.94,
+        29110.55,
+        null,
+        null,
+        null
+      ],
+      [
+        "BudgetBox Stores",
+        96002.31,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "Casa Bonita Hogar",
+        56770.39,
+        15878.54,
+        null,
+        null,
+        null
+      ],
+      [
+        "ClickNest Direct",
+        110970.9,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "Corner Hardware Co-op",
+        51218.74,
+        17654.14,
+        null,
+        null,
+        null
+      ]
+    ],
+    "row_count": 28,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex"
+  },
+  {
+    "question": "Which SKUs have a recommended supplier different from their preferred supplier, and what is the cost difference of switching?",
+    "status": "OK",
+    "seconds": 51,
+    "thread_id": 121,
+    "response_id": 123,
+    "sql": "SELECT\n  \"i\".\"item_code\" AS \"sku_code\",\n  \"i\".\"item_name\" AS \"sku_name\",\n  \"r\".\"recommended_supplier_id\" AS \"recommended_supplier_id\",\n  \"r\".\"preferred_supplier_id\" AS \"preferred_supplier_id\",\n  \"r\".\"recommended_qty\" AS \"recommended_qty\",\n  \"r\".\"unit_price_usd\" AS \"recommended_unit_price_usd\",\n  \"p\".\"unit_price_usd\" AS \"preferred_unit_price_usd\",\n  \"r\".\"unit_price_usd\" - \"p\".\"unit_price_usd\" AS \"per_unit_cost_difference_usd\",\n  (\"r\".\"unit_price_usd\" - \"p\".\"unit_price_usd\") * \"r\".\"recommended_qty\" AS \"total_cost_difference_usd\"\nFROM\n  \"kdapt_plan_order_recommendation\" AS \"r\"\n  JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n  JOIN \"kdapt_plan_supplier_option_score\" AS \"p\" USING (\"item_id\")\nWHERE\n  \"r\".\"recommended_supplier_id\" <> \"r\".\"preferred_supplier_id\"\n  AND \"p\".\"supplier_id\" = \"r\".\"preferred_supplier_id\"",
+    "answer": "The results include many SKUs. Here are the largest cost changes when switching to the recommended supplier. **Positive amounts mean higher cost; negative amounts mean savings**, calculated across the recommended quantity.\n\n**Largest cost increases**\n\n| SKU | Recommended \u2192 preferred supplier ID | Cost change |\n|---|---:|---:|\n| XMS-0029 | 19 \u2192 7 | **+$3,410.04** |\n| STO-0115 | 16 \u2192 22 | **+$3,302.40** |\n| DEC-0041 | 19 \u2192 7 | **+$2,943.72** |\n| HTG-0002 | 9 \u2192 15 | **+$2,770.56** |\n| CLN-0046 | 16 \u2192 1 | **+$2,220.88** |\n\n**Largest savings**\n\n| SKU | Recommended \u2192 preferred supplier ID | Cost change |\n|---|---:|---:|\n| ELE-0071 | 3 \u2192 9 | **\u2212$2,216.84** |\n| ELE-0035 | 3 \u2192 13 | **\u2212$720.00** |\n| LAU-0066 | 2 \u2192 22 | **\u2212$606.00** |\n| DEC-0033 | 7 \u2192 12 | **\u2212$497.28** |\n| ELE-0070 | 9 \u2192 13 | **\u2212$371.64** |\n\nThese are the largest examples; other SKUs are also included in the results.",
+    "columns": [
+      "sku_code",
+      "sku_name",
+      "recommended_supplier_id",
+      "preferred_supplier_id",
+      "recommended_qty",
+      "recommended_unit_price_usd",
+      "preferred_unit_price_usd",
+      "per_unit_cost_difference_usd",
+      "total_cost_difference_usd"
+    ],
+    "rows": [
+      [
+        "LAU-0001",
+        "Laundry Basket Blush Pink 32 qt",
+        2,
+        22,
+        180,
+        4.69,
+        4.49,
+        0.2,
+        36
+      ],
+      [
+        "GDN-0001",
+        "Garden Kneeler Navy 32 qt",
+        10,
+        21,
+        120,
+        3.79,
+        3.92,
+        -0.13,
+        -15.6
+      ],
+      [
+        "LAU-0002",
+        "Outdoor Clothesline Small",
+        2,
+        22,
+        672,
+        14.95,
+        15.2,
+        -0.25,
+        -168
+      ],
+      [
+        "HTG-0001",
+        "Hot Water Bottle Single Large",
+        8,
+        3,
+        3312,
+        2.34,
+        2.37,
+        -0.03,
+        -99.36
+      ],
+      [
+        "LAU-0004",
+        "Heated Drying Rack 6 Pack",
+        16,
+        2,
+        176,
+        26.27,
+        23.66,
+        2.61,
+        459.36
+      ]
+    ],
+    "row_count": 260,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex"
+  },
+  {
+    "question": "Show total units sold per week from the weekly sales history, for all complete weeks",
+    "status": "OK",
+    "seconds": 29,
+    "thread_id": 122,
+    "response_id": 124,
+    "sql": "SELECT\n  \"s\".\"week_start\" AS \"week_start\",\n  SUM(\"s\".\"units\") AS \"total_units_sold\"\nFROM\n  \"kdapt_plan_sales_history_weekly\" AS \"s\"\nWHERE\n  \"s\".\"week_start\" < CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE)\nGROUP BY\n  \"s\".\"week_start\"\nORDER BY\n  \"s\".\"week_start\"",
+    "answer": "### Total units sold per week\n\nThe latest complete weeks are:\n\n| Week starting | Units sold |\n|---|---:|\n| Nov 2, 2026 | 61,021 |\n| Oct 26, 2026 | 58,910 |\n| Oct 19, 2026 | 53,788 |\n| Oct 12, 2026 | 48,202 |\n| Oct 5, 2026 | 43,131 |\n\nEarlier weekly totals are omitted here. The data covers weeks starting Oct 2, 2023 through Nov 2, 2026.",
+    "columns": [
+      "week_start",
+      "total_units_sold"
+    ],
+    "rows": [
+      [
+        "2023-10-02",
+        35187
+      ],
+      [
+        "2023-10-09",
+        40530
+      ],
+      [
+        "2023-10-16",
+        48857
+      ],
+      [
+        "2023-10-23",
+        49352
+      ],
+      [
+        "2023-10-30",
+        53756
+      ]
+    ],
+    "row_count": 162,
+    "empty_columns": [],
+    "error": null,
+    "level": "forecast",
+    "frequency": "W",
+    "periods": 13,
+    "forecast": {
+      "date_column": "week_start",
+      "target_column": "total_units_sold",
+      "status": "FINISHED",
+      "seconds": 4,
+      "error": null,
+      "models": [
+        "arima",
+        "exponential_smoothing",
+        "prophet"
+      ],
+      "metadata": {
+        "frequency": "W",
+        "num_samples": 200,
+        "forecast_horizon": 13,
+        "models_requested": [
+          "exponential_smoothing",
+          "arima",
+          "prophet"
+        ],
+        "confidence_levels": [
+          0.5,
+          0.8,
+          0.95
+        ]
+      }
+    }
+  },
+  {
+    "question": "Show despatched sales revenue for each complete month over the last 3 years, excluding the current month",
+    "status": "OK",
+    "seconds": 35,
+    "thread_id": 123,
+    "response_id": 125,
+    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\") AS \"month\",\n  SUM(\"l\".\"line_total_usd\") AS \"revenue_usd\"\nFROM\n  \"sage_sop_order_line\" AS \"l\"\nWHERE\n  LOWER(\"l\".\"line_status\") = LOWER('Despatched')\n  AND \"l\".\"despatch_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '3' YEAR\n  AND \"l\".\"despatch_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\")\nORDER BY\n  \"month\" ASC",
+    "answer": "### Despatched sales revenue by month\n\n| Month | Revenue (USD) |\n|---|---:|\n| Nov 2023 | $3,009,694.99 |\n| Dec 2023 | $2,459,512.31 |\n| Jan 2024 | $1,758,360.08 |\n| Feb 2024 | $1,595,876.58 |\n| Mar 2024 | $1,650,471.22 |\n| Apr 2024 | $1,467,173.19 |\n| May 2024 | $1,698,142.00 |\n| Jun 2024 | $1,794,484.76 |\n| Jul 2024 | $1,558,194.09 |\n| Aug 2024 | $1,533,311.30 |\n| Sep 2024 | $1,533,251.12 |\n| Oct 2024 | $2,429,651.74 |\n| Nov 2024 | $3,121,291.66 |\n| Dec 2024 | $2,310,799.18 |\n| Jan 2025 | $1,845,773.89 |\n| Feb 2025 | $1,530,331.80 |\n| Mar 2025 | $1,576,554.32 |\n| Apr 2025 | $1,458,160.62 |\n| May 2025 | $1,734,537.33 |\n| Jun 2025 | $1,656,590.09 |\n| Jul 2025 | $1,513,727.76 |\n| Aug 2025 | $1,496,394.18 |\n| Sep 2025 | $1,578,031.54 |\n| Oct 2025 | $2,546,214.08 |\n| Nov 2025 | $3,095,153.78 |\n| Dec 2025 | $2,127,031.37 |\n| Jan 2026 | $1,929,235.25 |\n| Feb 2026 | $1,553,061.29 |\n| Mar 2026 | $1,596,285.86 |\n| Apr 2026 | $1,534,349.73 |\n| May 2026 | $1,790,387.80 |\n| Jun 2026 | $1,707,215.71 |\n| Jul 2026 | $1,589,411.19 |\n| Aug 2026 | $1,604,383.79 |\n| Sep 2026 | $1,655,831.08 |\n| Oct 2026 | $2,770,881.08 |\n\nThis covers the 36 complete months from November 2023 through October 2026, excluding the current month.",
+    "columns": [
+      "month",
+      "revenue_usd"
+    ],
+    "rows": [
+      [
+        "2023-11-01 00:00:00.000000",
+        3009694.99
+      ],
+      [
+        "2023-12-01 00:00:00.000000",
+        2459512.31
+      ],
+      [
+        "2024-01-01 00:00:00.000000",
+        1758360.08
+      ],
+      [
+        "2024-02-01 00:00:00.000000",
+        1595876.58
+      ],
+      [
+        "2024-03-01 00:00:00.000000",
+        1650471.22
+      ]
+    ],
+    "row_count": 36,
+    "empty_columns": [],
+    "error": null,
+    "level": "forecast",
+    "frequency": "MS",
+    "periods": 6,
+    "forecast": {
+      "date_column": "month",
+      "target_column": "revenue_usd",
+      "status": "FINISHED",
+      "seconds": 4,
+      "error": null,
+      "models": [
+        "arima",
+        "exponential_smoothing",
+        "prophet"
+      ],
+      "metadata": {
+        "frequency": "MS",
+        "num_samples": 200,
+        "forecast_horizon": 6,
+        "models_requested": [
+          "exponential_smoothing",
+          "arima",
+          "prophet"
+        ],
+        "confidence_levels": [
+          0.5,
+          0.8,
+          0.95
+        ]
+      }
+    }
+  }
+]

@@ -103,7 +103,8 @@ def _dates_to_str(time_index) -> List[str]:
 
 def _get_seasonal_periods(frequency: str) -> int:
     """Return the most appropriate seasonal periods for ExponentialSmoothing."""
-    f = frequency.upper().rstrip("-").rstrip("S")  # MS→M, QS→Q, AS→A
+    # Drop an anchor suffix first (W-MON→W, QS-JAN→QS), then MS→M, QS→Q, AS→A
+    f = frequency.upper().split("-")[0].rstrip("S") or "S"
     mapping = {
         "D":  7,   # weekly seasonality within daily data
         "W":  52,  # annual seasonality within weekly data
@@ -251,11 +252,22 @@ class DartsPredictor:
         work = work.sort_values(date_col).reset_index(drop=True)
         work[target_col] = pd.to_numeric(work[target_col], errors="raise")
 
+        # Plain "W" means weeks ending on Sunday (W-SUN), but SQL week buckets
+        # (DATE_TRUNC('week') = Monday) and most ERPs anchor on another day, and
+        # darts then fails with "Could not correctly fill missing dates". Anchor
+        # the weekly frequency on the weekday the data actually uses.
+        freq = self.frequency
+        if freq.upper() == "W" and len(work):
+            weekday = int(work[date_col].dt.dayofweek.mode().iloc[0])
+            freq = "W-" + ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"][weekday]
+            if freq != "W-SUN":
+                logger.info("Weekly data is anchored on %s; using freq=%s", freq[2:], freq)
+
         self._series = TimeSeries.from_dataframe(
             work,
             time_col=date_col,
             value_cols=[target_col],
-            freq=self.frequency,
+            freq=freq,
         )
         self._target_col = target_col
         logger.info(

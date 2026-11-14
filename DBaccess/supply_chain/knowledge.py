@@ -117,6 +117,7 @@ LIMIT 25"""),
 INSTRUCTIONS += [
     """Receivables (sales ledger) definitions: invoices and payments are in sage_sl_transaction (transaction_type 'Invoice' or 'Payment'). Open receivables = SUM(outstanding_usd) of invoices. An invoice is overdue when outstanding_usd > 0 AND due_date < CURRENT_DATE; days overdue = CURRENT_DATE - due_date. Aging buckets: Not yet due, 1-30, 31-60, 61-90, 90+ days overdue. Days to pay = paid_date - transaction_date; days paid late = paid_date - due_date. Customers on credit hold have sage_sl_customer_account.account_on_hold = true.""",
     """Sales and margin definitions: shipped sales = sage_sop_order_line with line_status 'Despatched' (despatch_date is the ship date); revenue = line_total_usd. Gross margin = revenue - quantity_despatched * sage_stock_item.standard_cost_usd; margin % = gross margin / revenue * 100. Use despatch_date for time filters on sales.""",
+    """Weekly year-over-year comparisons: week_start in kdapt_plan_sales_history_weekly and kdapt_plan_demand_forecast is always a Monday, so the same week last year is week_start - 364 days (52 weeks), never week_start - INTERVAL '1' YEAR (that lands on a different weekday and matches nothing). Actual weekly sales history is kdapt_plan_sales_history_weekly.units.""",
 ]
 
 SQL_PAIRS += [
@@ -182,6 +183,22 @@ FROM sage_raw_material_price p
 JOIN sage_raw_material m ON m.material_id = p.material_id
 WHERE m.code = 'PP' AND p.price_month >= CURRENT_DATE - INTERVAL '12' MONTH
 ORDER BY p.price_month"""),
+    ("Compare the demand forecast for the next 13 weeks with actual sales in the same weeks last year, by product group",
+     """WITH weeks AS (SELECT DISTINCT week_start FROM kdapt_plan_demand_forecast ORDER BY week_start LIMIT 13),
+     fc AS (SELECT p.product_group, SUM(f.forecast_units) AS forecast_units
+            FROM kdapt_plan_demand_forecast f
+            JOIN weeks w ON w.week_start = f.week_start
+            JOIN kdapt_plan_sku_plan p ON p.item_id = f.item_id
+            GROUP BY p.product_group),
+     ly AS (SELECT p.product_group, SUM(s.units) AS last_year_units
+            FROM kdapt_plan_sales_history_weekly s
+            JOIN weeks w ON s.week_start = w.week_start - INTERVAL '364' DAY
+            JOIN kdapt_plan_sku_plan p ON p.item_id = s.item_id
+            GROUP BY p.product_group)
+SELECT fc.product_group, ROUND(fc.forecast_units) AS forecast_units_next_13w, ly.last_year_units AS sales_units_same_weeks_last_year,
+       ROUND(100.0 * (fc.forecast_units - ly.last_year_units) / NULLIF(ly.last_year_units, 0), 1) AS change_pct
+FROM fc LEFT JOIN ly ON ly.product_group = fc.product_group
+ORDER BY fc.product_group"""),
 ]
 
 # 8-10 minute demo: risks -> shortages -> what to order -> logistics ->
@@ -197,4 +214,28 @@ DEMO_QUESTIONS = [
     "Show stock on hand versus stock on order by product group",
     "Which customers have overdue invoices and how much is overdue?",
     "What is the gross margin by customer over the last 12 months?",
+]
+
+# Graded question set (easy / medium / complex). build_demo.py --steps threads
+# asks each one like a user would and saves the answered thread in the ModelSet,
+# so they appear in the sidebar ready to open.
+THREAD_QUESTIONS = [
+    ("easy", "How many active products do we have in each product group?"),
+    ("easy", "What were total sales by month for the last 12 months?"),
+    ("easy", "List our suppliers by country with their production and transit lead times"),
+    ("medium", "Who are our top 10 customers by sales this year, and what share of total sales does each represent?"),
+    ("medium", "What is the receiving reject rate by supplier over the last 6 months?"),
+    ("medium", "Show stock on hand and stock value by warehouse and product group"),
+    ("medium", "How many open order lines are past their promised delivery date, by customer channel, and what is their value?"),
+    ("complex", "Compare the demand forecast for the next 13 weeks with actual sales in the same weeks last year, by product group"),
+    ("complex", "Show receivables aging by customer: current, 1-30, 31-60, 61-90 and over 90 days overdue"),
+    ("complex", "Which SKUs have a recommended supplier different from their preferred supplier, and what is the cost difference of switching?"),
+]
+
+# Forecast threads: (question, frequency, periods). Each answer is one date column
+# and one number per complete period; build_demo.py --steps threads saves the thread
+# and runs the Forecast tab on it (MS = monthly, W = weekly, D = daily).
+FORECAST_QUESTIONS = [
+    ("Show total units sold per week from the weekly sales history, for all complete weeks", "W", 13),
+    ("Show despatched sales revenue for each complete month over the last 3 years, excluding the current month", "MS", 6),
 ]

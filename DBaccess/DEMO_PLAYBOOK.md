@@ -106,16 +106,109 @@ view of rooms, restaurants and cost."
 
 ---
 
+## Saved threads: graded questions and forecasts
+
+Besides the scripted demo above, each ModelSet has 12 ready-answered threads in
+its sidebar: 3 easy, 4 medium and 3 complex questions, plus 2 forecasts. Open
+one to show a finished answer instantly, or use them to show the range of
+questions KDAPT handles, from a simple count to multi-table comparisons
+(Hospitality's complex questions join Opera, Simphony and SAP B1).
+
+**Forecasts:** a forecast thread's answer is one date column and one number per
+period. Open its **Forecast** tab: KDAPT detects the frequency and suggests a
+horizon, and the forecast (ARIMA, exponential smoothing and Prophet, with an
+80% range) takes a few seconds. The threads already have one forecast run, so
+the fan chart appears straight away. To forecast live, ask the same kind of
+question ("Show ... for each complete month/week ...") and open the tab.
+
+
+**Manufacturing (Dynamics AX)**
+
+| Level | Question |
+|---|---|
+| Easy | How many production orders did we finish each month this year? |
+| Easy | Who are our top 10 customers by sales over the last 12 months? |
+| Easy | Which items are below safety stock right now? |
+| Medium | What is the average production delay in days by product family over the last 6 months? |
+| Medium | What were the top downtime reasons by work center over the last 3 months, in hours? |
+| Medium | Which receipt inspections failed in the last 90 days, by vendor and defect type? |
+| Medium | How much did we spend with each vendor over the last 12 months, and how many purchase orders did we place? |
+| Complex | For each product family, compare standard cost with actual production cost per good unit over the last 6 months, with the variance percentage |
+| Complex | Which open sales order lines due to ship in the next 4 weeks are for items whose available inventory (physical minus reserved) is less than the quantity ordered? |
+| Complex | Rank vendors over the last 6 months by on-time delivery rate, inspection pass rate and purchase spend |
+| Forecast (monthly, next 6) | Show total shipped sales revenue for each complete month over the last 24 months, excluding the current month |
+| Forecast (weekly, next 12) | Show total good units produced per week for each of the last 100 complete weeks |
+
+**Wholesale (Sage)**
+
+| Level | Question |
+|---|---|
+| Easy | How many active products do we have in each product group? |
+| Easy | What were total sales by month for the last 12 months? |
+| Easy | List our suppliers by country with their production and transit lead times |
+| Medium | Who are our top 10 customers by sales this year, and what share of total sales does each represent? |
+| Medium | What is the receiving reject rate by supplier over the last 6 months? |
+| Medium | Show stock on hand and stock value by warehouse and product group |
+| Medium | How many open order lines are past their promised delivery date, by customer channel, and what is their value? |
+| Complex | Compare the demand forecast for the next 13 weeks with actual sales in the same weeks last year, by product group |
+| Complex | Show receivables aging by customer: current, 1-30, 31-60, 61-90 and over 90 days overdue |
+| Complex | Which SKUs have a recommended supplier different from their preferred supplier, and what is the cost difference of switching? |
+| Forecast (weekly, next 13) | Show total units sold per week from the weekly sales history, for all complete weeks |
+| Forecast (monthly, next 6) | Show despatched sales revenue for each complete month over the last 3 years, excluding the current month |
+
+**Retail (SAP Business One)**
+
+| Level | Question |
+|---|---|
+| Easy | What were net sales by month for the last 12 months? |
+| Easy | How many stores do we have in each state and region? |
+| Easy | What are the top 10 colors by units sold in the last 3 months? |
+| Medium | What is the average transaction value and units per transaction by store over the last 4 weeks? |
+| Medium | What share of sales came from the webstore versus physical stores each month this year? |
+| Medium | What are the most common return reasons by category over the last 6 months? |
+| Medium | Show units delivered and average cost per unit for each vendor over the last 6 months |
+| Complex | Which stores' net sales changed most in the last 13 weeks versus the same 13 weeks last year, and how did their transaction counts and average basket change? |
+| Complex | What are the weeks of supply by category, using stock on hand divided by average weekly units sold over the last 4 weeks? |
+| Complex | How much revenue did markdowns and promotions each cost us by category over the last 6 months? |
+| Forecast (weekly, next 12) | Show total net sales per week for each of the last 100 complete weeks |
+| Forecast (daily, next 30) | Show the number of webstore orders per day for the last 365 days, excluding today |
+
+**Hospitality (Opera + Simphony + SAP B1)**
+
+| Level | Question |
+|---|---|
+| Easy | How many rooms does each property have, by room type? |
+| Easy | What was total room revenue by property by month this year? |
+| Easy | What are the top 10 menu items by revenue in the last 3 months, and which outlet sells each one? |
+| Medium | What is the average length of stay and booking lead time by market segment? |
+| Medium | What were the average covers per check and average check total by meal period for each outlet last month? |
+| Medium | What percentage of reservations were cancelled or no-shows, by property, over the last 6 months? |
+| Medium | Which vendors did we spend the most with in SAP B1 over the last 6 months, by property? |
+| Complex | What is the year-over-year change in room revenue by property and market segment for the last 90 days? |
+| Complex | How much do in-house hotel guests spend in our restaurants per occupied room night, by property, over the last 3 months? |
+| Complex | What is the theoretical food cost of each Pike & Pine Steakhouse menu item, from its recipe and ingredient average prices, compared with its menu price? |
+| Forecast (daily, next 30) | Show total occupied rooms across all properties per day for the last 365 days, excluding today and future dates |
+| Forecast (weekly, next 12) | Show total food and beverage revenue across all outlets per week for each of the last 100 complete weeks |
+
+To refresh them (for example after a rebuild for a new demo date), run
+`python build_demo.py --steps threads`. It replaces earlier copies of the same
+questions, runs the forecasts and writes the SQL, the first rows, the answer
+text and the forecast status of each to `output/demo_threads_<industry>.json`.
+A full rebuild includes this step.
+
+---
+
 ## Before the demo
 
-1. Rebuild the data for the demo date, the day before (about 15 minutes in all):
+1. Rebuild the data for the demo date, the day before (about 45 minutes in all):
    ```powershell
    cd C:\KDAPT\NewMultiModel\DBaccess
    python build_demo.py --as-of 2026-11-20 --reset
    ```
    This regenerates all four industries, reruns wholesale planning,
-   redeploys, reseeds the knowledge and asks every demo question. The last line
-   prints the result per industry, for example `mfg 10/10, wholesale 10/10, ...`.
+   redeploys, reseeds the knowledge, asks every demo question and recreates
+   the saved threads. The last lines print the result per industry, for
+   example `mfg 10/10, wholesale 10/10, ...`.
    Every generator also checks that its storylines landed. If one didn't, the
    build stops and the existing data is left untouched.
 2. Sign in once and ask the first question of each industry to warm up the AI service.

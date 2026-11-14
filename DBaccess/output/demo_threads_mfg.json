@@ -1,0 +1,678 @@
+[
+  {
+    "question": "How many production orders did we finish each month this year?",
+    "status": "OK",
+    "seconds": 32,
+    "thread_id": 100,
+    "response_id": 102,
+    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"p\".\"finished_date\") AS \"month\",\n  COUNT(\"p\".\"prod_id\") AS \"production_order_count\"\nFROM\n  \"ax_mfg_prod_table\" AS \"p\"\nWHERE\n  \"p\".\"finished_date\" >= DATE_TRUNC ('YEAR', CURRENT_DATE)\n  AND \"p\".\"finished_date\" < DATE_TRUNC ('YEAR', CURRENT_DATE) + INTERVAL '1' YEAR\n  AND LOWER(\"p\".\"prod_status\") IN (LOWER('Reported as finished'), LOWER('Ended'))\nGROUP BY\n  DATE_TRUNC ('MONTH', \"p\".\"finished_date\")\nORDER BY\n  \"month\"",
+    "answer": "Production orders finished in 2026 so far:\n\n| Month | Orders |\n|---|---:|\n| January | 322 |\n| February | 290 |\n| March | 309 |\n| April | 299 |\n| May | 363 |\n| June | 301 |\n| July | 323 |\n| August | 284 |\n| September | 323 |\n| October | 337 |\n| November (through Nov. 14) | 143 |",
+    "columns": [
+      "month",
+      "production_order_count"
+    ],
+    "rows": [
+      [
+        "2026-01-01 00:00:00.000000",
+        322
+      ],
+      [
+        "2026-02-01 00:00:00.000000",
+        290
+      ],
+      [
+        "2026-03-01 00:00:00.000000",
+        309
+      ],
+      [
+        "2026-04-01 00:00:00.000000",
+        299
+      ],
+      [
+        "2026-05-01 00:00:00.000000",
+        363
+      ]
+    ],
+    "row_count": 11,
+    "empty_columns": [],
+    "error": null,
+    "level": "easy"
+  },
+  {
+    "question": "Who are our top 10 customers by sales over the last 12 months?",
+    "status": "OK",
+    "seconds": 32,
+    "thread_id": 101,
+    "response_id": 103,
+    "sql": "WITH\n  \"customer_revenue\" AS (\n    SELECT\n      \"cust_account\" AS \"cust_account\",\n      \"c\".\"name\" AS \"customer_name\",\n      SUM(\"l\".\"line_amount\") AS \"revenue_usd\"\n    FROM\n      \"ax_mfg_sales_line\" AS \"l\"\n      JOIN \"ax_mfg_sales_table\" AS \"s\" USING (\"sales_id\")\n      JOIN \"ax_mfg_cust_table\" AS \"c\" USING (\"cust_account\")\n    WHERE\n      \"l\".\"shipped_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n      AND \"l\".\"shipped_date\" <= CURRENT_DATE\n    GROUP BY\n      1,\n      \"c\".\"name\"\n  ),\n  \"ranked_customers\" AS (\n    SELECT\n      \"cr\".\"cust_account\",\n      \"cr\".\"customer_name\",\n      \"cr\".\"revenue_usd\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"cr\".\"revenue_usd\" DESC NULLS FIRST\n      ) AS \"revenue_rank\"\n    FROM\n      \"customer_revenue\" AS \"cr\"\n  )\nSELECT\n  \"rc\".\"cust_account\",\n  \"rc\".\"customer_name\",\n  \"rc\".\"revenue_usd\",\n  \"rc\".\"revenue_rank\"\nFROM\n  \"ranked_customers\" AS \"rc\"\nWHERE\n  \"rc\".\"revenue_rank\" <= 10\nORDER BY\n  \"rc\".\"revenue_usd\" DESC NULLS FIRST",
+    "answer": "## Top 10 customers by sales over the last 12 months\n\n| Rank | Customer | Sales |\n|---:|---|---:|\n| 1 | Apex Fluid Systems | $21,594,610.78 |\n| 2 | Midwest Pump & Valve Supply | $7,342,066.06 |\n| 3 | Gulf Coast Industrial Supply | $5,587,565.39 |\n| 4 | Northern Industrial Distributors | $5,575,403.25 |\n| 5 | Keystone Mechanical Contractors | $5,333,691.00 |\n| 6 | Metro County Wastewater Authority | $5,275,641.00 |\n| 7 | Clearwater Process Skids | $4,989,312.28 |\n| 8 | Pacific Valve & Fitting | $4,914,996.20 |\n| 9 | Hydromax Equipment Co. | $4,749,353.88 |\n| 10 | Atlantic Process Equipment | $4,363,222.02 |",
+    "columns": [
+      "cust_account",
+      "customer_name",
+      "revenue_usd",
+      "revenue_rank"
+    ],
+    "rows": [
+      [
+        "C2001",
+        "Apex Fluid Systems",
+        21594610.78,
+        1
+      ],
+      [
+        "C2004",
+        "Midwest Pump & Valve Supply",
+        7342066.06,
+        2
+      ],
+      [
+        "C2005",
+        "Gulf Coast Industrial Supply",
+        5587565.39,
+        3
+      ],
+      [
+        "C2011",
+        "Northern Industrial Distributors",
+        5575403.25,
+        4
+      ],
+      [
+        "C2014",
+        "Keystone Mechanical Contractors",
+        5333691,
+        5
+      ]
+    ],
+    "row_count": 10,
+    "empty_columns": [],
+    "error": null,
+    "level": "easy"
+  },
+  {
+    "question": "Which items are below safety stock right now?",
+    "status": "OK",
+    "seconds": 31,
+    "thread_id": 102,
+    "response_id": 104,
+    "sql": "SELECT\n  \"item_id\",\n  \"i\".\"item_name\" AS \"item_name\",\n  \"s\".\"physical_inventory\" AS \"physical_inventory\",\n  \"s\".\"safety_stock\" AS \"safety_stock\"\nFROM\n  \"ax_mfg_invent_sum\" AS \"s\"\n  JOIN \"ax_mfg_invent_table\" AS \"i\" USING (\"item_id\")\nWHERE\n  \"s\".\"physical_inventory\" < \"s\".\"safety_stock\"",
+    "answer": "The listed items are all below their safety-stock levels. Examples with notable shortfalls:\n\n| Item | On hand | Safety stock |\n|---|---:|---:|\n| Casing casting, Vertical Multistage Pump 5 GPM Cast Iron | 7 | 39 |\n| Casing casting, Submersible Sump Pump 0.5 HP Cast Iron | 0 | 32 |\n| Casing casting, Split-Case Pump 10x8 Ductile Iron | 2 | 31 |\n| Body casting, Pressure Relief Valve 3/4\" Carbon Steel | 1 | 31 |\n| Casing casting, End-Suction Pump 6x4-13 Ductile Iron | 5 | 32 |\n| Casing casting, End-Suction Pump 4x3-10 Stainless Steel | 0 | 16 |\n| Body casting, Gate Valve 6\" Carbon Steel | 0 | 24 |\n| Shipping crate (XL) | 1 | 35 |\n\nThere are many more items below safety stock; the examples above are not the complete list.",
+    "columns": [
+      "item_id",
+      "item_name",
+      "physical_inventory",
+      "safety_stock"
+    ],
+    "rows": [
+      [
+        "ESP-1.5X1-6-CI",
+        "End-Suction Pump 1.5x1-6 Cast Iron",
+        2,
+        3
+      ],
+      [
+        "CST-CSG-ESP-1.5X1-6-CI",
+        "Casing casting End-Suction Pump 1.5x1-6 Cast Iron",
+        7,
+        23
+      ],
+      [
+        "CST-IMP-ESP-1.5X1-6-CI",
+        "Impeller casting End-Suction Pump 1.5x1-6 Cast Iron",
+        7,
+        38
+      ],
+      [
+        "FST-KIT-M",
+        "Fastener kit (M)",
+        22,
+        39
+      ],
+      [
+        "FST-KIT-L",
+        "Fastener kit (L)",
+        1,
+        7
+      ]
+    ],
+    "row_count": 198,
+    "empty_columns": [],
+    "error": null,
+    "level": "easy"
+  },
+  {
+    "question": "What is the average production delay in days by product family over the last 6 months?",
+    "status": "OK",
+    "seconds": 37,
+    "thread_id": 103,
+    "response_id": 105,
+    "sql": "WITH\n  \"late_production_orders\" AS (\n    SELECT\n      \"i\".\"product_family\" AS \"product_family\",\n      \"p\".\"delay_days\" AS \"delay_days\"\n    FROM\n      \"ax_mfg_prod_table\" AS \"p\"\n      JOIN \"ax_mfg_invent_table\" AS \"i\" USING (\"item_id\")\n    WHERE\n      LOWER(\"p\".\"prod_status\") IN (LOWER('Reported as finished'), LOWER('Ended'))\n      AND \"p\".\"finished_date\" >= CURRENT_DATE - INTERVAL '6' MONTH\n      AND \"p\".\"finished_date\" <= CURRENT_DATE\n      AND \"p\".\"finished_date\" > \"p\".\"sched_end\"\n  )\nSELECT\n  \"l\".\"product_family\" AS \"product_family\",\n  AVG(\"l\".\"delay_days\") AS \"avg_delay_days\"\nFROM\n  \"late_production_orders\" AS \"l\"\nGROUP BY\n  \"l\".\"product_family\"\nORDER BY\n  \"l\".\"product_family\"",
+    "answer": "Average production delay for late orders completed in the last six months:\n\n| Product family | Average delay |\n|---|---:|\n| Ball Valve | 8.8 days |\n| Butterfly Valve | 7.8 days |\n| Check Valve | 10.1 days |\n| End-Suction Pump | 9.9 days |\n| Gate Valve | 9.5 days |\n| Pressure Relief Valve | 8.6 days |\n| Pump & Motor Package | 4.7 days |\n| Split-Case Pump | 12.0 days |\n| Submersible Sump Pump | 13.8 days |\n| Vertical Multistage Pump | 11.3 days |\n\nSubmersible Sump Pumps had the longest average delay; Pump & Motor Packages had the shortest.",
+    "columns": [
+      "product_family",
+      "avg_delay_days"
+    ],
+    "rows": [
+      [
+        "Ball Valve",
+        8.811688311688311
+      ],
+      [
+        "Butterfly Valve",
+        7.760869565217392
+      ],
+      [
+        "Check Valve",
+        10.0625
+      ],
+      [
+        "End-Suction Pump",
+        9.885057471264368
+      ],
+      [
+        "Gate Valve",
+        9.523809523809524
+      ]
+    ],
+    "row_count": 10,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "What were the top downtime reasons by work center over the last 3 months, in hours?",
+    "status": "OK",
+    "seconds": 36,
+    "thread_id": 104,
+    "response_id": 106,
+    "sql": "WITH\n  \"reason_totals\" AS (\n    SELECT\n      \"wrk_ctr_id\",\n      \"w\".\"name\" AS \"work_center_name\",\n      \"d\".\"reason\" AS \"downtime_reason\",\n      SUM(\"d\".\"hours\") AS \"total_hours\"\n    FROM\n      \"ax_mfg_wrk_ctr_downtime\" AS \"d\"\n      JOIN \"ax_mfg_wrk_ctr_table\" AS \"w\" USING (\"wrk_ctr_id\")\n    WHERE\n      \"d\".\"start_date\" >= CURRENT_DATE - INTERVAL '3' MONTH\n    GROUP BY\n      \"wrk_ctr_id\",\n      \"w\".\"name\",\n      \"d\".\"reason\"\n  ),\n  \"ranked_reasons\" AS (\n    SELECT\n      \"wrk_ctr_id\",\n      \"work_center_name\",\n      \"downtime_reason\",\n      \"total_hours\",\n      DENSE_RANK() OVER (\n        PARTITION BY\n          \"wrk_ctr_id\"\n        ORDER BY\n          \"total_hours\" DESC NULLS FIRST\n      ) AS \"reason_rank\"\n    FROM\n      \"reason_totals\"\n  )\nSELECT\n  \"wrk_ctr_id\",\n  \"work_center_name\",\n  \"downtime_reason\",\n  \"total_hours\",\n  \"reason_rank\"\nFROM\n  \"ranked_reasons\"\nWHERE\n  \"reason_rank\" = 1\nORDER BY\n  \"wrk_ctr_id\",\n  \"total_hours\" DESC NULLS FIRST",
+    "answer": "### Top downtime reason by work center \u2014 past 3 months\n\n| Work center | Top downtime reason | Hours |\n|---|---|---:|\n| Pump assembly line | Waiting for material | 12.19 |\n| Valve assembly line | Changeover | 16.58 |\n| Haas VF-4 machining center | Changeover | 8.37 |\n| Mazak VCN-530 machining center | Changeover | 24.43 |\n| Okuma MB-46 machining center | No operator | 15.20 |\n| DMG Mori NHX-5000 horizontal mill | Breakdown | 21.64 |\n| Doosan DNM-6700 machining center | Breakdown | 15.07 |\n| Deburr and wash cell | Changeover | 25.30 |\n| Okuma LB-3000 CNC lathe | Planned maintenance | 11.75 |\n| Haas ST-30 CNC lathe | Planned maintenance | 12.88 |\n| Crating and packing | Changeover | 23.36 |\n| Powder coat / paint line | Changeover | 15.74 |\n| Hydrostatic and performance test stand | Planned maintenance | 9.30 |\n| Baseplate welding cell | Breakdown | 16.28 |",
+    "columns": [
+      "wrk_ctr_id",
+      "work_center_name",
+      "downtime_reason",
+      "total_hours",
+      "reason_rank"
+    ],
+    "rows": [
+      [
+        "ASM-01",
+        "Pump assembly line",
+        "Waiting for material",
+        12.19,
+        1
+      ],
+      [
+        "ASM-02",
+        "Valve assembly line",
+        "Changeover",
+        16.58,
+        1
+      ],
+      [
+        "CNC-01",
+        "Haas VF-4 machining center",
+        "Changeover",
+        8.37,
+        1
+      ],
+      [
+        "CNC-02",
+        "Mazak VCN-530 machining center",
+        "Changeover",
+        24.43,
+        1
+      ],
+      [
+        "CNC-03",
+        "Okuma MB-46 machining center",
+        "No operator",
+        15.2,
+        1
+      ]
+    ],
+    "row_count": 14,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "Which receipt inspections failed in the last 90 days, by vendor and defect type?",
+    "status": "OK",
+    "seconds": 32,
+    "thread_id": 105,
+    "response_id": 107,
+    "sql": "SELECT\n  \"v\".\"name\" AS \"vendor\",\n  \"q\".\"defect_type\" AS \"defect_type\",\n  COUNT(*) AS \"failed_inspections\",\n  SUM(\"q\".\"qty_failed\") AS \"total_failed_quantity\"\nFROM\n  \"ax_mfg_invent_quality_order_table\" AS \"q\"\n  JOIN \"ax_mfg_vend_table\" AS \"v\" USING (\"vend_account\")\nWHERE\n  LOWER(\"q\".\"test_group\") = LOWER('Receipt inspection')\n  AND LOWER(\"q\".\"result\") = LOWER('Fail')\n  AND \"q\".\"test_date\" >= CURRENT_DATE - INTERVAL '90' DAY\n  AND \"q\".\"test_date\" <= CURRENT_DATE\nGROUP BY\n  \"v\".\"name\",\n  \"q\".\"defect_type\"\nORDER BY\n  \"v\".\"name\",\n  \"q\".\"defect_type\"",
+    "answer": "Receipt inspections that failed in the last 90 days (through November 14, 2026):\n\n| Vendor | Defect type | Failed inspections | Failed quantity |\n|---|---|---:|---:|\n| Great Lakes Castings Inc. | Porosity | 131 | 183 |\n| Great Lakes Castings Inc. | Surface finish | 1 | 1 |\n| Ohio Valley Foundry | Dimensional | 1 | 1 |\n| Ohio Valley Foundry | Porosity | 4 | 4 |\n| Pacific Precision Castings | Dimensional | 4 | 4 |\n| Pacific Precision Castings | Surface finish | 3 | 3 |",
+    "columns": [
+      "vendor",
+      "defect_type",
+      "failed_inspections",
+      "total_failed_quantity"
+    ],
+    "rows": [
+      [
+        "Great Lakes Castings Inc.",
+        "Porosity",
+        131,
+        183
+      ],
+      [
+        "Great Lakes Castings Inc.",
+        "Surface finish",
+        1,
+        1
+      ],
+      [
+        "Ohio Valley Foundry",
+        "Dimensional",
+        1,
+        1
+      ],
+      [
+        "Ohio Valley Foundry",
+        "Porosity",
+        4,
+        4
+      ],
+      [
+        "Pacific Precision Castings",
+        "Dimensional",
+        4,
+        4
+      ]
+    ],
+    "row_count": 6,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "How much did we spend with each vendor over the last 12 months, and how many purchase orders did we place?",
+    "status": "OK",
+    "seconds": 32,
+    "thread_id": 106,
+    "response_id": 108,
+    "sql": "SELECT\n  \"vend_account\" AS \"vendor_account\",\n  \"v\".\"name\" AS \"vendor_name\",\n  SUM(\"l\".\"line_amount\") AS \"total_spend_usd\",\n  COUNT(DISTINCT \"purch_id\") AS \"purchase_order_count\"\nFROM\n  \"ax_mfg_purch_table\" AS \"p\"\n  JOIN \"ax_mfg_purch_line\" AS \"l\" USING (\"purch_id\")\n  JOIN \"ax_mfg_vend_table\" AS \"v\" USING (\"vend_account\")\nWHERE\n  \"p\".\"order_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n  AND \"p\".\"order_date\" < CURRENT_DATE\nGROUP BY\n  \"vend_account\",\n  \"v\".\"name\"\nORDER BY\n  \"total_spend_usd\" DESC NULLS FIRST",
+    "answer": "Over the last 12 months, spending and purchase orders by vendor were:\n\n| Vendor | Total spend (USD) | Purchase orders |\n|---|---:|---:|\n| Keystone Motor Supply | $3,515,400.00 | 12 |\n| Summit Electric Motors | $3,100,400.00 | 12 |\n| Midwest Alloy Supply | $2,233,274.16 | 12 |\n| Pacific Precision Castings | $1,875,393.37 | 51 |\n| SealTech Industries | $1,613,754.00 | 12 |\n| Miami Valley Crating | $1,381,176.00 | 12 |\n| Great Lakes Castings Inc. | $958,291.94 | 52 |\n| Precision Bearing Co. | $493,543.00 | 11 |\n| Ohio Valley Foundry | $490,898.52 | 52 |\n| Lakeshore Coatings | $470,073.50 | 12 |\n| Buckeye Fastener Supply | $423,992.00 | 12 |",
+    "columns": [
+      "vendor_account",
+      "vendor_name",
+      "total_spend_usd",
+      "purchase_order_count"
+    ],
+    "rows": [
+      [
+        "V1011",
+        "Keystone Motor Supply",
+        3515400,
+        12
+      ],
+      [
+        "V1005",
+        "Summit Electric Motors",
+        3100400,
+        12
+      ],
+      [
+        "V1004",
+        "Midwest Alloy Supply",
+        2233274.16,
+        12
+      ],
+      [
+        "V1003",
+        "Pacific Precision Castings",
+        1875393.37,
+        51
+      ],
+      [
+        "V1006",
+        "SealTech Industries",
+        1613754,
+        12
+      ]
+    ],
+    "row_count": 11,
+    "empty_columns": [],
+    "error": null,
+    "level": "medium"
+  },
+  {
+    "question": "For each product family, compare standard cost with actual production cost per good unit over the last 6 months, with the variance percentage",
+    "status": "OK",
+    "seconds": 41,
+    "thread_id": 107,
+    "response_id": 109,
+    "sql": "SELECT\n  \"i\".\"product_family\" AS \"product_family\",\n  SUM(\"i\".\"std_cost\" * \"p\".\"qty_good\") / NULLIF(SUM(\"p\".\"qty_good\"), 0) AS \"standard_unit_cost\",\n  SUM(\"p\".\"real_cost\") / NULLIF(SUM(\"p\".\"qty_good\"), 0) AS \"actual_cost_per_good_unit\",\n  100.0 * (\n    SUM(\"p\".\"real_cost\") / NULLIF(SUM(\"p\".\"qty_good\"), 0) - SUM(\"i\".\"std_cost\" * \"p\".\"qty_good\") / NULLIF(SUM(\"p\".\"qty_good\"), 0)\n  ) / NULLIF(\n    SUM(\"i\".\"std_cost\" * \"p\".\"qty_good\") / NULLIF(SUM(\"p\".\"qty_good\"), 0),\n    0\n  ) AS \"variance_pct\"\nFROM\n  \"ax_mfg_prod_table\" AS \"p\"\n  JOIN \"ax_mfg_invent_table\" AS \"i\" USING (\"item_id\")\nWHERE\n  LOWER(\"p\".\"prod_status\") IN (LOWER('Reported as finished'), LOWER('Ended'))\n  AND \"p\".\"finished_date\" >= CURRENT_DATE - INTERVAL '6' MONTH\nGROUP BY\n  \"i\".\"product_family\"",
+    "answer": "Over the last six months, actual production cost per good unit was **above standard cost for every product family**.\n\n| Product family | Standard cost/unit | Actual cost/unit | Variance |\n|---|---:|---:|---:|\n| Ball Valve | 707.73 | 761.71 | +7.63% |\n| Butterfly Valve | 1,529.62 | 1,658.90 | +8.45% |\n| Check Valve | 1,173.00 | 1,267.48 | +8.05% |\n| End-Suction Pump | 3,402.90 | 3,727.74 | +9.55% |\n| Gate Valve | 1,859.18 | 1,972.34 | +6.09% |\n| Pressure Relief Valve | 602.45 | 644.79 | +7.03% |\n| Pump & Motor Package | 20,498.68 | 21,329.76 | +4.05% |\n| Split-Case Pump | 18,230.45 | 20,930.59 | +14.81% |\n| Submersible Sump Pump | 1,130.89 | 1,208.72 | +6.88% |\n| Vertical Multistage Pump | 4,157.44 | 4,463.29 | +7.36% |\n\n**Split-Case Pump** had the largest variance (+14.81%), while **Pump & Motor Package** had the smallest (+4.05%).",
+    "columns": [
+      "product_family",
+      "standard_unit_cost",
+      "actual_cost_per_good_unit",
+      "variance_pct"
+    ],
+    "rows": [
+      [
+        "Ball Valve",
+        707.732136026,
+        761.708788523,
+        7.626706454290226
+      ],
+      [
+        "Butterfly Valve",
+        1529.621560453,
+        1658.90353782,
+        8.451892985165763
+      ],
+      [
+        "Check Valve",
+        1173.002457002,
+        1267.476179361,
+        8.054008906353422
+      ],
+      [
+        "End-Suction Pump",
+        3402.898676471,
+        3727.744963235,
+        9.546163951658688
+      ],
+      [
+        "Gate Valve",
+        1859.180636846,
+        1972.339385898,
+        6.086484917585754
+      ]
+    ],
+    "row_count": 10,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex"
+  },
+  {
+    "question": "Which open sales order lines due to ship in the next 4 weeks are for items whose available inventory (physical minus reserved) is less than the quantity ordered?",
+    "status": "OK",
+    "seconds": 34,
+    "thread_id": 108,
+    "response_id": 110,
+    "sql": "SELECT\n  \"s\".\"sales_id\" AS \"sales_id\",\n  \"s\".\"line_num\" AS \"line_num\",\n  \"item_id\" AS \"item_id\",\n  \"s\".\"qty_ordered\" AS \"qty_ordered\",\n  \"s\".\"confirmed_ship_date\" AS \"confirmed_ship_date\",\n  \"i\".\"physical_inventory\" AS \"physical_inventory\",\n  \"i\".\"reserved_physical\" AS \"reserved_physical\",\n  \"i\".\"physical_inventory\" - \"i\".\"reserved_physical\" AS \"available_inventory\"\nFROM\n  \"ax_mfg_sales_line\" AS \"s\"\n  JOIN \"ax_mfg_invent_sum\" AS \"i\" USING (\"item_id\")\nWHERE\n  \"s\".\"line_status\" = 'Open order'\n  AND \"s\".\"confirmed_ship_date\" >= CURRENT_DATE\n  AND \"s\".\"confirmed_ship_date\" < CURRENT_DATE + INTERVAL '28' DAY\n  AND \"i\".\"physical_inventory\" - \"i\".\"reserved_physical\" < \"s\".\"qty_ordered\"",
+    "answer": "There are **many qualifying sales order lines** due between **November 14 and December 11, 2026**. Examples:\n\n| Sales order line | Item | Due to ship | Ordered | Available |\n|---|---|---:|---:|---:|\n| SO-500189, line 10 | ESP-1.5X1-6-CI | Dec 11 | 3 | 2 |\n| SO-500200, line 20 | ESP-1.5X1-6-CI | Nov 24 | 3 | 2 |\n| SO-500201, line 10 | ESP-1.5X1-6-CI | Dec 2 | 5 | 2 |\n| SO-500200, line 30 | ESP-1.5X1-6-DI | Nov 25 | 1 | 0 |\n| SO-500412, line 10 | ESP-1.5X1-6-SS | Nov 18 | 4 | 0 |\n| SO-500521, line 10 | ESP-2X1.5-8-CI | Nov 18 | 2 | 1 |\n\nThese are examples; many additional lines also have less available inventory than ordered.",
+    "columns": [
+      "sales_id",
+      "line_num",
+      "item_id",
+      "qty_ordered",
+      "confirmed_ship_date",
+      "physical_inventory",
+      "reserved_physical",
+      "available_inventory"
+    ],
+    "rows": [
+      [
+        "SO-500189",
+        10,
+        "ESP-1.5X1-6-CI",
+        3,
+        "2026-12-11",
+        2,
+        0,
+        2
+      ],
+      [
+        "SO-500200",
+        20,
+        "ESP-1.5X1-6-CI",
+        3,
+        "2026-11-24",
+        2,
+        0,
+        2
+      ],
+      [
+        "SO-500201",
+        10,
+        "ESP-1.5X1-6-CI",
+        5,
+        "2026-12-02",
+        2,
+        0,
+        2
+      ],
+      [
+        "SO-500200",
+        30,
+        "ESP-1.5X1-6-DI",
+        1,
+        "2026-11-25",
+        3,
+        3,
+        0
+      ],
+      [
+        "SO-500317",
+        10,
+        "ESP-1.5X1-6-DI",
+        1,
+        "2026-12-02",
+        3,
+        3,
+        0
+      ]
+    ],
+    "row_count": 500,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex"
+  },
+  {
+    "question": "Rank vendors over the last 6 months by on-time delivery rate, inspection pass rate and purchase spend",
+    "status": "OK",
+    "seconds": 56,
+    "thread_id": 109,
+    "response_id": 111,
+    "sql": "WITH\n  \"delivery_metrics\" AS (\n    SELECT\n      \"h\".\"vend_account\" AS \"vend_account\",\n      ROUND(\n        100.0 * SUM(\n          CASE\n            WHEN \"l\".\"received_date\" <= \"l\".\"confirmed_delivery_date\" THEN 1\n            ELSE 0\n          END\n        ) / NULLIF(COUNT(*), 0),\n        1\n      ) AS \"on_time_delivery_rate\"\n    FROM\n      \"ax_mfg_purch_line\" AS \"l\"\n      JOIN \"ax_mfg_purch_table\" AS \"h\" USING (\"purch_id\")\n    WHERE\n      \"l\".\"received_date\" >= CURRENT_DATE - INTERVAL '6' MONTH\n      AND \"l\".\"received_date\" < CURRENT_DATE + INTERVAL '1' DAY\n      AND NOT \"l\".\"confirmed_delivery_date\" IS NULL\n    GROUP BY\n      \"h\".\"vend_account\"\n  ),\n  \"inspection_metrics\" AS (\n    SELECT\n      \"q\".\"vend_account\" AS \"vend_account\",\n      ROUND(\n        100.0 * SUM(\n          CASE\n            WHEN \"q\".\"result\" = 'Pass' THEN 1\n            ELSE 0\n          END\n        ) / NULLIF(COUNT(*), 0),\n        1\n      ) AS \"inspection_pass_rate\"\n    FROM\n      \"ax_mfg_invent_quality_order_table\" AS \"q\"\n    WHERE\n      \"q\".\"test_group\" = 'Receipt inspection'\n      AND \"q\".\"test_date\" >= CURRENT_DATE - INTERVAL '6' MONTH\n      AND \"q\".\"test_date\" < CURRENT_DATE + INTERVAL '1' DAY\n    GROUP BY\n      \"q\".\"vend_account\"\n  ),\n  \"spend_metrics\" AS (\n    SELECT\n      \"h\".\"vend_account\" AS \"vend_account\",\n      SUM(\"l\".\"line_amount\") AS \"purchase_spend\"\n    FROM\n      \"ax_mfg_purch_line\" AS \"l\"\n      JOIN \"ax_mfg_purch_table\" AS \"h\" USING (\"purch_id\")\n    WHERE\n      \"h\".\"order_date\" >= CURRENT_DATE - INTERVAL '6' MONTH\n      AND \"h\".\"order_date\" < CURRENT_DATE + INTERVAL '1' DAY\n    GROUP BY\n      \"h\".\"vend_account\"\n  ),\n  \"vendor_metrics\" AS (\n    SELECT\n      \"v\".\"vend_account\" AS \"vend_account\",\n      \"v\".\"name\" AS \"vendor_name\",\n      \"d\".\"on_time_delivery_rate\" AS \"on_time_delivery_rate\",\n      \"i\".\"inspection_pass_rate\" AS \"inspection_pass_rate\",\n      \"s\".\"purchase_spend\" AS \"purchase_spend\"\n    FROM\n      \"ax_mfg_vend_table\" AS \"v\"\n      LEFT JOIN \"delivery_metrics\" AS \"d\" USING (\"vend_account\")\n      LEFT JOIN \"inspection_metrics\" AS \"i\" USING (\"vend_account\")\n      LEFT JOIN \"spend_metrics\" AS \"s\" USING (\"vend_account\")\n  ),\n  \"ranked_vendors\" AS (\n    SELECT\n      \"m\".\"vend_account\" AS \"vend_account\",\n      \"m\".\"vendor_name\" AS \"vendor_name\",\n      \"m\".\"on_time_delivery_rate\" AS \"on_time_delivery_rate\",\n      \"m\".\"inspection_pass_rate\" AS \"inspection_pass_rate\",\n      \"m\".\"purchase_spend\" AS \"purchase_spend\",\n      CASE\n        WHEN NOT \"m\".\"on_time_delivery_rate\" IS NULL THEN DENSE_RANK() OVER (\n          ORDER BY\n            \"m\".\"on_time_delivery_rate\" DESC\n        )\n      END AS \"on_time_delivery_rank\",\n      CASE\n        WHEN NOT \"m\".\"inspection_pass_rate\" IS NULL THEN DENSE_RANK() OVER (\n          ORDER BY\n            \"m\".\"inspection_pass_rate\" DESC\n        )\n      END AS \"inspection_pass_rank\",\n      CASE\n        WHEN NOT \"m\".\"purchase_spend\" IS NULL THEN DENSE_RANK() OVER (\n          ORDER BY\n            \"m\".\"purchase_spend\" DESC\n        )\n      END AS \"purchase_spend_rank\"\n    FROM\n      \"vendor_metrics\" AS \"m\"\n  )\nSELECT\n  \"r\".\"vend_account\" AS \"vend_account\",\n  \"r\".\"vendor_name\" AS \"vendor_name\",\n  \"r\".\"on_time_delivery_rate\" AS \"on_time_delivery_rate\",\n  \"r\".\"on_time_delivery_rank\" AS \"on_time_delivery_rank\",\n  \"r\".\"inspection_pass_rate\" AS \"inspection_pass_rate\",\n  \"r\".\"inspection_pass_rank\" AS \"inspection_pass_rank\",\n  \"r\".\"purchase_spend\" AS \"purchase_spend\",\n  \"r\".\"purchase_spend_rank\" AS \"purchase_spend_rank\"\nFROM\n  \"ranked_vendors\" AS \"r\"\nWHERE\n  NOT \"r\".\"on_time_delivery_rank\" IS NULL\n  OR NOT \"r\".\"inspection_pass_rank\" IS NULL\n  OR NOT \"r\".\"purchase_spend_rank\" IS NULL\nORDER BY\n  \"r\".\"vendor_name\"",
+    "answer": "## Vendor rankings for the last 6 months\n\n**On-time delivery rate**\n| Rank | Vendor | Rate |\n|---:|---|---:|\n| 1 (tie) | Keystone Motor Supply | 100% |\n| 1 (tie) | Lakeshore Coatings | 100% |\n| 1 (tie) | Summit Electric Motors | 100% |\n| 2 | Precision Bearing Co. | 95.8% |\n| 3 | Ohio Valley Foundry | 93.5% |\n\nOther vendors omitted.\n\n**Inspection pass rate**\n| Rank | Vendor | Pass rate |\n|---:|---|---:|\n| 1 | Ohio Valley Foundry | 93.0% |\n| 2 | Pacific Precision Castings | 92.8% |\n| 3 | Great Lakes Castings Inc. | 65.9% |\n\nOnly these three vendors had inspection results in the data.\n\n**Purchase spend**\n| Rank | Vendor | Spend |\n|---:|---|---:|\n| 1 | Keystone Motor Supply | 1,976,400 |\n| 2 | Summit Electric Motors | 1,817,700 |\n| 3 | Midwest Alloy Supply | 1,227,659.01 |\n| 4 | Pacific Precision Castings | 936,522.19 |\n| 5 | SealTech Industries | 845,791 |\n\nOther vendors omitted. Currency wasn\u2019t specified in the data.",
+    "columns": [
+      "vend_account",
+      "vendor_name",
+      "on_time_delivery_rate",
+      "on_time_delivery_rank",
+      "inspection_pass_rate",
+      "inspection_pass_rank",
+      "purchase_spend",
+      "purchase_spend_rank"
+    ],
+    "rows": [
+      [
+        "V1008",
+        "Buckeye Fastener Supply",
+        87.5,
+        7,
+        null,
+        null,
+        223981,
+        11
+      ],
+      [
+        "V1001",
+        "Great Lakes Castings Inc.",
+        70.3,
+        8,
+        65.9,
+        3,
+        512128.37,
+        7
+      ],
+      [
+        "V1011",
+        "Keystone Motor Supply",
+        100,
+        1,
+        null,
+        null,
+        1976400,
+        1
+      ],
+      [
+        "V1009",
+        "Lakeshore Coatings",
+        100,
+        1,
+        null,
+        null,
+        258238.5,
+        8
+      ],
+      [
+        "V1010",
+        "Miami Valley Crating",
+        87.5,
+        7,
+        null,
+        null,
+        733410,
+        6
+      ]
+    ],
+    "row_count": 11,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex"
+  },
+  {
+    "question": "Show total shipped sales revenue for each complete month over the last 24 months, excluding the current month",
+    "status": "OK",
+    "seconds": 30,
+    "thread_id": 110,
+    "response_id": 112,
+    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"l\".\"shipped_date\") AS \"month\",\n  SUM(\"l\".\"line_amount\") AS \"total_shipped_revenue\"\nFROM\n  \"ax_mfg_sales_line\" AS \"l\"\nWHERE\n  NOT \"l\".\"shipped_date\" IS NULL\n  AND \"l\".\"shipped_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '24' MONTH\n  AND \"l\".\"shipped_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('MONTH', \"l\".\"shipped_date\")\nORDER BY\n  \"month\" ASC",
+    "answer": "### Total shipped sales revenue by month\n\n| Month | Revenue |\n|---|---:|\n| Nov 2024 | 5,243,710.31 |\n| Dec 2024 | 8,733,145.19 |\n| Jan 2025 | 7,506,949.14 |\n| Feb 2025 | 6,411,955.74 |\n| Mar 2025 | 7,872,718.32 |\n| Apr 2025 | 9,216,391.05 |\n| May 2025 | 9,199,105.40 |\n| Jun 2025 | 9,008,074.39 |\n| Jul 2025 | 8,142,738.39 |\n| Aug 2025 | 9,692,544.60 |\n| Sep 2025 | 7,639,388.11 |\n| Oct 2025 | 8,809,947.60 |\n| Nov 2025 | 6,362,860.29 |\n| Dec 2025 | 8,209,240.52 |\n| Jan 2026 | 8,728,243.09 |\n| Feb 2026 | 6,842,186.51 |\n| Mar 2026 | 7,890,943.72 |\n| Apr 2026 | 9,263,936.07 |\n| May 2026 | 11,090,382.23 |\n| Jun 2026 | 9,450,584.83 |\n| Jul 2026 | 9,963,514.95 |\n| Aug 2026 | 7,495,695.88 |\n| Sep 2026 | 11,718,911.96 |\n| Oct 2026 | 12,394,640.94 |\n\nThe results cover the 24 complete months from November 2024 through October 2026, excluding the current month.",
+    "columns": [
+      "month",
+      "total_shipped_revenue"
+    ],
+    "rows": [
+      [
+        "2024-11-01 00:00:00.000000",
+        5243710.31
+      ],
+      [
+        "2024-12-01 00:00:00.000000",
+        8733145.19
+      ],
+      [
+        "2025-01-01 00:00:00.000000",
+        7506949.14
+      ],
+      [
+        "2025-02-01 00:00:00.000000",
+        6411955.74
+      ],
+      [
+        "2025-03-01 00:00:00.000000",
+        7872718.32
+      ]
+    ],
+    "row_count": 24,
+    "empty_columns": [],
+    "error": null,
+    "level": "forecast",
+    "frequency": "MS",
+    "periods": 6,
+    "forecast": {
+      "date_column": "month",
+      "target_column": "total_shipped_revenue",
+      "status": "FINISHED",
+      "seconds": 4,
+      "error": null,
+      "models": [
+        "arima",
+        "exponential_smoothing",
+        "prophet"
+      ],
+      "metadata": {
+        "frequency": "MS",
+        "num_samples": 200,
+        "forecast_horizon": 6,
+        "models_requested": [
+          "exponential_smoothing",
+          "arima",
+          "prophet"
+        ],
+        "confidence_levels": [
+          0.5,
+          0.8,
+          0.95
+        ]
+      }
+    }
+  },
+  {
+    "question": "Show total good units produced per week for each of the last 100 complete weeks",
+    "status": "OK",
+    "seconds": 36,
+    "thread_id": 148,
+    "response_id": 150,
+    "sql": "SELECT\n  DATE_TRUNC ('WEEK', \"j\".\"trans_date\") AS \"week\",\n  SUM(\"j\".\"qty_good\") AS \"total_good_units\"\nFROM\n  \"ax_mfg_prod_journal_prod\" AS \"j\"\nWHERE\n  \"j\".\"trans_date\" >= DATE_TRUNC ('WEEK', CURRENT_DATE) - (100 * INTERVAL '7' DAY)\n  AND \"j\".\"trans_date\" < DATE_TRUNC ('WEEK', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('WEEK', \"j\".\"trans_date\")\nORDER BY\n  \"week\"",
+    "answer": "## Good units produced per week\n\nHere are the 10 most recent complete weeks. The results cover 100 weeks in total; earlier weeks are omitted here.\n\n| Week starting | Good units |\n|---|---:|\n| Nov 2, 2026 | 613 |\n| Oct 26, 2026 | 730 |\n| Oct 19, 2026 | 644 |\n| Oct 12, 2026 | 625 |\n| Oct 5, 2026 | 641 |\n| Sep 28, 2026 | 610 |\n| Sep 21, 2026 | 795 |\n| Sep 14, 2026 | 699 |\n| Sep 7, 2026 | 537 |\n| Aug 31, 2026 | 759 |\n\nEarlier weekly totals are omitted.",
+    "columns": [
+      "week",
+      "total_good_units"
+    ],
+    "rows": [
+      [
+        "2024-12-09 00:00:00.000000 +00:00",
+        494
+      ],
+      [
+        "2024-12-16 00:00:00.000000 +00:00",
+        540
+      ],
+      [
+        "2024-12-23 00:00:00.000000 +00:00",
+        527
+      ],
+      [
+        "2024-12-30 00:00:00.000000 +00:00",
+        682
+      ],
+      [
+        "2025-01-06 00:00:00.000000 +00:00",
+        645
+      ]
+    ],
+    "row_count": 100,
+    "empty_columns": [],
+    "error": null,
+    "level": "forecast",
+    "frequency": "W",
+    "periods": 12,
+    "forecast": {
+      "date_column": "week",
+      "target_column": "total_good_units",
+      "status": "FINISHED",
+      "seconds": 4,
+      "error": null,
+      "models": [
+        "arima",
+        "exponential_smoothing",
+        "prophet"
+      ],
+      "metadata": {
+        "frequency": "W",
+        "num_samples": 200,
+        "forecast_horizon": 12,
+        "models_requested": [
+          "exponential_smoothing",
+          "arima",
+          "prophet"
+        ],
+        "confidence_levels": [
+          0.5,
+          0.8,
+          0.95
+        ]
+      }
+    }
+  }
+]
