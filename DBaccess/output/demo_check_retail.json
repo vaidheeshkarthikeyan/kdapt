@@ -1,0 +1,331 @@
+[
+  {
+    "question": "How are sales trending by store over the last 13 weeks compared with last year?",
+    "status": "FINISHED",
+    "seconds": 36,
+    "error": null,
+    "sql": "SELECT\n  \"w\".\"whsname\" AS \"store\",\n  \"w\".\"u_state\" AS \"state\",\n  \"w\".\"whscode\" AS \"warehouse_code\",\n  SUM(\"l\".\"linetotal\") FILTER (\n    WHERE\n      \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '91' DAY\n  ) AS \"sales_last_13_weeks\",\n  SUM(\"l\".\"linetotal\") FILTER (\n    WHERE\n      \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '455' DAY\n      AND \"h\".\"docdate\" < CURRENT_DATE - INTERVAL '364' DAY\n  ) AS \"sales_same_period_last_year\",\n  ROUND(\n    100 * (\n      SUM(\"l\".\"linetotal\") FILTER (\n        WHERE\n          \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '91' DAY\n      ) / NULLIF(\n        SUM(\"l\".\"linetotal\") FILTER (\n          WHERE\n            \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '455' DAY\n            AND \"h\".\"docdate\" < CURRENT_DATE - INTERVAL '364' DAY\n        ),\n        0\n      ) - 1\n    ),\n    1\n  ) AS \"growth_pct\"\nFROM\n  \"sapb1_retail_oinv\" AS \"h\"\n  JOIN \"sapb1_retail_inv1\" AS \"l\" USING (\"docentry\")\n  JOIN \"sapb1_retail_owhs\" AS \"w\" ON \"h\".\"u_whscode\" = \"w\".\"whscode\"\nWHERE\n  LOWER(\"w\".\"u_store_type\") = LOWER('Store')\nGROUP BY\n  \"w\".\"whscode\",\n  \"w\".\"whsname\",\n  \"w\".\"u_state\"\nORDER BY\n  \"growth_pct\" DESC NULLS FIRST",
+    "columns": [
+      "store",
+      "state",
+      "warehouse_code",
+      "sales_last_13_weeks",
+      "sales_same_period_last_year",
+      "growth_pct"
+    ],
+    "rows": [
+      [
+        "Naperville - Downtown",
+        "IL",
+        "NAP01",
+        524776.39,
+        498484.17,
+        5.3
+      ],
+      [
+        "Dallas - Knox Street",
+        "TX",
+        "DAL01",
+        696064.88,
+        665076.47,
+        4.7
+      ],
+      [
+        "Houston - Rice Village",
+        "TX",
+        "HOU01",
+        618677.33,
+        592143.36,
+        4.5
+      ]
+    ]
+  },
+  {
+    "question": "Show weekly sales for the Austin store versus the average of the other stores over the last 52 weeks",
+    "status": "FINISHED",
+    "seconds": 24,
+    "error": null,
+    "sql": "SELECT\n  DATE_TRUNC ('WEEK', \"o\".\"docdate\") AS \"week\",\n  SUM(\"o\".\"doctotal\") FILTER (\n    WHERE\n      LOWER(\"o\".\"u_whscode\") = LOWER('ATX01')\n  ) AS \"austin_sales\",\n  SUM(\"o\".\"doctotal\") FILTER (\n    WHERE\n      NOT LOWER(\"o\".\"u_whscode\") IN (LOWER('ATX01'), LOWER('WEB01'), LOWER('DC01'))\n  ) / 15.0 AS \"avg_other_store_sales\"\nFROM\n  \"sapb1_retail_oinv\" AS \"o\"\nWHERE\n  \"o\".\"docdate\" >= CURRENT_DATE - INTERVAL '364' DAY\nGROUP BY\n  DATE_TRUNC ('WEEK', \"o\".\"docdate\")\nORDER BY\n  \"week\"",
+    "columns": [
+      "week",
+      "austin_sales",
+      "avg_other_store_sales"
+    ],
+    "rows": [
+      [
+        "2025-11-10 00:00:00.000000 +00:00",
+        16070.61,
+        15079.227333333
+      ],
+      [
+        "2025-11-17 00:00:00.000000 +00:00",
+        49088.31,
+        41883.835333333
+      ],
+      [
+        "2025-11-24 00:00:00.000000 +00:00",
+        44034.39,
+        39903.162666667
+      ]
+    ]
+  },
+  {
+    "question": "What is the sell-through by category for the current collections versus plan?",
+    "status": "FINISHED",
+    "seconds": 32,
+    "error": null,
+    "sql": "WITH\n  \"received\" AS (\n    SELECT\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\",\n      \"g\".\"itmsgrpnam\" AS \"category\",\n      SUM(\"d\".\"quantity\") AS \"units_received\"\n    FROM\n      \"sapb1_retail_pdn1\" AS \"d\"\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n      JOIN \"sapb1_retail_oitb\" AS \"g\" USING (\"itmsgrpcod\")\n    WHERE\n      \"i\".\"u_launch_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n      AND \"i\".\"u_launch_date\" <= CURRENT_DATE\n    GROUP BY\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\",\n      \"g\".\"itmsgrpnam\"\n  ),\n  \"sold\" AS (\n    SELECT\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\",\n      SUM(\"l\".\"quantity\") AS \"units_sold\"\n    FROM\n      \"sapb1_retail_inv1\" AS \"l\"\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n    WHERE\n      \"i\".\"u_launch_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n      AND \"i\".\"u_launch_date\" <= CURRENT_DATE\n    GROUP BY\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\"\n  ),\n  \"returned\" AS (\n    SELECT\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\",\n      SUM(\"r\".\"quantity\") AS \"units_returned\"\n    FROM\n      \"sapb1_retail_rin1\" AS \"r\"\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n    WHERE\n      \"i\".\"u_launch_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n      AND \"i\".\"u_launch_date\" <= CURRENT_DATE\n    GROUP BY\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\"\n  ),\n  \"comparison\" AS (\n    SELECT\n      \"u_season\",\n      \"itmsgrpcod\",\n      \"rec\".\"category\",\n      \"rec\".\"units_received\",\n      COALESCE(\"s\".\"units_sold\", 0) - COALESCE(\"ret\".\"units_returned\", 0) AS \"net_units_sold\",\n      ROUND(\n        100.0 * (\n          COALESCE(\"s\".\"units_sold\", 0) - COALESCE(\"ret\".\"units_returned\", 0)\n        ) / NULLIF(\"rec\".\"units_received\", 0),\n        1\n      ) AS \"sell_through_pct\",\n      \"p\".\"planned_sell_thru_pct\"\n    FROM\n      \"received\" AS \"rec\"\n      LEFT JOIN \"sold\" AS \"s\" USING (\"u_season\", \"itmsgrpcod\")\n      LEFT JOIN \"returned\" AS \"ret\" USING (\"u_season\", \"itmsgrpcod\")\n      LEFT JOIN \"sapb1_retail_kd_otb_plan\" AS \"p\" USING (\"u_season\", \"itmsgrpcod\")\n  )\nSELECT\n  \"c\".\"u_season\" AS \"collection\",\n  \"c\".\"category\",\n  \"c\".\"units_received\",\n  \"c\".\"net_units_sold\",\n  \"c\".\"sell_through_pct\",\n  \"c\".\"planned_sell_thru_pct\"\nFROM\n  \"comparison\" AS \"c\"\nORDER BY\n  \"c\".\"u_season\",\n  \"c\".\"category\"",
+    "columns": [
+      "collection",
+      "category",
+      "units_received",
+      "net_units_sold",
+      "sell_through_pct",
+      "planned_sell_thru_pct"
+    ],
+    "rows": [
+      [
+        "FW26",
+        "Accessories",
+        9351,
+        8031,
+        85.9,
+        70
+      ],
+      [
+        "FW26",
+        "Activewear",
+        6673,
+        5006,
+        75,
+        70
+      ],
+      [
+        "FW26",
+        "Denim",
+        4480,
+        2761,
+        61.6,
+        70
+      ]
+    ]
+  },
+  {
+    "question": "Which spring/summer styles still have the most stock left?",
+    "status": "FINISHED",
+    "seconds": 24,
+    "error": null,
+    "sql": "WITH\n  \"style_stock\" AS (\n    SELECT\n      \"i\".\"u_style\" AS \"style\",\n      \"i\".\"u_season\" AS \"collection\",\n      SUM(\"w\".\"onhand\") AS \"units_on_hand\",\n      SUM(\"w\".\"onhand\" * \"i\".\"avgprice\") AS \"stock_value_at_cost\"\n    FROM\n      \"sapb1_retail_oitm\" AS \"i\"\n      JOIN \"sapb1_retail_oitw\" AS \"w\" USING (\"itemcode\")\n    WHERE\n      \"i\".\"u_season\" LIKE 'SS%'\n      AND \"i\".\"u_launch_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n      AND \"i\".\"u_launch_date\" <= CURRENT_DATE\n    GROUP BY\n      \"i\".\"u_style\",\n      \"i\".\"u_season\"\n  ),\n  \"ranked_style_stock\" AS (\n    SELECT\n      \"s\".\"style\",\n      \"s\".\"collection\",\n      \"s\".\"units_on_hand\",\n      \"s\".\"stock_value_at_cost\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"s\".\"stock_value_at_cost\" DESC NULLS FIRST\n      ) AS \"stock_rank\"\n    FROM\n      \"style_stock\" AS \"s\"\n  )\nSELECT\n  \"r\".\"style\",\n  \"r\".\"collection\",\n  \"r\".\"units_on_hand\",\n  \"r\".\"stock_value_at_cost\",\n  \"r\".\"stock_rank\"\nFROM\n  \"ranked_style_stock\" AS \"r\"\nWHERE\n  \"r\".\"stock_rank\" <= 20\nORDER BY\n  \"r\".\"stock_value_at_cost\" DESC NULLS FIRST",
+    "columns": [
+      "style",
+      "collection",
+      "units_on_hand",
+      "stock_value_at_cost",
+      "stock_rank"
+    ],
+    "rows": [
+      [
+        "Timber Utility Jacket",
+        "SS26",
+        3262,
+        189456.96,
+        1
+      ],
+      [
+        "Timber Bomber Jacket",
+        "SS26",
+        1504,
+        118124.16,
+        2
+      ],
+      [
+        "Ridge Field Jacket",
+        "SS26",
+        1036,
+        108925.04,
+        3
+      ]
+    ]
+  },
+  {
+    "question": "Show denim units sold versus stock on hand by waist size for the fall collection",
+    "status": "FINISHED",
+    "seconds": 36,
+    "error": null,
+    "sql": "WITH\n  \"items\" AS (\n    SELECT\n      \"i\".\"itemcode\",\n      \"i\".\"u_size\" AS \"waist_size\"\n    FROM\n      \"sapb1_retail_oitm\" AS \"i\"\n      JOIN \"sapb1_retail_oitb\" AS \"g\" USING (\"itmsgrpcod\")\n    WHERE\n      \"i\".\"itmsgrpcod\" = 105\n      AND LOWER(\"g\".\"itmsgrpnam\") = LOWER('Denim')\n      AND \"i\".\"u_season\" LIKE 'FW%'\n      AND \"i\".\"u_launch_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n      AND \"i\".\"u_launch_date\" <= CURRENT_DATE\n  ),\n  \"sales_by_size\" AS (\n    SELECT\n      \"i\".\"waist_size\",\n      SUM(\"l\".\"quantity\") AS \"units_sold\"\n    FROM\n      \"items\" AS \"i\"\n      JOIN \"sapb1_retail_inv1\" AS \"l\" USING (\"itemcode\")\n      JOIN \"sapb1_retail_oinv\" AS \"h\" USING (\"docentry\")\n    WHERE\n      \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '12' MONTH\n      AND \"h\".\"docdate\" < CURRENT_DATE + INTERVAL '1' DAY\n    GROUP BY\n      \"i\".\"waist_size\"\n  ),\n  \"stock_by_size\" AS (\n    SELECT\n      \"i\".\"waist_size\",\n      SUM(\"w\".\"onhand\") AS \"units_on_hand\"\n    FROM\n      \"items\" AS \"i\"\n      JOIN \"sapb1_retail_oitw\" AS \"w\" USING (\"itemcode\")\n    GROUP BY\n      \"i\".\"waist_size\"\n  ),\n  \"sizes\" AS (\n    SELECT DISTINCT\n      \"i\".\"waist_size\"\n    FROM\n      \"items\" AS \"i\"\n  )\nSELECT\n  \"waist_size\",\n  COALESCE(\"s\".\"units_sold\", 0) AS \"units_sold\",\n  COALESCE(\"t\".\"units_on_hand\", 0) AS \"units_on_hand\"\nFROM\n  \"sizes\" AS \"z\"\n  LEFT JOIN \"sales_by_size\" AS \"s\" USING (\"waist_size\")\n  LEFT JOIN \"stock_by_size\" AS \"t\" USING (\"waist_size\")\nORDER BY\n  \"waist_size\"",
+    "columns": [
+      "waist_size",
+      "units_sold",
+      "units_on_hand"
+    ],
+    "rows": [
+      [
+        "28",
+        211,
+        446
+      ],
+      [
+        "30",
+        539,
+        104
+      ],
+      [
+        "32",
+        590,
+        55
+      ]
+    ]
+  },
+  {
+    "question": "Which stores are out of stock of the Alpine Cable Crewneck and which have extra?",
+    "status": "FINISHED",
+    "seconds": 28,
+    "error": null,
+    "sql": "SELECT\n  \"w\".\"whsname\" AS \"store\",\n  SUM(\"o\".\"onhand\") AS \"units_on_hand\",\n  CASE\n    WHEN SUM(\"o\".\"onhand\") = 0 THEN 'Out of stock'\n    ELSE 'In stock'\n  END AS \"stock_status\"\nFROM\n  \"sapb1_retail_oitw\" AS \"o\"\n  JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n  JOIN \"sapb1_retail_owhs\" AS \"w\" USING (\"whscode\")\nWHERE\n  LOWER(\"i\".\"u_style\") = LOWER('Alpine Cable Crewneck')\n  AND LOWER(\"w\".\"u_store_type\") = LOWER('Store')\nGROUP BY\n  \"w\".\"whsname\"\nORDER BY\n  SUM(\"o\".\"onhand\") ASC",
+    "columns": [
+      "store",
+      "units_on_hand",
+      "stock_status"
+    ],
+    "rows": [
+      [
+        "Chicago - Wicker Park",
+        0,
+        "Out of stock"
+      ],
+      [
+        "Chicago - Michigan Avenue",
+        0,
+        "Out of stock"
+      ],
+      [
+        "Denver - Cherry Creek",
+        0,
+        "Out of stock"
+      ]
+    ]
+  },
+  {
+    "question": "Show knitwear sales by region by week for the last 8 weeks",
+    "status": "FINISHED",
+    "seconds": 20,
+    "error": null,
+    "sql": "SELECT\n  DATE_TRUNC ('WEEK', \"h\".\"docdate\") AS \"week\",\n  \"w\".\"u_region\" AS \"region\",\n  SUM(\"l\".\"linetotal\") AS \"net_sales\"\nFROM\n  \"sapb1_retail_inv1\" AS \"l\"\n  JOIN \"sapb1_retail_oinv\" AS \"h\" USING (\"docentry\")\n  JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n  JOIN \"sapb1_retail_oitb\" AS \"g\" USING (\"itmsgrpcod\")\n  JOIN \"sapb1_retail_owhs\" AS \"w\" ON \"h\".\"u_whscode\" = \"w\".\"whscode\"\nWHERE\n  LOWER(\"g\".\"itmsgrpnam\") = LOWER('Knitwear')\n  AND \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '56' DAY\nGROUP BY\n  DATE_TRUNC ('WEEK', \"h\".\"docdate\"),\n  \"w\".\"u_region\"\nORDER BY\n  \"week\",\n  \"region\"",
+    "columns": [
+      "week",
+      "region",
+      "net_sales"
+    ],
+    "rows": [
+      [
+        "2026-09-14 00:00:00.000000",
+        "Midwest",
+        10191.92
+      ],
+      [
+        "2026-09-14 00:00:00.000000",
+        "Mountain",
+        5530.41
+      ],
+      [
+        "2026-09-14 00:00:00.000000",
+        "Online",
+        5794.37
+      ]
+    ]
+  },
+  {
+    "question": "Which styles have the highest online return rate and why?",
+    "status": "FINISHED",
+    "seconds": 45,
+    "error": null,
+    "sql": "WITH\n  \"online_sales_lines\" AS (\n    SELECT\n      \"i\".\"u_style\" AS \"style\",\n      \"l\".\"docentry\" AS \"docentry\",\n      \"l\".\"linenum\" AS \"linenum\",\n      \"l\".\"quantity\" AS \"quantity\"\n    FROM\n      \"sapb1_retail_oinv\" AS \"h\"\n      JOIN \"sapb1_retail_inv1\" AS \"l\" USING (\"docentry\")\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n    WHERE\n      \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '91' DAY\n      AND LOWER(\"h\".\"u_channel\") = LOWER('Online')\n  ),\n  \"sales_by_style\" AS (\n    SELECT\n      \"s\".\"style\" AS \"style\",\n      SUM(\"s\".\"quantity\") AS \"units_sold\"\n    FROM\n      \"online_sales_lines\" AS \"s\"\n    GROUP BY\n      \"s\".\"style\"\n    HAVING\n      SUM(\"s\".\"quantity\") >= 100\n  ),\n  \"returns_by_line\" AS (\n    SELECT\n      \"r\".\"baseentry\" AS \"baseentry\",\n      \"r\".\"baseline\" AS \"baseline\",\n      SUM(\"r\".\"quantity\") AS \"returned_units\"\n    FROM\n      \"sapb1_retail_rin1\" AS \"r\"\n    GROUP BY\n      \"r\".\"baseentry\",\n      \"r\".\"baseline\"\n  ),\n  \"returned_by_style\" AS (\n    SELECT\n      \"s\".\"style\" AS \"style\",\n      SUM(\"r\".\"returned_units\") AS \"returned_units\"\n    FROM\n      \"online_sales_lines\" AS \"s\"\n      JOIN \"returns_by_line\" AS \"r\" ON \"r\".\"baseentry\" = \"s\".\"docentry\"\n      AND \"r\".\"baseline\" = \"s\".\"linenum\"\n    GROUP BY\n      \"s\".\"style\"\n  ),\n  \"reason_units_by_style\" AS (\n    SELECT\n      \"s\".\"style\" AS \"style\",\n      \"r\".\"u_return_reason\" AS \"return_reason\",\n      SUM(\"r\".\"quantity\") AS \"reason_returned_units\"\n    FROM\n      \"online_sales_lines\" AS \"s\"\n      JOIN \"sapb1_retail_rin1\" AS \"r\" ON \"r\".\"baseentry\" = \"s\".\"docentry\"\n      AND \"r\".\"baseline\" = \"s\".\"linenum\"\n    GROUP BY\n      \"s\".\"style\",\n      \"r\".\"u_return_reason\"\n  ),\n  \"style_metrics\" AS (\n    SELECT\n      \"sb\".\"style\" AS \"style\",\n      \"sb\".\"units_sold\" AS \"units_sold\",\n      COALESCE(\"rb\".\"returned_units\", 0) AS \"units_returned\",\n      100.0 * COALESCE(\"rb\".\"returned_units\", 0) / NULLIF(\"sb\".\"units_sold\", 0) AS \"return_rate_pct\"\n    FROM\n      \"sales_by_style\" AS \"sb\"\n      LEFT JOIN \"returned_by_style\" AS \"rb\" USING (\"style\")\n  ),\n  \"ranked_styles\" AS (\n    SELECT\n      \"sm\".\"style\" AS \"style\",\n      \"sm\".\"units_sold\" AS \"units_sold\",\n      \"sm\".\"units_returned\" AS \"units_returned\",\n      \"sm\".\"return_rate_pct\" AS \"return_rate_pct\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"sm\".\"return_rate_pct\" DESC NULLS FIRST\n      ) AS \"return_rank\"\n    FROM\n      \"style_metrics\" AS \"sm\"\n  )\nSELECT\n  \"style\",\n  \"rs\".\"units_sold\" AS \"units_sold\",\n  \"rs\".\"units_returned\" AS \"units_returned\",\n  \"rs\".\"return_rate_pct\" AS \"return_rate_pct\",\n  \"ru\".\"return_reason\" AS \"return_reason\",\n  \"ru\".\"reason_returned_units\" AS \"reason_returned_units\",\n  \"rs\".\"return_rank\" AS \"return_rank\"\nFROM\n  \"ranked_styles\" AS \"rs\"\n  LEFT JOIN \"reason_units_by_style\" AS \"ru\" USING (\"style\")\nWHERE\n  \"rs\".\"return_rank\" <= 10\nORDER BY\n  \"rs\".\"return_rank\",\n  \"rs\".\"return_rate_pct\" DESC NULLS FIRST,\n  \"ru\".\"reason_returned_units\" DESC NULLS FIRST",
+    "columns": [
+      "style",
+      "units_sold",
+      "units_returned",
+      "return_rate_pct",
+      "return_reason",
+      "reason_returned_units",
+      "return_rank"
+    ],
+    "rows": [
+      [
+        "Juniper Shirt Dress",
+        207,
+        47,
+        22.705314009661837,
+        "Fit",
+        25,
+        1
+      ],
+      [
+        "Juniper Shirt Dress",
+        207,
+        47,
+        22.705314009661837,
+        "Changed mind",
+        15,
+        1
+      ],
+      [
+        "Juniper Shirt Dress",
+        207,
+        47,
+        22.705314009661837,
+        "Quality",
+        5,
+        1
+      ]
+    ]
+  },
+  {
+    "question": "How did the BOGO promotion on basic tees perform, and did it hurt other tops?",
+    "status": "FINISHED",
+    "seconds": 32,
+    "error": null,
+    "sql": "SELECT\n  CASE\n    WHEN \"i\".\"u_basic\" THEN 'Basic tees & tanks (on promotion)'\n    ELSE 'Other tops'\n  END AS \"product_set\",\n  SUM(\"l\".\"quantity\") FILTER (\n    WHERE\n      \"h\".\"docdate\" BETWEEN \"p\".\"start_date\" - 21 AND \"p\".\"start_date\"  - 1\n  ) AS \"units_3_weeks_before\",\n  SUM(\"l\".\"quantity\") FILTER (\n    WHERE\n      \"h\".\"docdate\" BETWEEN \"p\".\"start_date\" AND \"p\".\"end_date\"\n  ) AS \"units_during_promo\",\n  SUM(\n    \"l\".\"linetotal\" - \"l\".\"quantity\" * \"l\".\"grossbuypr\"\n  ) FILTER (\n    WHERE\n      \"h\".\"docdate\" BETWEEN \"p\".\"start_date\" - 21 AND \"p\".\"start_date\"  - 1\n  ) AS \"margin_3_weeks_before\",\n  SUM(\n    \"l\".\"linetotal\" - \"l\".\"quantity\" * \"l\".\"grossbuypr\"\n  ) FILTER (\n    WHERE\n      \"h\".\"docdate\" BETWEEN \"p\".\"start_date\" AND \"p\".\"end_date\"\n  ) AS \"margin_during_promo\"\nFROM\n  \"sapb1_retail_inv1\" AS \"l\"\n  JOIN \"sapb1_retail_oinv\" AS \"h\" USING (\"docentry\")\n  JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n  CROSS JOIN (\n    SELECT\n      \"p\".\"start_date\",\n      \"p\".\"end_date\"\n    FROM\n      \"sapb1_retail_kd_promo\" AS \"p\"\n    WHERE\n      LOWER(\"p\".\"promo_type\") = LOWER('BOGO')\n    ORDER BY\n      \"p\".\"start_date\" DESC NULLS FIRST\n  ) AS \"p\"\nWHERE\n  \"i\".\"itmsgrpcod\" = 103\n  AND \"i\".\"u_season\" = 'CORE'\nGROUP BY\n  CASE\n    WHEN \"i\".\"u_basic\" THEN 'Basic tees & tanks (on promotion)'\n    ELSE 'Other tops'\n  END",
+    "columns": [
+      "product_set",
+      "units_3_weeks_before",
+      "units_during_promo",
+      "margin_3_weeks_before",
+      "margin_during_promo"
+    ],
+    "rows": [
+      [
+        "Other tops",
+        3997,
+        2569,
+        102358.43,
+        66387.89
+      ],
+      [
+        "Basic tees & tanks (on promotion)",
+        4897,
+        8274,
+        149452.74,
+        153346.72
+      ]
+    ]
+  },
+  {
+    "question": "How much more do loyalty members spend per transaction than other customers?",
+    "status": "FINISHED",
+    "seconds": 20,
+    "error": null,
+    "sql": "SELECT\n  AVG(\"o\".\"doctotal\") FILTER (\n    WHERE\n      LOWER(\"o\".\"cardcode\") LIKE LOWER('M%')\n  ) AS \"loyalty_avg_spend_per_transaction\",\n  AVG(\"o\".\"doctotal\") FILTER (\n    WHERE\n      NOT LOWER(\"o\".\"cardcode\") LIKE LOWER('M%')\n      OR \"o\".\"cardcode\" IS NULL\n  ) AS \"other_avg_spend_per_transaction\",\n  AVG(\"o\".\"doctotal\") FILTER (\n    WHERE\n      LOWER(\"o\".\"cardcode\") LIKE LOWER('M%')\n  ) - AVG(\"o\".\"doctotal\") FILTER (\n    WHERE\n      NOT LOWER(\"o\".\"cardcode\") LIKE LOWER('M%')\n      OR \"o\".\"cardcode\" IS NULL\n  ) AS \"difference_per_transaction\"\nFROM\n  \"sapb1_retail_oinv\" AS \"o\"\nWHERE\n  \"o\".\"docdate\" >= CURRENT_DATE - INTERVAL '91' DAY",
+    "columns": [
+      "loyalty_avg_spend_per_transaction",
+      "other_avg_spend_per_transaction",
+      "difference_per_transaction"
+    ],
+    "rows": [
+      [
+        212.931199268,
+        107.375252959,
+        105.555946309
+      ]
+    ]
+  }
+]

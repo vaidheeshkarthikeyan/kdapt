@@ -65,7 +65,7 @@ def load_inputs(conn) -> dict[str, pd.DataFrame]:
     q = {
         "params": "SELECT parameter_name, parameter_value FROM kdapt_plan.planning_parameter",
         "items": """SELECT i.item_id, i.item_code, i.item_name, i.lifecycle_status, i.abc_class,
-                           i.standard_cost_gbp::float AS cost, i.selling_price_gbp::float AS price,
+                           i.standard_cost_usd::float AS cost, i.selling_price_usd::float AS price,
                            i.carton_quantity, i.launch_date, g.code AS group_code, g.name AS group_name
                     FROM sage.stock_item i JOIN sage.product_group g USING (product_group_id)
                     ORDER BY i.item_id""",
@@ -87,12 +87,12 @@ def load_inputs(conn) -> dict[str, pd.DataFrame]:
                     FROM sage.warehouse_item GROUP BY 1""",
         "open_po": """SELECT l.pop_order_line_id, l.item_id, o.supplier_id, l.shipment_id, l.line_status,
                              (l.quantity_ordered - l.quantity_received)::float AS qty,
-                             l.unit_buying_price_gbp::float AS price, l.expected_arrival_date,
+                             l.unit_buying_price_usd::float AS price, l.expected_arrival_date,
                              l.promised_arrival_date, o.document_no
                       FROM sage.pop_order_line l JOIN sage.pop_order o USING (pop_order_id)
                       WHERE l.line_status NOT IN ('Received', 'Cancelled')
                         AND l.quantity_ordered > l.quantity_received""",
-        "item_supplier": """SELECT s.item_id, s.supplier_id, s.unit_price_gbp::float AS unit_price,
+        "item_supplier": """SELECT s.item_id, s.supplier_id, s.unit_price_usd::float AS unit_price,
                                    s.minimum_order_quantity AS moq, s.total_lead_time_days AS lead_days,
                                    s.is_preferred
                             FROM sage.stock_item_supplier s""",
@@ -394,7 +394,7 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
             urgency=urgency, recommended_supplier_id=int(b.supplier_id),
             preferred_supplier_id=int(pref_sup.get(iid, b.supplier_id)),
             switch_from_preferred=bool(int(pref_sup.get(iid, b.supplier_id)) != int(b.supplier_id)),
-            unit_price_gbp=round(float(b.unit_price), 2), estimated_cost_gbp=round(float(b.unit_price) * qty, 2),
+            unit_price_usd=round(float(b.unit_price), 2), estimated_cost_usd=round(float(b.unit_price) * qty, 2),
             lead_time_days=int(b.lead_days), supplier_score=float(b.total_score),
             alternative_supplier_id=int(a.supplier_id) if a is not None else None,
             alternative_score=float(a.total_score) if a is not None else None,
@@ -426,7 +426,7 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
         product_group=items.group_name, abc_class=items.abc_class, lifecycle_status=items.lifecycle_status,
         on_hand_units=on_hand.astype(int), allocated_units=stock.allocated.to_numpy().astype(int),
         in_transit_units=in_transit.astype(int), on_order_units=on_order.astype(int),
-        stock_value_gbp=stock_value.round(2), open_po_value_gbp=open_po_value.round(2),
+        stock_value_usd=stock_value.round(2), open_po_value_usd=open_po_value.round(2),
         avg_weekly_demand_next_13w=avg13.round(1), forecast_next_4w=fc[:, :4].sum(axis=1).round(0),
         forecast_next_13w=fc[:, :13].sum(axis=1).round(0), forecast_horizon_total=fc.sum(axis=1).round(0),
         weeks_of_cover=np.minimum(woc, 999).round(1), weeks_of_cover_on_hand=np.minimum(woc_on_hand, 999).round(1),
@@ -447,8 +447,8 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
     po_val = (po.qty * po.price).groupby(po.supplier_id).sum()
     transit_val = (po[in_transit_mask].qty * po[in_transit_mask].price).groupby(po[in_transit_mask].supplier_id).sum()
     sc = perf.join(sup)
-    sc["open_po_value_gbp"] = po_val.reindex(sc.index).fillna(0).round(2)
-    sc["in_transit_value_gbp"] = transit_val.reindex(sc.index).fillna(0).round(2)
+    sc["open_po_value_usd"] = po_val.reindex(sc.index).fillna(0).round(2)
+    sc["in_transit_value_usd"] = transit_val.reindex(sc.index).fillna(0).round(2)
     sc["delayed_shipments"] = delayed.groupby("supplier_id").size().reindex(sc.index).fillna(0).astype(int)
     sc["worst_material_status"] = worst_mat.stock_status.reindex(sc.index).fillna("OK")
     sc["skus_supplied"] = isup.groupby("supplier_id").item_id.nunique().reindex(sc.index).fillna(0).astype(int)
@@ -469,8 +469,8 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
         "supplier_id", "supplier_account_number", "supplier_name", "country", "skus_supplied", "skus_preferred",
         "recent_receipts",
         "on_time_pct_12m", "on_time_pct_recent_26w", "on_time_change_pts", "avg_days_late_when_late",
-        "reject_rate_pct_12m", "capacity_utilisation_pct", "worst_material_status", "open_po_value_gbp",
-        "in_transit_value_gbp", "delayed_shipments", "overall_score", "risk_level"]].round(
+        "reject_rate_pct_12m", "capacity_utilisation_pct", "worst_material_status", "open_po_value_usd",
+        "in_transit_value_usd", "delayed_shipments", "overall_score", "risk_level"]].round(
         {"on_time_pct_12m": 1, "on_time_pct_recent_26w": 1, "avg_days_late_when_late": 1,
          "reject_rate_pct_12m": 2, "capacity_utilisation_pct": 1})
 
@@ -481,7 +481,7 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
 
     def flag(ftype, sev, msg, item_id=None, supplier_id=None, shipment_id=None, value=None):
         flags.append(dict(flag_type=ftype, severity=sev, message=msg, item_id=item_id, supplier_id=supplier_id,
-                          shipment_id=shipment_id, value_at_risk_gbp=None if value is None else round(float(value), 2)))
+                          shipment_id=shipment_id, value_at_risk_usd=None if value is None else round(float(value), 2)))
 
     sp = sku_plan.set_index("item_id")
     for k, iid in enumerate(items.item_id):
@@ -501,16 +501,16 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
             flag("EXCESS_STOCK", "Low",
                  f"{name_of[iid]} has {r.weeks_of_cover_on_hand:.0f} weeks of stock on hand "
                  f"(threshold {P['excess_cover_weeks']:.0f}); "
-                 f"£{r.stock_value_gbp:,.0f} tied up in stock.", item_id=iid, value=r.stock_value_gbp)
+                 f"${r.stock_value_usd:,.0f} tied up in stock.", item_id=iid, value=r.stock_value_usd)
         if r.lifecycle_status == "Discontinued" and (r.on_order_units + r.in_transit_units) > 0:
             flag("DISCONTINUED_ON_ORDER", "Medium",
                  f"{name_of[iid]} is discontinued but still has {int(r.on_order_units + r.in_transit_units):,} "
-                 f"units on order (£{r.open_po_value_gbp:,.0f}).", item_id=iid, value=r.open_po_value_gbp)
+                 f"units on order (${r.open_po_value_usd:,.0f}).", item_id=iid, value=r.open_po_value_usd)
     for r in rec_df[rec_df.urgency == "Expedite"].itertuples() if len(rec_df) else []:
         flag("REORDER_OVERDUE", "High",
              f"{name_of[r.item_id]}: the order should have been placed by {r.order_by_date:%d %b} to arrive by "
              f"{r.need_by_date:%d %b}. Recommended: {r.recommended_qty:,} units from {sup_name[r.recommended_supplier_id]}.",
-             item_id=r.item_id, supplier_id=r.recommended_supplier_id, value=r.estimated_cost_gbp)
+             item_id=r.item_id, supplier_id=r.recommended_supplier_id, value=r.estimated_cost_usd)
     n_sup = isup.groupby("item_id").supplier_id.nunique()
     for iid in items[(items.abc_class == "A") & ~disc].item_id:
         if n_sup.get(iid, 0) == 1:
@@ -534,13 +534,13 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
             flag("SUPPLIER_ON_TIME_DECLINE", "High",
                  f"{r.supplier_name}: on-time delivery fell to {r.on_time_pct_recent_26w:.0f}% in the last 26 weeks "
                  f"({r.on_time_change_pts:+.0f} pts vs the prior year). Preferred factory for {r.skus_preferred} SKUs.",
-                 supplier_id=r.supplier_id, value=r.open_po_value_gbp)
+                 supplier_id=r.supplier_id, value=r.open_po_value_usd)
     for r in sm[sm.stock_status != "OK"].itertuples():
         open_val = po_val.get(r.supplier_id, 0)
         mname = inp["material_price"].drop_duplicates("material_id").set_index("material_id").material_name.get(r.material_id)
         flag("SUPPLIER_MATERIAL_SHORTAGE", "High" if r.stock_status == "Critical" else "Medium",
              f"{sup_name[r.supplier_id]} has {r.stock_status.lower()} {mname} stock ({r.weeks_of_cover:.1f} weeks of "
-             f"cover); £{open_val:,.0f} of open orders depend on this factory.", supplier_id=int(r.supplier_id),
+             f"cover); ${open_val:,.0f} of open orders depend on this factory.", supplier_id=int(r.supplier_id),
              value=open_val)
     names = inp["material_price"].drop_duplicates("material_id").set_index("material_id").material_name
     for mid, rise in rise3.items():
@@ -549,7 +549,7 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
             spend = sp.loc[affected].forecast_next_13w.mul(items.set_index("item_id").cost.loc[affected]).sum()
             flag("MATERIAL_PRICE_RISE", "Medium",
                  f"{names[mid]} prices are up {rise:.0f}% over 3 months; {len(affected)} SKUs use it "
-                 f"(~£{spend:,.0f} of purchases over the next 13 weeks at current cost).", value=spend)
+                 f"(~${spend:,.0f} of purchases over the next 13 weeks at current cost).", value=spend)
     flag_df = pd.DataFrame(flags)
     flag_df.insert(0, "flag_id", np.arange(1, len(flag_df) + 1))
     flag_df["detected_on"] = as_of
@@ -573,7 +573,7 @@ def run_plan(conn, triggered_by: str = "cli") -> PlanResult:
     opt_df = opts[["item_id", "supplier_id", "unit_price", "moq", "lead_days", "is_preferred", "price_score",
                    "lead_time_score", "on_time_score", "quality_score", "material_score", "can_meet_need_date",
                    "weeks_late_vs_need", "total_score", "rank"]].rename(columns={
-        "unit_price": "unit_price_gbp", "moq": "minimum_order_quantity", "lead_days": "lead_time_days",
+        "unit_price": "unit_price_usd", "moq": "minimum_order_quantity", "lead_days": "lead_time_days",
         "rank": "score_rank"}).round(3)
 
     params_snapshot = {k: v for k, v in P.items()}
@@ -612,8 +612,8 @@ OUTPUT_DDL = {
     "sku_plan": """item_id integer PRIMARY KEY REFERENCES sage.stock_item(item_id), item_code varchar(20) NOT NULL,
         item_name varchar(120) NOT NULL, product_group varchar(60) NOT NULL, abc_class char(1) NOT NULL,
         lifecycle_status varchar(15) NOT NULL, on_hand_units integer NOT NULL, allocated_units integer NOT NULL,
-        in_transit_units integer NOT NULL, on_order_units integer NOT NULL, stock_value_gbp numeric(14,2) NOT NULL,
-        open_po_value_gbp numeric(14,2) NOT NULL, avg_weekly_demand_next_13w numeric(12,1) NOT NULL,
+        in_transit_units integer NOT NULL, on_order_units integer NOT NULL, stock_value_usd numeric(14,2) NOT NULL,
+        open_po_value_usd numeric(14,2) NOT NULL, avg_weekly_demand_next_13w numeric(12,1) NOT NULL,
         forecast_next_4w numeric(12,0) NOT NULL, forecast_next_13w numeric(12,0) NOT NULL,
         forecast_horizon_total numeric(12,0) NOT NULL, weeks_of_cover numeric(8,1) NOT NULL,
         weeks_of_cover_on_hand numeric(8,1) NOT NULL, safety_stock_units integer NOT NULL,
@@ -627,12 +627,12 @@ OUTPUT_DDL = {
         urgency varchar(25) NOT NULL,
         recommended_supplier_id integer NOT NULL REFERENCES sage.pl_supplier_account(supplier_id),
         preferred_supplier_id integer NOT NULL REFERENCES sage.pl_supplier_account(supplier_id),
-        switch_from_preferred boolean NOT NULL, unit_price_gbp numeric(10,2) NOT NULL,
-        estimated_cost_gbp numeric(14,2) NOT NULL, lead_time_days integer NOT NULL, supplier_score numeric(6,1) NOT NULL,
+        switch_from_preferred boolean NOT NULL, unit_price_usd numeric(10,2) NOT NULL,
+        estimated_cost_usd numeric(14,2) NOT NULL, lead_time_days integer NOT NULL, supplier_score numeric(6,1) NOT NULL,
         alternative_supplier_id integer REFERENCES sage.pl_supplier_account(supplier_id), alternative_score numeric(6,1),
         action varchar(300) NOT NULL""",
     "supplier_option_score": """item_id integer NOT NULL REFERENCES sage.stock_item(item_id),
-        supplier_id integer NOT NULL REFERENCES sage.pl_supplier_account(supplier_id), unit_price_gbp numeric(10,2) NOT NULL,
+        supplier_id integer NOT NULL REFERENCES sage.pl_supplier_account(supplier_id), unit_price_usd numeric(10,2) NOT NULL,
         minimum_order_quantity integer NOT NULL, lead_time_days integer NOT NULL, is_preferred boolean NOT NULL,
         price_score numeric(6,3) NOT NULL, lead_time_score numeric(6,3) NOT NULL, on_time_score numeric(6,3) NOT NULL,
         quality_score numeric(6,3) NOT NULL, material_score numeric(6,3) NOT NULL, can_meet_need_date boolean NOT NULL,
@@ -645,12 +645,12 @@ OUTPUT_DDL = {
         on_time_pct_recent_26w numeric(6,1) NOT NULL, on_time_change_pts numeric(6,1) NOT NULL,
         avg_days_late_when_late numeric(6,1) NOT NULL, reject_rate_pct_12m numeric(6,2) NOT NULL,
         capacity_utilisation_pct numeric(6,1) NOT NULL, worst_material_status varchar(10) NOT NULL,
-        open_po_value_gbp numeric(14,2) NOT NULL, in_transit_value_gbp numeric(14,2) NOT NULL,
+        open_po_value_usd numeric(14,2) NOT NULL, in_transit_value_usd numeric(14,2) NOT NULL,
         delayed_shipments integer NOT NULL, overall_score numeric(6,1) NOT NULL, risk_level varchar(10) NOT NULL""",
     "risk_flag": """flag_id integer PRIMARY KEY, flag_type varchar(40) NOT NULL, severity varchar(10) NOT NULL,
         message varchar(500) NOT NULL, item_id integer REFERENCES sage.stock_item(item_id),
         supplier_id integer REFERENCES sage.pl_supplier_account(supplier_id),
-        shipment_id integer REFERENCES sage.pop_shipment(shipment_id), value_at_risk_gbp numeric(14,2),
+        shipment_id integer REFERENCES sage.pop_shipment(shipment_id), value_at_risk_usd numeric(14,2),
         detected_on date NOT NULL""",
 }
 

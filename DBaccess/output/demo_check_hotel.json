@@ -1,0 +1,374 @@
+[
+  {
+    "question": "Show occupancy, ADR and RevPAR by property for the last 12 months",
+    "status": "FINISHED",
+    "seconds": 24,
+    "error": null,
+    "sql": "WITH\n  \"inv\" AS (\n    SELECT\n      \"i\".\"property_code\" AS \"property_code\",\n      DATE_TRUNC ('MONTH', \"i\".\"business_date\") AS \"month\",\n      SUM(\"i\".\"rooms_sold\") AS \"rooms_sold\",\n      SUM(\"i\".\"rooms_available\") AS \"rooms_available\"\n    FROM\n      \"opera_room_inventory_daily\" AS \"i\"\n    WHERE\n      \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n      AND \"i\".\"business_date\" < CURRENT_DATE\n    GROUP BY\n      \"i\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"i\".\"business_date\")\n  ),\n  \"rev\" AS (\n    SELECT\n      \"n\".\"property_code\" AS \"property_code\",\n      DATE_TRUNC ('MONTH', \"n\".\"stay_date\") AS \"month\",\n      SUM(\"n\".\"room_revenue\") AS \"room_revenue\",\n      COUNT(*) AS \"room_nights\"\n    FROM\n      \"opera_reservation_daily\" AS \"n\"\n    WHERE\n      \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n      AND \"n\".\"stay_date\" < CURRENT_DATE\n    GROUP BY\n      \"n\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"n\".\"stay_date\")\n  ),\n  \"property_kpis\" AS (\n    SELECT\n      \"p\".\"property_name\" AS \"property_name\",\n      \"i\".\"month\" AS \"month\",\n      ROUND(\n        100.0 * \"i\".\"rooms_sold\" / NULLIF(\"i\".\"rooms_available\", 0),\n        1\n      ) AS \"occupancy_pct\",\n      ROUND(\n        \"r\".\"room_revenue\" / NULLIF(\"r\".\"room_nights\", 0),\n        2\n      ) AS \"adr\",\n      ROUND(\n        \"r\".\"room_revenue\" / NULLIF(\"i\".\"rooms_available\", 0),\n        2\n      ) AS \"revpar\"\n    FROM\n      \"inv\" AS \"i\"\n      JOIN \"rev\" AS \"r\" USING (\"property_code\", \"month\")\n      JOIN \"opera_property\" AS \"p\" USING (\"property_code\")\n  )\nSELECT\n  \"k\".\"property_name\" AS \"property_name\",\n  \"k\".\"month\" AS \"month\",\n  \"k\".\"occupancy_pct\" AS \"occupancy_pct\",\n  \"k\".\"adr\" AS \"adr\",\n  \"k\".\"revpar\" AS \"revpar\"\nFROM\n  \"property_kpis\" AS \"k\"\nORDER BY\n  \"k\".\"property_name\",\n  \"k\".\"month\"",
+    "columns": [
+      "property_name",
+      "month",
+      "occupancy_pct",
+      "adr",
+      "revpar"
+    ],
+    "rows": [
+      [
+        "Cascade Denver Airport",
+        "2025-11-01 00:00:00.000000",
+        79.8,
+        134.91,
+        107.61
+      ],
+      [
+        "Cascade Denver Airport",
+        "2025-12-01 00:00:00.000000",
+        81.2,
+        137.34,
+        111.58
+      ],
+      [
+        "Cascade Denver Airport",
+        "2026-01-01 00:00:00.000000",
+        78.5,
+        134.29,
+        105.46
+      ]
+    ]
+  },
+  {
+    "question": "How has Seattle's midweek occupancy changed compared with last year?",
+    "status": "FINISHED",
+    "seconds": 32,
+    "error": null,
+    "sql": "WITH\n  \"monthly_midweek_occupancy\" AS (\n    SELECT\n      DATE_TRUNC ('MONTH', \"i\".\"business_date\") AS \"month\",\n      100.0 * SUM(\"i\".\"rooms_sold\") / NULLIF(SUM(\"i\".\"rooms_available\"), 0) AS \"midweek_occupancy_pct\"\n    FROM\n      \"opera_room_inventory_daily\" AS \"i\"\n    WHERE\n      \"i\".\"property_code\" = 'SEA'\n      AND \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '24' MONTH\n      AND \"i\".\"business_date\" < CURRENT_DATE\n      AND EXTRACT(\n        ISODOW\n        FROM\n          \"i\".\"business_date\"\n      ) IN (1, 2, 3)\n    GROUP BY\n      DATE_TRUNC ('MONTH', \"i\".\"business_date\")\n  ),\n  \"year_over_year_comparison\" AS (\n    SELECT\n      \"current_year\".\"month\" AS \"month\",\n      \"current_year\".\"midweek_occupancy_pct\" AS \"midweek_occupancy_pct\",\n      \"prior_year\".\"midweek_occupancy_pct\" AS \"prior_year_midweek_occupancy_pct\",\n      \"current_year\".\"midweek_occupancy_pct\" - \"prior_year\".\"midweek_occupancy_pct\" AS \"change_percentage_points\"\n    FROM\n      \"monthly_midweek_occupancy\" AS \"current_year\"\n      JOIN \"monthly_midweek_occupancy\" AS \"prior_year\" ON \"current_year\".\"month\" = \"prior_year\".\"month\" + INTERVAL '1' YEAR\n    WHERE\n      \"current_year\".\"month\" >= DATE_TRUNC ('MONTH', CURRENT_DATE - INTERVAL '12' MONTH)\n      AND \"current_year\".\"month\" < DATE_TRUNC ('MONTH', CURRENT_DATE) + INTERVAL '1' MONTH\n  )\nSELECT\n  \"month\",\n  \"midweek_occupancy_pct\",\n  \"prior_year_midweek_occupancy_pct\",\n  \"change_percentage_points\"\nFROM\n  \"year_over_year_comparison\"\nORDER BY\n  \"month\"",
+    "columns": [
+      "month",
+      "midweek_occupancy_pct",
+      "prior_year_midweek_occupancy_pct",
+      "change_percentage_points"
+    ],
+    "rows": [
+      [
+        "2025-11-01 00:00:00.000000",
+        86.55648741983227,
+        86.51851851851852,
+        0.03796890131374653
+      ],
+      [
+        "2025-12-01 00:00:00.000000",
+        69.08088958866365,
+        69.91749524011,
+        -0.836605651446348
+      ],
+      [
+        "2026-01-01 00:00:00.000000",
+        72.71830291070548,
+        68.47503989058582,
+        4.243263020119656
+      ]
+    ]
+  },
+  {
+    "question": "Which corporate accounts produced the most room nights in Seattle, by month?",
+    "status": "FINISHED",
+    "seconds": 28,
+    "error": null,
+    "sql": "WITH\n  \"ranked_accounts\" AS (\n    SELECT\n      DATE_TRUNC ('MONTH', \"n\".\"stay_date\") AS \"month\",\n      \"c\".\"company_id\" AS \"company_id\",\n      \"c\".\"company_name\" AS \"company_name\",\n      COUNT(*) AS \"room_nights\",\n      DENSE_RANK() OVER (\n        PARTITION BY\n          DATE_TRUNC ('MONTH', \"n\".\"stay_date\")\n        ORDER BY\n          COUNT(*) DESC NULLS FIRST\n      ) AS \"ranking\"\n    FROM\n      \"opera_reservation_daily\" AS \"n\"\n      JOIN \"opera_reservation\" AS \"r\" USING (\"reservation_id\")\n      JOIN \"opera_company_profile\" AS \"c\" USING (\"company_id\")\n    WHERE\n      \"n\".\"property_code\" = 'SEA'\n      AND \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n      AND \"n\".\"stay_date\" < CURRENT_DATE\n    GROUP BY\n      DATE_TRUNC ('MONTH', \"n\".\"stay_date\"),\n      \"c\".\"company_id\",\n      \"c\".\"company_name\"\n  )\nSELECT\n  \"ranked_accounts\".\"month\" AS \"month\",\n  \"ranked_accounts\".\"company_id\" AS \"company_id\",\n  \"ranked_accounts\".\"company_name\" AS \"company_name\",\n  \"ranked_accounts\".\"room_nights\" AS \"room_nights\",\n  \"ranked_accounts\".\"ranking\" AS \"ranking\"\nFROM\n  \"ranked_accounts\"\nWHERE\n  \"ranked_accounts\".\"ranking\" = 1\nORDER BY\n  \"ranked_accounts\".\"month\",\n  \"ranked_accounts\".\"company_name\"",
+    "columns": [
+      "month",
+      "company_id",
+      "company_name",
+      "room_nights",
+      "ranking"
+    ],
+    "rows": [
+      [
+        "2025-11-01 00:00:00.000000",
+        1,
+        "Northwind Software Inc.",
+        741,
+        1
+      ],
+      [
+        "2025-12-01 00:00:00.000000",
+        1,
+        "Northwind Software Inc.",
+        1239,
+        1
+      ],
+      [
+        "2026-01-01 00:00:00.000000",
+        1,
+        "Northwind Software Inc.",
+        1237,
+        1
+      ]
+    ]
+  },
+  {
+    "question": "How is RevPAR tracking against budget by property for the last 3 months?",
+    "status": "FINISHED",
+    "seconds": 24,
+    "error": null,
+    "sql": "WITH\n  \"inventory_monthly\" AS (\n    SELECT\n      \"i\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"i\".\"business_date\") AS \"month\",\n      SUM(\"i\".\"rooms_available\") AS \"rooms_available\"\n    FROM\n      \"opera_room_inventory_daily\" AS \"i\"\n    WHERE\n      \"i\".\"business_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '3' MONTH\n      AND \"i\".\"business_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\n    GROUP BY\n      \"i\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"i\".\"business_date\")\n  ),\n  \"revenue_monthly\" AS (\n    SELECT\n      \"r\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"r\".\"stay_date\") AS \"month\",\n      SUM(\"r\".\"room_revenue\") AS \"room_revenue\"\n    FROM\n      \"opera_reservation_daily\" AS \"r\"\n    WHERE\n      \"r\".\"stay_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '3' MONTH\n      AND \"r\".\"stay_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\n    GROUP BY\n      \"r\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"r\".\"stay_date\")\n  ),\n  \"budget_monthly\" AS (\n    SELECT\n      \"b\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"b\".\"budget_month\") AS \"month\",\n      \"b\".\"budget_revpar\"\n    FROM\n      \"opera_property_budget\" AS \"b\"\n    WHERE\n      \"b\".\"budget_month\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '3' MONTH\n      AND \"b\".\"budget_month\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\n  ),\n  \"property_revpar\" AS (\n    SELECT\n      \"p\".\"property_name\",\n      \"i\".\"month\",\n      ROUND(\n        \"r\".\"room_revenue\" / NULLIF(\"i\".\"rooms_available\", 0),\n        2\n      ) AS \"actual_revpar\",\n      \"b\".\"budget_revpar\",\n      ROUND(\n        100.0 * (\n          \"r\".\"room_revenue\" / NULLIF(\"i\".\"rooms_available\", 0) / NULLIF(\"b\".\"budget_revpar\", 0) - 1\n        ),\n        1\n      ) AS \"variance_pct\"\n    FROM\n      \"inventory_monthly\" AS \"i\"\n      JOIN \"revenue_monthly\" AS \"r\" USING (\"property_code\", \"month\")\n      JOIN \"budget_monthly\" AS \"b\" USING (\"property_code\", \"month\")\n      JOIN \"opera_property\" AS \"p\" USING (\"property_code\")\n  )\nSELECT\n  \"property_name\",\n  \"month\",\n  \"actual_revpar\",\n  \"budget_revpar\",\n  \"variance_pct\"\nFROM\n  \"property_revpar\"\nORDER BY\n  \"property_name\",\n  \"month\"",
+    "columns": [
+      "property_name",
+      "month",
+      "actual_revpar",
+      "budget_revpar",
+      "variance_pct"
+    ],
+    "rows": [
+      [
+        "Cascade Denver Airport",
+        "2026-08-01 00:00:00.000000 +00:00",
+        109.2,
+        113.85,
+        -4.1
+      ],
+      [
+        "Cascade Denver Airport",
+        "2026-09-01 00:00:00.000000 +00:00",
+        111.05,
+        114.21,
+        -2.8
+      ],
+      [
+        "Cascade Denver Airport",
+        "2026-10-01 00:00:00.000000 +00:00",
+        123.69,
+        112.72,
+        9.7
+      ]
+    ]
+  },
+  {
+    "question": "What is the booking channel mix and commission cost at Scottsdale compared with last year?",
+    "status": "FINISHED",
+    "seconds": 32,
+    "error": null,
+    "sql": "WITH\n  \"channel_stats\" AS (\n    SELECT\n      \"ch\".\"channel_code\" AS \"channel_code\",\n      \"ch\".\"channel_name\" AS \"channel_name\",\n      COUNT(*) FILTER (\n        WHERE\n          \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '182' DAY\n          AND \"n\".\"stay_date\" < CURRENT_DATE\n      ) AS \"room_nights_current\",\n      COUNT(*) FILTER (\n        WHERE\n          \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '546' DAY\n          AND \"n\".\"stay_date\" < CURRENT_DATE - INTERVAL '364' DAY\n      ) AS \"room_nights_last_year\",\n      COALESCE(\n        SUM(\"n\".\"room_revenue\" * \"ch\".\"commission_pct\" / 100) FILTER (\n          WHERE\n            \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '182' DAY\n            AND \"n\".\"stay_date\" < CURRENT_DATE\n        ),\n        0\n      ) AS \"commission_current\",\n      COALESCE(\n        SUM(\"n\".\"room_revenue\" * \"ch\".\"commission_pct\" / 100) FILTER (\n          WHERE\n            \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '546' DAY\n            AND \"n\".\"stay_date\" < CURRENT_DATE - INTERVAL '364' DAY\n        ),\n        0\n      ) AS \"commission_last_year\"\n    FROM\n      \"opera_reservation_daily\" AS \"n\"\n      JOIN \"opera_reservation\" AS \"r\" USING (\"reservation_id\")\n      JOIN \"opera_booking_channel\" AS \"ch\" USING (\"channel_code\")\n    WHERE\n      \"n\".\"property_code\" = 'SCT'\n      AND (\n        \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '546' DAY\n        AND \"n\".\"stay_date\" < CURRENT_DATE - INTERVAL '364' DAY\n        OR \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '182' DAY\n        AND \"n\".\"stay_date\" < CURRENT_DATE\n      )\n    GROUP BY\n      \"ch\".\"channel_code\",\n      \"ch\".\"channel_name\"\n  ),\n  \"channel_totals\" AS (\n    SELECT\n      \"cs\".\"channel_code\",\n      \"cs\".\"channel_name\",\n      \"cs\".\"room_nights_current\",\n      \"cs\".\"room_nights_last_year\",\n      \"cs\".\"commission_current\",\n      \"cs\".\"commission_last_year\",\n      SUM(\"cs\".\"room_nights_current\") OVER () AS \"total_room_nights_current\",\n      SUM(\"cs\".\"room_nights_last_year\") OVER () AS \"total_room_nights_last_year\"\n    FROM\n      \"channel_stats\" AS \"cs\"\n  )\nSELECT\n  \"t\".\"channel_code\" AS \"channel_code\",\n  \"t\".\"channel_name\" AS \"channel_name\",\n  \"t\".\"room_nights_current\" AS \"room_nights_current\",\n  ROUND(\n    100.0 * \"t\".\"room_nights_current\" / NULLIF(\"t\".\"total_room_nights_current\", 0),\n    2\n  ) AS \"mix_pct_current\",\n  ROUND(\"t\".\"commission_current\", 2) AS \"commission_cost_current\",\n  \"t\".\"room_nights_last_year\" AS \"room_nights_last_year\",\n  ROUND(\n    100.0 * \"t\".\"room_nights_last_year\" / NULLIF(\"t\".\"total_room_nights_last_year\", 0),\n    2\n  ) AS \"mix_pct_last_year\",\n  ROUND(\"t\".\"commission_last_year\", 2) AS \"commission_cost_last_year\",\n  \"t\".\"room_nights_current\" - \"t\".\"room_nights_last_year\" AS \"room_nights_change\",\n  ROUND(\n    100.0 * \"t\".\"room_nights_current\" / NULLIF(\"t\".\"total_room_nights_current\", 0) - 100.0 * \"t\".\"room_nights_last_year\" / NULLIF(\"t\".\"total_room_nights_last_year\", 0),\n    2\n  ) AS \"mix_change_percentage_points\",\n  ROUND(\n    \"t\".\"commission_current\" - \"t\".\"commission_last_year\",\n    2\n  ) AS \"commission_cost_change\"\nFROM\n  \"channel_totals\" AS \"t\"\nORDER BY\n  \"t\".\"room_nights_current\" DESC NULLS FIRST",
+    "columns": [
+      "channel_code",
+      "channel_name",
+      "room_nights_current",
+      "mix_pct_current",
+      "commission_cost_current",
+      "room_nights_last_year",
+      "mix_pct_last_year",
+      "commission_cost_last_year",
+      "room_nights_change",
+      "mix_change_percentage_points",
+      "commission_cost_change"
+    ],
+    "rows": [
+      [
+        "WEB",
+        "Brand website",
+        9487,
+        30.41,
+        0,
+        11755,
+        37.23,
+        0,
+        -2268,
+        -6.82,
+        0
+      ],
+      [
+        "GRP",
+        "Group sales",
+        6909,
+        22.14,
+        0,
+        6215,
+        19.68,
+        0,
+        694,
+        2.46,
+        0
+      ],
+      [
+        "CALL",
+        "Call center / phone",
+        5639,
+        18.07,
+        0,
+        7426,
+        23.52,
+        0,
+        -1787,
+        -5.45,
+        0
+      ]
+    ]
+  },
+  {
+    "question": "Which channels have the highest cancellation rate?",
+    "status": "FINISHED",
+    "seconds": 20,
+    "error": null,
+    "sql": "WITH\n  \"channel_rates\" AS (\n    SELECT\n      \"channel_code\",\n      \"ch\".\"channel_name\" AS \"channel_name\",\n      COUNT(*) AS \"reservations\",\n      ROUND(\n        100.0 * SUM(\n          CASE\n            WHEN \"r\".\"reservation_status\" = 'Cancelled' THEN 1\n            ELSE 0\n          END\n        ) / COUNT(*),\n        1\n      ) AS \"cancellation_rate_pct\"\n    FROM\n      \"opera_reservation\" AS \"r\"\n      JOIN \"opera_booking_channel\" AS \"ch\" USING (\"channel_code\")\n    WHERE\n      \"r\".\"arrival_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n      AND \"r\".\"arrival_date\" < CURRENT_DATE\n    GROUP BY\n      \"channel_code\",\n      \"ch\".\"channel_name\"\n  ),\n  \"ranked_channel_rates\" AS (\n    SELECT\n      \"channel_code\",\n      \"channel_name\",\n      \"reservations\",\n      \"cancellation_rate_pct\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"cancellation_rate_pct\" DESC NULLS FIRST\n      ) AS \"cancellation_rate_rank\"\n    FROM\n      \"channel_rates\"\n  )\nSELECT\n  \"channel_code\",\n  \"channel_name\",\n  \"reservations\",\n  \"cancellation_rate_pct\",\n  \"cancellation_rate_rank\"\nFROM\n  \"ranked_channel_rates\"\nWHERE\n  \"cancellation_rate_rank\" = 1",
+    "columns": [
+      "channel_code",
+      "channel_name",
+      "reservations",
+      "cancellation_rate_pct",
+      "cancellation_rate_rank"
+    ],
+    "rows": [
+      [
+        "OTA-TN",
+        "OTA - TripNest",
+        15497,
+        25,
+        1
+      ]
+    ]
+  },
+  {
+    "question": "Show Denver's daily occupancy and ADR for the last 6 weeks",
+    "status": "FINISHED",
+    "seconds": 36,
+    "error": null,
+    "sql": "WITH\n  \"inventory\" AS (\n    SELECT\n      \"i\".\"property_code\",\n      \"i\".\"business_date\",\n      \"i\".\"rooms_sold\",\n      \"i\".\"rooms_available\"\n    FROM\n      \"opera_room_inventory_daily\" AS \"i\"\n    WHERE\n      \"i\".\"property_code\" = 'DEN'\n      AND \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '42' DAY\n      AND \"i\".\"business_date\" < CURRENT_DATE\n  ),\n  \"reservations\" AS (\n    SELECT\n      \"n\".\"property_code\",\n      \"n\".\"stay_date\" AS \"business_date\",\n      \"n\".\"room_revenue\"\n    FROM\n      \"opera_reservation_daily\" AS \"n\"\n    WHERE\n      \"n\".\"stay_date\" >= CURRENT_DATE - INTERVAL '42' DAY\n      AND \"n\".\"stay_date\" < CURRENT_DATE\n  )\nSELECT\n  \"business_date\" AS \"business_date\",\n  ROUND(\n    100.0 * \"i\".\"rooms_sold\" / NULLIF(\"i\".\"rooms_available\", 0),\n    1\n  ) AS \"occupancy_pct\",\n  ROUND(AVG(\"n\".\"room_revenue\"), 2) AS \"adr\"\nFROM\n  \"inventory\" AS \"i\"\n  LEFT JOIN \"reservations\" AS \"n\" USING (\"property_code\", \"business_date\")\nGROUP BY\n  1,\n  \"i\".\"rooms_sold\",\n  \"i\".\"rooms_available\"\nORDER BY\n  \"business_date\"",
+    "columns": [
+      "business_date",
+      "occupancy_pct",
+      "adr"
+    ],
+    "rows": [
+      [
+        "2026-10-03",
+        83.3,
+        127.24
+      ],
+      [
+        "2026-10-04",
+        81.5,
+        124.41
+      ],
+      [
+        "2026-10-05",
+        76.8,
+        149.15
+      ]
+    ]
+  },
+  {
+    "question": "What is the food cost percentage by outlet by month?",
+    "status": "FINISHED",
+    "seconds": 16,
+    "error": null,
+    "sql": "SELECT\n  \"t\".\"outlet\",\n  \"t\".\"month\",\n  \"t\".\"food_cost_pct\"\nFROM\n  \"sapb1_hotel_v_outlet_food_cost_monthly\" AS \"t\"\nWHERE\n  \"t\".\"month\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '12' MONTH\nORDER BY\n  \"t\".\"outlet\",\n  \"t\".\"month\"",
+    "columns": [
+      "outlet",
+      "month",
+      "food_cost_pct"
+    ],
+    "rows": [
+      [
+        "Altitude Bar",
+        "2025-11-01",
+        28.9
+      ],
+      [
+        "Altitude Bar",
+        "2025-12-01",
+        27.9
+      ],
+      [
+        "Altitude Bar",
+        "2026-01-01",
+        28.1
+      ]
+    ]
+  },
+  {
+    "question": "Show the menu engineering analysis for Pike & Pine Steakhouse",
+    "status": "FINISHED",
+    "seconds": 28,
+    "error": null,
+    "sql": "WITH\n  \"sales\" AS (\n    SELECT\n      \"menu_item_id\",\n      \"m\".\"item_name\" AS \"item_name\",\n      \"m\".\"family_group\" AS \"family_group\",\n      \"m\".\"menu_price\" AS \"menu_price\",\n      SUM(\"x\".\"quantity\") AS \"units_sold\"\n    FROM\n      \"simphony_check_detail\" AS \"x\"\n      JOIN \"simphony_guest_check\" AS \"c\" USING (\"check_id\")\n      JOIN \"simphony_menu_item\" AS \"m\" USING (\"menu_item_id\")\n    WHERE\n      \"c\".\"rvc_number\" = 101\n      AND \"m\".\"major_group\" = 'Food'\n      AND \"c\".\"business_date\" >= CURRENT_DATE - INTERVAL '90' DAY\n    GROUP BY\n      \"menu_item_id\",\n      \"m\".\"item_name\",\n      \"m\".\"family_group\",\n      \"m\".\"menu_price\"\n  ),\n  \"cost\" AS (\n    SELECT\n      \"r\".\"menu_item_id\" AS \"menu_item_id\",\n      SUM(\"r\".\"quantity\" * \"i\".\"avgprice\") AS \"recipe_cost\"\n    FROM\n      \"sapb1_hotel_kd_recipe\" AS \"r\"\n      JOIN \"sapb1_hotel_oitm\" AS \"i\" USING (\"itemcode\")\n    GROUP BY\n      \"r\".\"menu_item_id\"\n  ),\n  \"scored\" AS (\n    SELECT\n      \"s\".\"item_name\" AS \"item_name\",\n      \"s\".\"family_group\" AS \"family_group\",\n      \"s\".\"units_sold\" AS \"units_sold\",\n      \"s\".\"menu_price\" AS \"menu_price\",\n      ROUND(\"c\".\"recipe_cost\", 2) AS \"recipe_cost\",\n      ROUND(\"s\".\"menu_price\" - \"c\".\"recipe_cost\", 2) AS \"contribution_margin\",\n      ROUND(\n        100 * \"c\".\"recipe_cost\" / NULLIF(\"s\".\"menu_price\", 0),\n        1\n      ) AS \"food_cost_pct\",\n      AVG(\"s\".\"units_sold\") OVER () AS \"avg_units\",\n      AVG(\"s\".\"menu_price\" - \"c\".\"recipe_cost\") OVER () AS \"avg_margin\"\n    FROM\n      \"sales\" AS \"s\"\n      JOIN \"cost\" AS \"c\" USING (\"menu_item_id\")\n  )\nSELECT\n  \"item_name\",\n  \"family_group\",\n  \"units_sold\",\n  \"menu_price\",\n  \"recipe_cost\",\n  \"contribution_margin\",\n  \"food_cost_pct\",\n  CASE\n    WHEN \"units_sold\" >= 0.7 * \"avg_units\"\n    AND \"contribution_margin\" >= \"avg_margin\" THEN 'Star'\n    WHEN \"units_sold\" >= 0.7 * \"avg_units\" THEN 'Plowhorse'\n    WHEN \"contribution_margin\" >= \"avg_margin\" THEN 'Puzzle'\n    ELSE 'Dog'\n  END AS \"menu_class\"\nFROM\n  \"scored\"\nORDER BY\n  \"units_sold\" DESC NULLS FIRST",
+    "columns": [
+      "item_name",
+      "family_group",
+      "units_sold",
+      "menu_price",
+      "recipe_cost",
+      "contribution_margin",
+      "food_cost_pct",
+      "menu_class"
+    ],
+    "rows": [
+      [
+        "Ribeye 16 oz",
+        "Steaks",
+        2054,
+        58,
+        20.36,
+        37.64,
+        35.1,
+        "Star"
+      ],
+      [
+        "Wagyu Burger",
+        "Steaks",
+        1691,
+        26,
+        9.8,
+        16.2,
+        37.7,
+        "Plowhorse"
+      ],
+      [
+        "Wedge Salad",
+        "Appetizers",
+        1455,
+        14,
+        3.08,
+        10.92,
+        22,
+        "Plowhorse"
+      ]
+    ]
+  },
+  {
+    "question": "What is the labor cost per cover by outlet by month?",
+    "status": "FINISHED",
+    "seconds": 20,
+    "error": null,
+    "sql": "WITH\n  \"labor\" AS (\n    SELECT\n      \"t\".\"rvc_number\" AS \"rvc_number\",\n      DATE_TRUNC ('MONTH', \"t\".\"business_date\") AS \"month\",\n      SUM(\"t\".\"labor_cost\") AS \"labor_cost\"\n    FROM\n      \"simphony_time_card\" AS \"t\"\n    WHERE\n      \"t\".\"business_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n    GROUP BY\n      \"t\".\"rvc_number\",\n      DATE_TRUNC ('MONTH', \"t\".\"business_date\")\n  ),\n  \"covers\" AS (\n    SELECT\n      \"g\".\"rvc_number\" AS \"rvc_number\",\n      DATE_TRUNC ('MONTH', \"g\".\"business_date\") AS \"month\",\n      SUM(\"g\".\"covers\") AS \"covers\"\n    FROM\n      \"simphony_guest_check\" AS \"g\"\n    WHERE\n      \"g\".\"business_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\n    GROUP BY\n      \"g\".\"rvc_number\",\n      DATE_TRUNC ('MONTH', \"g\".\"business_date\")\n  ),\n  \"outlet_monthly_labor\" AS (\n    SELECT\n      \"r\".\"rvc_name\" AS \"outlet\",\n      \"l\".\"month\" AS \"month\",\n      \"l\".\"labor_cost\" AS \"labor_cost\",\n      \"c\".\"covers\" AS \"covers\",\n      ROUND(\"l\".\"labor_cost\" / NULLIF(\"c\".\"covers\", 0), 2) AS \"labor_cost_per_cover\"\n    FROM\n      \"labor\" AS \"l\"\n      JOIN \"covers\" AS \"c\" USING (\"rvc_number\", \"month\")\n      JOIN \"simphony_revenue_center\" AS \"r\" USING (\"rvc_number\")\n  )\nSELECT\n  \"o\".\"outlet\",\n  \"o\".\"month\",\n  \"o\".\"labor_cost\",\n  \"o\".\"covers\",\n  \"o\".\"labor_cost_per_cover\"\nFROM\n  \"outlet_monthly_labor\" AS \"o\"\nORDER BY\n  \"o\".\"outlet\",\n  \"o\".\"month\"",
+    "columns": [
+      "outlet",
+      "month",
+      "labor_cost",
+      "covers",
+      "labor_cost_per_cover"
+    ],
+    "rows": [
+      [
+        "Altitude Bar",
+        "2025-11-01 00:00:00.000000",
+        14004.09,
+        1793,
+        7.81
+      ],
+      [
+        "Altitude Bar",
+        "2025-12-01 00:00:00.000000",
+        25279.26,
+        3314,
+        7.63
+      ],
+      [
+        "Altitude Bar",
+        "2026-01-01 00:00:00.000000",
+        25495.47,
+        3252,
+        7.84
+      ]
+    ]
+  }
+]

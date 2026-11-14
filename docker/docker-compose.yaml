@@ -5,6 +5,7 @@ volumes:
   kdapt_pgdata:
   caddy_data:
   caddy_config:
+  demo_pgdata:
 
 networks:
   wren:
@@ -363,6 +364,34 @@ services:
       - ../prompts2:/srv:rw
     networks:
       - wren
+
+  # Industry demo data (Manufacturing / Wholesale / Retail / Hospitality):
+  # database kdapt_demo, one schema per imitated ERP. Kept apart from
+  # postgres-kdapt so demo data never shares a volume with app metadata.
+  # Generators (DBaccess/build_demo.py) write as demo_owner via the host
+  # port; wren-ui's data source reads as demo_reader on demo-db:5432.
+  demo-db:
+    image: postgres:14-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: demo_owner
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD}
+      POSTGRES_DB: kdapt_demo
+      DEMO_READER_PASSWORD: ${DEMO_READER_PASSWORD}
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "work_mem=32MB"]
+    volumes:
+      - demo_pgdata:/var/lib/postgresql/data
+      - ./demo-db/init:/docker-entrypoint-initdb.d:ro
+      - ./demo-db/roles.sql:/demo-db/roles.sql:ro
+    ports:
+      - ${INTERNAL_BIND_ADDRESS:-127.0.0.1}:${DEMO_DB_PORT:-5433}:5432
+    networks:
+      - wren
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo_owner -d kdapt_demo"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   # Optional HTTPS reverse proxy (automatic Let's Encrypt certificates).
   # Start with:  docker compose --profile proxy up -d

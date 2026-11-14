@@ -79,7 +79,7 @@ export const URGENCY_COLOR: Record<string, string> = {
   Planned: NEUTRAL,
 };
 
-export const gbp = (v: number | null | undefined, compact = false) => {
+export const usd = (v: number | null | undefined, compact = false) => {
   if (v === null || v === undefined || Number.isNaN(v)) return '—';
   if (compact && Math.abs(v) >= 1000) {
     const units: [number, string][] = [
@@ -88,30 +88,30 @@ export const gbp = (v: number | null | undefined, compact = false) => {
     ];
     for (const [div, suffix] of units) {
       if (Math.abs(v) >= div)
-        return `£${(v / div).toFixed(div === 1e6 ? 2 : 0)}${suffix}`;
+        return `$${(v / div).toFixed(div === 1e6 ? 2 : 0)}${suffix}`;
     }
   }
-  return `£${Math.round(v).toLocaleString('en-GB')}`;
+  return `$${Math.round(v).toLocaleString('en-US')}`;
 };
 
 export const num = (v: number | null | undefined, digits = 0) =>
   v === null || v === undefined || Number.isNaN(v)
     ? '—'
-    : Number(v).toLocaleString('en-GB', {
+    : Number(v).toLocaleString('en-US', {
         minimumFractionDigits: digits,
         maximumFractionDigits: digits,
       });
 
 export const shortDate = (iso: string | null | undefined) =>
   iso
-    ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('en-GB', {
+    ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('en-US', {
         day: '2-digit',
         month: 'short',
       })
     : '—';
 
 export const weekLabel = (iso: string) =>
-  new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('en-GB', {
+  new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('en-US', {
     day: '2-digit',
     month: 'short',
   });

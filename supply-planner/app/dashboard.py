@@ -30,8 +30,8 @@ KPI_SKU = """
            count(*) FILTER (WHERE plan_status = 'Excess')     AS skus_excess,
            count(*) FILTER (WHERE plan_status = 'Healthy')    AS skus_healthy,
            count(*)                                           AS skus_total,
-           sum(stock_value_gbp)                               AS stock_value_gbp,
-           sum(open_po_value_gbp)                             AS open_po_value_gbp,
+           sum(stock_value_usd)                               AS stock_value_usd,
+           sum(open_po_value_usd)                             AS open_po_value_usd,
            percentile_cont(0.5) WITHIN GROUP (ORDER BY weeks_of_cover)
                FILTER (WHERE lifecycle_status <> 'Discontinued' AND avg_weekly_demand_next_13w > 0)
                                                               AS median_weeks_of_cover,
@@ -42,14 +42,14 @@ KPI_SKU = """
 
 KPI_ORDERS = """
     SELECT count(*) FILTER (WHERE urgency IN ('Expedite', 'Order this week'))   AS orders_due_now,
-           coalesce(sum(estimated_cost_gbp) FILTER (WHERE urgency IN ('Expedite', 'Order this week')), 0)
-                                                                                AS orders_due_now_value_gbp,
+           coalesce(sum(estimated_cost_usd) FILTER (WHERE urgency IN ('Expedite', 'Order this week')), 0)
+                                                                                AS orders_due_now_value_usd,
            count(*) FILTER (WHERE urgency = 'Expedite')                         AS orders_overdue,
            count(*) FILTER (WHERE switch_from_preferred)                        AS factory_switches
     FROM kdapt_plan.order_recommendation"""
 
 KPI_TRANSIT = """
-    SELECT coalesce(sum((quantity_ordered - quantity_received) * unit_buying_price_gbp), 0) AS in_transit_value_gbp,
+    SELECT coalesce(sum((quantity_ordered - quantity_received) * unit_buying_price_usd), 0) AS in_transit_value_usd,
            count(DISTINCT shipment_id)                                                     AS containers_in_transit
     FROM sage.pop_order_line WHERE line_status IN ('Shipped', 'At Port')"""
 
@@ -66,8 +66,8 @@ BY_GROUP = """
            sum(p.on_hand_units)                                            AS on_hand_units,
            sum(p.in_transit_units)                                         AS in_transit_units,
            sum(p.on_order_units)                                           AS on_order_units,
-           sum(p.stock_value_gbp)                                          AS stock_value_gbp,
-           sum(p.open_po_value_gbp)                                        AS open_po_value_gbp,
+           sum(p.stock_value_usd)                                          AS stock_value_usd,
+           sum(p.open_po_value_usd)                                        AS open_po_value_usd,
            sum(p.forecast_next_13w)                                        AS forecast_next_13w,
            round(sum(p.on_hand_units + p.in_transit_units + p.on_order_units)
                  / nullif(sum(p.avg_weekly_demand_next_13w), 0), 1)        AS weeks_of_cover,
@@ -97,8 +97,8 @@ RECOMMENDATIONS = f"""
     SELECT r.item_id, p.item_code, p.item_name, p.product_group, p.abc_class, p.plan_status,
            p.on_hand_units, p.in_transit_units, p.on_order_units, p.weeks_of_cover,
            p.projected_stockout_week, p.max_shortage_units, p.forecast_next_13w,
-           r.recommended_qty, r.need_by_date, r.order_by_date, r.urgency, r.unit_price_gbp,
-           r.estimated_cost_gbp, r.lead_time_days, r.supplier_score, r.switch_from_preferred, r.action,
+           r.recommended_qty, r.need_by_date, r.order_by_date, r.urgency, r.unit_price_usd,
+           r.estimated_cost_usd, r.lead_time_days, r.supplier_score, r.switch_from_preferred, r.action,
            s.supplier_name AS recommended_supplier, ps.supplier_name AS preferred_supplier,
            a.supplier_name AS alternative_supplier, r.alternative_score
     FROM kdapt_plan.order_recommendation r
@@ -106,7 +106,7 @@ RECOMMENDATIONS = f"""
     JOIN sage.pl_supplier_account s ON s.supplier_id = r.recommended_supplier_id
     JOIN sage.pl_supplier_account ps ON ps.supplier_id = r.preferred_supplier_id
     LEFT JOIN sage.pl_supplier_account a ON a.supplier_id = r.alternative_supplier_id
-    ORDER BY {URGENCY_ORDER}, r.need_by_date, r.estimated_cost_gbp DESC"""
+    ORDER BY {URGENCY_ORDER}, r.need_by_date, r.estimated_cost_usd DESC"""
 
 SHIPMENTS = """
     SELECT sh.shipment_id, sh.container_number, sh.vessel_name, s.supplier_name, sh.port_of_loading,
@@ -115,7 +115,7 @@ SHIPMENTS = """
            count(l.pop_order_line_id)                                                        AS lines,
            count(DISTINCT l.item_id)                                                         AS skus,
            sum(l.quantity_ordered - l.quantity_received)                                     AS units,
-           sum((l.quantity_ordered - l.quantity_received) * l.unit_buying_price_gbp)         AS value_gbp,
+           sum((l.quantity_ordered - l.quantity_received) * l.unit_buying_price_usd)         AS value_usd,
            count(DISTINCT l.item_id) FILTER (WHERE p.plan_status IN ('Critical', 'At Risk')) AS skus_at_risk
     FROM sage.pop_shipment sh
     JOIN sage.pl_supplier_account s USING (supplier_id)
@@ -128,7 +128,7 @@ SHIPMENTS = """
 INBOUND_BY_WEEK = """
     SELECT date_trunc('week', l.expected_arrival_date)::date AS week_start,
            CASE WHEN l.line_status IN ('Shipped', 'At Port') THEN 'In transit' ELSE 'On order' END AS stage,
-           sum((l.quantity_ordered - l.quantity_received) * l.unit_buying_price_gbp) AS value_gbp,
+           sum((l.quantity_ordered - l.quantity_received) * l.unit_buying_price_usd) AS value_usd,
            sum(l.quantity_ordered - l.quantity_received) AS units
     FROM sage.pop_order_line l
     WHERE l.line_status NOT IN ('Received', 'Cancelled')
@@ -140,24 +140,24 @@ SCORECARD = """
 
 FLAGS = f"""
     SELECT f.flag_id, f.flag_type, f.severity, f.message, f.item_id, p.item_code, f.supplier_id,
-           s.supplier_name, f.shipment_id, f.value_at_risk_gbp, f.detected_on
+           s.supplier_name, f.shipment_id, f.value_at_risk_usd, f.detected_on
     FROM kdapt_plan.risk_flag f
     LEFT JOIN kdapt_plan.sku_plan p USING (item_id)
     LEFT JOIN sage.pl_supplier_account s ON s.supplier_id = f.supplier_id
-    ORDER BY {SEVERITY_ORDER}, f.value_at_risk_gbp DESC NULLS LAST"""
+    ORDER BY {SEVERITY_ORDER}, f.value_at_risk_usd DESC NULLS LAST"""
 
 SKUS = """
     SELECT item_id, item_code, item_name, product_group, abc_class, lifecycle_status, plan_status,
            on_hand_units, in_transit_units, on_order_units, weeks_of_cover, avg_weekly_demand_next_13w,
            forecast_next_13w, safety_stock_units, reorder_point_units, sage_reorder_level,
-           projected_stockout_week, next_inbound_eta, forecast_wape_pct, stock_value_gbp
+           projected_stockout_week, next_inbound_eta, forecast_wape_pct, stock_value_usd
     FROM kdapt_plan.sku_plan
     ORDER BY CASE plan_status WHEN 'Critical' THEN 1 WHEN 'At Risk' THEN 2 WHEN 'Order Now' THEN 3
                               WHEN 'Excess' THEN 4 WHEN 'Healthy' THEN 5 ELSE 6 END, forecast_next_13w DESC"""
 
 # ── SKU detail sections (parameter: %(item)s) ──────────────────────────────
 SKU_PLAN = """
-    SELECT p.*, i.carton_quantity, i.standard_cost_gbp, i.selling_price_gbp, i.launch_date,
+    SELECT p.*, i.carton_quantity, i.standard_cost_usd, i.selling_price_usd, i.launch_date,
            ps.supplier_name AS preferred_supplier
     FROM kdapt_plan.sku_plan p JOIN sage.stock_item i USING (item_id)
     JOIN sage.pl_supplier_account ps ON ps.supplier_id = i.primary_supplier_id
@@ -180,7 +180,7 @@ SKU_PROJECTION = """SELECT week_start, opening_units, inbound_units, demand_unit
 
 SKU_INBOUND = """
     SELECT o.document_no, s.supplier_name, l.line_status, l.quantity_ordered - l.quantity_received AS units,
-           l.unit_buying_price_gbp, l.promised_arrival_date, l.expected_arrival_date,
+           l.unit_buying_price_usd, l.promised_arrival_date, l.expected_arrival_date,
            sh.container_number, sh.vessel_name, sh.delay_days, sh.delay_reason
     FROM sage.pop_order_line l JOIN sage.pop_order o USING (pop_order_id)
     JOIN sage.pl_supplier_account s ON s.supplier_id = o.supplier_id
@@ -189,7 +189,7 @@ SKU_INBOUND = """
     ORDER BY l.expected_arrival_date"""
 
 SKU_OPTIONS = """
-    SELECT o.supplier_id, s.supplier_name, s.country, o.unit_price_gbp, o.minimum_order_quantity,
+    SELECT o.supplier_id, s.supplier_name, s.country, o.unit_price_usd, o.minimum_order_quantity,
            o.lead_time_days, o.is_preferred, o.price_score, o.lead_time_score, o.on_time_score,
            o.quality_score, o.material_score, o.can_meet_need_date, o.weeks_late_vs_need,
            o.total_score, o.score_rank, sc.on_time_pct_12m, sc.on_time_pct_recent_26w,

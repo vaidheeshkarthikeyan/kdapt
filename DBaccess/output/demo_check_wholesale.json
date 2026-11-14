@@ -1,0 +1,330 @@
+[
+  {
+    "question": "What are the biggest supply chain red flags?",
+    "status": "FINISHED",
+    "seconds": 40,
+    "error": null,
+    "sql": "SELECT\n  \"r\".\"severity\",\n  \"r\".\"flag_type\",\n  \"r\".\"message\",\n  \"r\".\"value_at_risk_usd\"\nFROM\n  \"kdapt_plan_risk_flag\" AS \"r\"\nORDER BY\n  CASE \"r\".\"severity\"\n    WHEN 'High' THEN 1\n    WHEN 'Medium' THEN 2\n    WHEN 'Low' THEN 3\n    ELSE 4\n  END,\n  \"r\".\"value_at_risk_usd\" DESC",
+    "columns": [
+      "severity",
+      "flag_type",
+      "message",
+      "value_at_risk_usd"
+    ],
+    "rows": [
+      [
+        "High",
+        "SUPPLIER_MATERIAL_SHORTAGE",
+        "Ningbo Hengda Plastics Co. has critical Polypropylene (PP) stock (1.4 weeks of cover); $477,308 of open orders depend on this factory.",
+        477307.54
+      ],
+      [
+        "High",
+        "SUPPLIER_ON_TIME_DECLINE",
+        "Ningbo Hengda Plastics Co.: on-time delivery fell to 62% in the last 26 weeks (-38 pts vs the prior year). Preferred factory for 191 SKUs.",
+        477307.54
+      ],
+      [
+        "High",
+        "STOCKOUT_RISK",
+        "LAU-0052 Heated Drying Rack White XL is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 4 weeks). Shortfall up to 3,282 units.",
+        315531.48
+      ]
+    ]
+  },
+  {
+    "question": "Which Christmas products are going to stock out within the next 3 weeks?",
+    "status": "FINISHED",
+    "seconds": 24,
+    "error": null,
+    "sql": "SELECT\n  \"i\".\"item_id\" AS \"item_id\",\n  \"i\".\"item_code\" AS \"item_code\",\n  \"i\".\"item_name\" AS \"item_name\",\n  \"g\".\"name\" AS \"product_group\",\n  \"p\".\"week_start\" AS \"stockout_week\"\nFROM\n  \"kdapt_plan_projected_stock\" AS \"p\"\n  JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n  JOIN \"sage_product_group\" AS \"g\" USING (\"product_group_id\")\nWHERE\n  \"p\".\"is_stockout\" = TRUE\n  AND \"p\".\"week_start\" >= CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE)\n  AND \"p\".\"week_start\" < CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE) + (4 * INTERVAL '7' DAY)\n  AND LOWER(\"g\".\"name\") LIKE LOWER('%Christmas%')\nORDER BY\n  \"p\".\"week_start\",\n  \"i\".\"item_name\"",
+    "columns": [
+      "item_id",
+      "item_code",
+      "item_name",
+      "product_group",
+      "stockout_week"
+    ],
+    "rows": [
+      [
+        958,
+        "XMS-0115",
+        "Advent Calendar Box 3 Pack",
+        "Christmas & Holiday",
+        "2026-11-09"
+      ],
+      [
+        782,
+        "XMS-0097",
+        "Advent Calendar Box 8 in",
+        "Christmas & Holiday",
+        "2026-11-09"
+      ],
+      [
+        195,
+        "XMS-0020",
+        "Advent Calendar Box Sage Green 3 Pack",
+        "Christmas & Holiday",
+        "2026-11-09"
+      ]
+    ]
+  },
+  {
+    "question": "What do we need to order this week and from which factory?",
+    "status": "FINISHED",
+    "seconds": 20,
+    "error": null,
+    "sql": "SELECT\n  \"si\".\"item_code\" AS \"item_code\",\n  \"si\".\"item_name\" AS \"item_name\",\n  \"r\".\"urgency\" AS \"urgency\",\n  \"r\".\"recommended_qty\" AS \"recommended_qty\",\n  \"r\".\"order_by_date\" AS \"order_by_date\",\n  \"r\".\"need_by_date\" AS \"need_by_date\",\n  \"s\".\"supplier_name\" AS \"recommended_factory\",\n  \"r\".\"estimated_cost_usd\" AS \"estimated_cost_usd\"\nFROM\n  \"kdapt_plan_order_recommendation\" AS \"r\"\n  JOIN \"sage_stock_item\" AS \"si\" USING (\"item_id\")\n  JOIN \"sage_pl_supplier_account\" AS \"s\" ON \"r\".\"recommended_supplier_id\" = \"s\".\"supplier_id\"\nWHERE\n  \"r\".\"days_until_order_by\" BETWEEN 0 AND 7\nORDER BY\n  \"r\".\"order_by_date\",\n  \"r\".\"estimated_cost_usd\" DESC NULLS FIRST",
+    "columns": [
+      "item_code",
+      "item_name",
+      "urgency",
+      "recommended_qty",
+      "order_by_date",
+      "need_by_date",
+      "recommended_factory",
+      "estimated_cost_usd"
+    ],
+    "rows": [
+      [
+        "HTG-0055",
+        "Heated Foot Warmer 8 in",
+        "Order this week",
+        264,
+        "2026-11-15",
+        "2026-12-14",
+        "Textiles Puebla Hogar S.A.",
+        3769.92
+      ],
+      [
+        "ELE-0062",
+        "Immersion Blender Sage Green Single",
+        "Order this week",
+        360,
+        "2026-11-16",
+        "2027-01-18",
+        "Mekong Electric Components",
+        4672.8
+      ],
+      [
+        "KIT-0117",
+        "Kitchen Utensil Set Navy 60 qt",
+        "Order this week",
+        504,
+        "2026-11-16",
+        "2027-01-25",
+        "Tianjin Steelhome Products",
+        2081.52
+      ]
+    ]
+  },
+  {
+    "question": "Which containers are delayed and what is on them?",
+    "status": "FINISHED",
+    "seconds": 16,
+    "error": null,
+    "sql": "SELECT\n  \"sh\".\"container_number\" AS \"container_number\",\n  \"sh\".\"vessel_name\" AS \"vessel_name\",\n  \"sh\".\"delay_days\" AS \"delay_days\",\n  \"sh\".\"delay_reason\" AS \"delay_reason\",\n  \"i\".\"item_code\" AS \"item_code\",\n  \"i\".\"item_name\" AS \"item_name\"\nFROM\n  \"sage_pop_shipment\" AS \"sh\"\n  JOIN \"sage_pop_order_line\" AS \"l\" USING (\"shipment_id\")\n  JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\nWHERE\n  \"sh\".\"delay_days\" > 0\n  AND LOWER(\"sh\".\"shipment_status\") <> LOWER('Delivered')",
+    "columns": [
+      "container_number",
+      "vessel_name",
+      "delay_days",
+      "delay_reason",
+      "item_code",
+      "item_name"
+    ],
+    "rows": [
+      [
+        "KDPU3123828",
+        "MV Ocean Lantern",
+        13,
+        "Port congestion at Savannah",
+        "GDN-0002",
+        "Bird Feeder Sage Green"
+      ],
+      [
+        "KDPU3123828",
+        "MV Ocean Lantern",
+        13,
+        "Port congestion at Savannah",
+        "GDN-0003",
+        "Garden Kneeler 4 Pack"
+      ],
+      [
+        "KDPU3123828",
+        "MV Ocean Lantern",
+        13,
+        "Port congestion at Savannah",
+        "DEC-0003",
+        "Ceramic Vase Cream 3 Pack"
+      ]
+    ]
+  },
+  {
+    "question": "Which factory is getting worse at delivering on time?",
+    "status": "FINISHED",
+    "seconds": 20,
+    "error": null,
+    "sql": "WITH\n  \"ranked_factories\" AS (\n    SELECT\n      \"s\".\"supplier_name\" AS \"factory_name\",\n      \"s\".\"on_time_change_pts\" AS \"on_time_change_pts\",\n      \"s\".\"on_time_pct_recent_26w\" AS \"on_time_pct_recent_26w\",\n      \"s\".\"on_time_pct_12m\" AS \"on_time_pct_12m\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"s\".\"on_time_change_pts\" ASC\n      ) AS \"rank\"\n    FROM\n      \"kdapt_plan_supplier_scorecard\" AS \"s\"\n  )\nSELECT\n  \"ranked_factories\".\"rank\",\n  \"ranked_factories\".\"factory_name\",\n  \"ranked_factories\".\"on_time_change_pts\",\n  \"ranked_factories\".\"on_time_pct_recent_26w\",\n  \"ranked_factories\".\"on_time_pct_12m\"\nFROM\n  \"ranked_factories\"\nWHERE\n  \"ranked_factories\".\"rank\" = 1",
+    "columns": [
+      "rank",
+      "factory_name",
+      "on_time_change_pts",
+      "on_time_pct_recent_26w",
+      "on_time_pct_12m"
+    ],
+    "rows": [
+      [
+        1,
+        "Ningbo Hengda Plastics Co.",
+        -38.2,
+        61.8,
+        82.1
+      ]
+    ]
+  },
+  {
+    "question": "Forecast demand for the next 13 weeks by product group",
+    "status": "FINISHED",
+    "seconds": 20,
+    "error": null,
+    "sql": "WITH\n  \"first_weeks\" AS (\n    SELECT DISTINCT\n      \"f\".\"week_start\"\n    FROM\n      \"kdapt_plan_demand_forecast\" AS \"f\"\n    ORDER BY\n      \"f\".\"week_start\"\n  ),\n  \"group_forecast\" AS (\n    SELECT\n      \"g\".\"name\" AS \"product_group\",\n      \"f\".\"week_start\" AS \"week_start\",\n      SUM(\"f\".\"forecast_units\") AS \"forecast_units\"\n    FROM\n      \"kdapt_plan_demand_forecast\" AS \"f\"\n      JOIN \"first_weeks\" AS \"w\" USING (\"week_start\")\n      JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n      JOIN \"sage_product_group\" AS \"g\" USING (\"product_group_id\")\n    GROUP BY\n      \"g\".\"name\",\n      \"f\".\"week_start\"\n  )\nSELECT\n  \"gf\".\"product_group\",\n  \"gf\".\"week_start\",\n  \"gf\".\"forecast_units\"\nFROM\n  \"group_forecast\" AS \"gf\"\nORDER BY\n  \"gf\".\"product_group\",\n  \"gf\".\"week_start\"",
+    "columns": [
+      "product_group",
+      "week_start",
+      "forecast_units"
+    ],
+    "rows": [
+      [
+        "Bath",
+        "2026-11-09",
+        4029.1
+      ],
+      [
+        "Bath",
+        "2026-11-16",
+        4202.2
+      ],
+      [
+        "Bath",
+        "2026-11-23",
+        3945.6
+      ]
+    ]
+  },
+  {
+    "question": "How has the polypropylene price moved over the last 12 months?",
+    "status": "FINISHED",
+    "seconds": 16,
+    "error": null,
+    "sql": "SELECT\n  \"m\".\"name\" AS \"material\",\n  \"p\".\"price_month\",\n  \"p\".\"price_usd_per_kg\",\n  \"p\".\"price_index\"\nFROM\n  \"sage_raw_material_price\" AS \"p\"\n  JOIN \"sage_raw_material\" AS \"m\" USING (\"material_id\")\nWHERE\n  LOWER(\"m\".\"code\") = LOWER('PP')\n  AND \"p\".\"price_month\" >= CURRENT_DATE - INTERVAL '12' MONTH\nORDER BY\n  \"p\".\"price_month\"",
+    "columns": [
+      "material",
+      "price_month",
+      "price_usd_per_kg",
+      "price_index"
+    ],
+    "rows": [
+      [
+        "Polypropylene (PP)",
+        "2025-12-01",
+        1.275,
+        94.43
+      ],
+      [
+        "Polypropylene (PP)",
+        "2026-01-01",
+        1.287,
+        95.33
+      ],
+      [
+        "Polypropylene (PP)",
+        "2026-02-01",
+        1.294,
+        95.82
+      ]
+    ]
+  },
+  {
+    "question": "Show stock on hand versus stock on order by product group",
+    "status": "FINISHED",
+    "seconds": 24,
+    "error": null,
+    "sql": "WITH\n  \"on_hand_by_group\" AS (\n    SELECT\n      \"product_group_id\",\n      \"g\".\"name\" AS \"product_group\",\n      SUM(\"w\".\"quantity_on_hand\") AS \"on_hand_units\"\n    FROM\n      \"sage_warehouse_item\" AS \"w\"\n      JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n      JOIN \"sage_product_group\" AS \"g\" USING (\"product_group_id\")\n    GROUP BY\n      \"product_group_id\",\n      \"g\".\"name\"\n  ),\n  \"on_order_by_group\" AS (\n    SELECT\n      \"product_group_id\",\n      \"g\".\"name\" AS \"product_group\",\n      SUM(\"p\".\"quantity_ordered\" - \"p\".\"quantity_received\") AS \"on_order_units\"\n    FROM\n      \"sage_pop_order_line\" AS \"p\"\n      JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n      JOIN \"sage_product_group\" AS \"g\" USING (\"product_group_id\")\n    WHERE\n      \"p\".\"line_status\" IN ('Placed', 'Confirmed', 'In Production')\n    GROUP BY\n      \"product_group_id\",\n      \"g\".\"name\"\n  )\nSELECT\n  \"product_group_id\",\n  COALESCE(\"oh\".\"product_group\", \"oo\".\"product_group\") AS \"product_group\",\n  COALESCE(\"oh\".\"on_hand_units\", 0) AS \"on_hand_units\",\n  COALESCE(\"oo\".\"on_order_units\", 0) AS \"on_order_units\"\nFROM\n  \"on_hand_by_group\" AS \"oh\"\n  FULL OUTER JOIN \"on_order_by_group\" AS \"oo\" USING (\"product_group_id\")",
+    "columns": [
+      "product_group_id",
+      "product_group",
+      "on_hand_units",
+      "on_order_units"
+    ],
+    "rows": [
+      [
+        7,
+        "Christmas & Holiday",
+        63530,
+        9830
+      ],
+      [
+        9,
+        "Bath",
+        27152,
+        26292
+      ],
+      [
+        6,
+        "Heating & Comfort",
+        35603,
+        23360
+      ]
+    ]
+  },
+  {
+    "question": "Which customers have overdue invoices and how much is overdue?",
+    "status": "FINISHED",
+    "seconds": 16,
+    "error": null,
+    "sql": "SELECT\n  \"c\".\"customer_name\" AS \"customer_name\",\n  SUM(\"t\".\"outstanding_usd\") AS \"overdue_usd\"\nFROM\n  \"sage_sl_transaction\" AS \"t\"\n  JOIN \"sage_sl_customer_account\" AS \"c\" USING (\"customer_id\")\nWHERE\n  \"t\".\"transaction_type\" = 'Invoice'\n  AND \"t\".\"outstanding_usd\" > 0\n  AND \"t\".\"due_date\" < CURRENT_DATE\nGROUP BY\n  \"customer_id\",\n  \"c\".\"customer_name\"\nORDER BY\n  \"overdue_usd\" DESC NULLS FIRST",
+    "columns": [
+      "customer_name",
+      "overdue_usd"
+    ],
+    "rows": [
+      [
+        "ValueCorner Retail Group",
+        365230.54
+      ],
+      [
+        "ShopRiver Online",
+        68974.58
+      ],
+      [
+        "ParcelPal Marketplace",
+        42922.78
+      ]
+    ]
+  },
+  {
+    "question": "What is the gross margin by customer over the last 12 months?",
+    "status": "FINISHED",
+    "seconds": 20,
+    "error": null,
+    "sql": "SELECT\n  \"c\".\"customer_name\" AS \"customer_name\",\n  SUM(\n    \"l\".\"line_total_usd\" - \"l\".\"quantity_despatched\" * \"i\".\"standard_cost_usd\"\n  ) AS \"gross_margin_usd\"\nFROM\n  \"sage_sop_order_line\" AS \"l\"\n  JOIN \"sage_sop_order\" AS \"o\" USING (\"sop_order_id\")\n  JOIN \"sage_sl_customer_account\" AS \"c\" USING (\"customer_id\")\n  JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\nWHERE\n  \"l\".\"line_status\" = 'Despatched'\n  AND \"l\".\"despatch_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\nGROUP BY\n  \"customer_id\",\n  \"c\".\"customer_name\"\nORDER BY\n  \"gross_margin_usd\" DESC NULLS FIRST",
+    "columns": [
+      "customer_name",
+      "gross_margin_usd"
+    ],
+    "rows": [
+      [
+        "ShopRiver Online",
+        847370.75
+      ],
+      [
+        "FreshFields Markets",
+        798390.53
+      ],
+      [
+        "ValueCorner Retail Group",
+        776465.98
+      ]
+    ]
+  }
+]

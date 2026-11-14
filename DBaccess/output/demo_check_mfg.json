@@ -1,0 +1,348 @@
+[
+  {
+    "question": "What was our on-time delivery to customers by month?",
+    "status": "FINISHED",
+    "seconds": 16,
+    "error": null,
+    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"l\".\"shipped_date\") AS \"month\",\n  COUNT(*) AS \"lines_shipped\",\n  ROUND(\n    100.0 * SUM(\n      CASE\n        WHEN \"l\".\"shipped_date\" <= \"l\".\"confirmed_ship_date\" THEN 1\n        ELSE 0\n      END\n    ) / COUNT(*),\n    1\n  ) AS \"on_time_pct\"\nFROM\n  \"ax_mfg_sales_line\" AS \"l\"\nWHERE\n  NOT \"l\".\"shipped_date\" IS NULL\n  AND \"l\".\"shipped_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\nGROUP BY\n  DATE_TRUNC ('MONTH', \"l\".\"shipped_date\")\nORDER BY\n  \"month\"",
+    "columns": [
+      "month",
+      "lines_shipped",
+      "on_time_pct"
+    ],
+    "rows": [
+      [
+        "2025-11-01 00:00:00.000000",
+        484,
+        93.8
+      ],
+      [
+        "2025-12-01 00:00:00.000000",
+        880,
+        95.8
+      ],
+      [
+        "2026-01-01 00:00:00.000000",
+        905,
+        93.5
+      ]
+    ]
+  },
+  {
+    "question": "What are the main reasons production orders finished late, by month?",
+    "status": "FINISHED",
+    "seconds": 16,
+    "error": null,
+    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"p\".\"finished_date\") AS \"month\",\n  \"p\".\"delay_reason\" AS \"delay_reason\",\n  COUNT(*) AS \"late_orders\",\n  ROUND(AVG(\"p\".\"delay_days\"), 1) AS \"avg_days_late\"\nFROM\n  \"ax_mfg_prod_table\" AS \"p\"\nWHERE\n  \"p\".\"finished_date\" > \"p\".\"sched_end\"\n  AND NOT \"p\".\"finished_date\" IS NULL\n  AND \"p\".\"finished_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\nGROUP BY\n  DATE_TRUNC ('MONTH', \"p\".\"finished_date\"),\n  \"p\".\"delay_reason\"\nORDER BY\n  DATE_TRUNC ('MONTH', \"p\".\"finished_date\"),\n  COUNT(*) DESC NULLS FIRST",
+    "columns": [
+      "month",
+      "delay_reason",
+      "late_orders",
+      "avg_days_late",
+      "date_trunc",
+      "count"
+    ],
+    "rows": [
+      [
+        "2025-11-01 00:00:00.000000",
+        "Waiting for castings",
+        16,
+        13.8,
+        "2025-11-01 00:00:00.000000",
+        16
+      ],
+      [
+        "2025-11-01 00:00:00.000000",
+        "Paint line backlog",
+        10,
+        1.3,
+        "2025-11-01 00:00:00.000000",
+        10
+      ],
+      [
+        "2025-11-01 00:00:00.000000",
+        "Machine breakdown",
+        6,
+        1.3,
+        "2025-11-01 00:00:00.000000",
+        6
+      ]
+    ]
+  },
+  {
+    "question": "Show work center utilization for the last 12 weeks",
+    "status": "FINISHED",
+    "seconds": 16,
+    "error": null,
+    "sql": "SELECT\n  \"t\".\"wrk_ctr_id\" AS \"wrk_ctr_id\",\n  \"t\".\"work_center_name\" AS \"work_center_name\",\n  ROUND(\n    100.0 * SUM(\"t\".\"actual_hours\") / NULLIF(SUM(\"t\".\"available_hours\"), 0),\n    1\n  ) AS \"utilization_pct\"\nFROM\n  \"ax_mfg_v_work_center_oee_weekly\" AS \"t\"\nWHERE\n  \"t\".\"week_start\" >= CURRENT_DATE - INTERVAL '84' DAY\n  AND \"t\".\"week_start\" < DATE_TRUNC ('WEEK', CURRENT_DATE)\nGROUP BY\n  \"t\".\"wrk_ctr_id\",\n  \"t\".\"work_center_name\"\nORDER BY\n  \"utilization_pct\" DESC NULLS FIRST",
+    "columns": [
+      "wrk_ctr_id",
+      "work_center_name",
+      "utilization_pct"
+    ],
+    "rows": [
+      [
+        "CNC-04",
+        "DMG Mori NHX-5000 horizontal mill",
+        156.4
+      ],
+      [
+        "ASM-01",
+        "Pump assembly line",
+        113.1
+      ],
+      [
+        "WLD-01",
+        "Baseplate welding cell",
+        106.1
+      ]
+    ]
+  },
+  {
+    "question": "Show scrap rate by work center by week for the last 26 weeks",
+    "status": "FINISHED",
+    "seconds": 24,
+    "error": null,
+    "sql": "SELECT\n  \"v\".\"week_start\" AS \"week\",\n  \"v\".\"wrk_ctr_id\" AS \"work_center\",\n  ROUND(\n    100.0 * SUM(\"v\".\"scrap_qty\") / NULLIF(SUM(\"v\".\"good_qty\" + \"v\".\"scrap_qty\"), 0),\n    2\n  ) AS \"scrap_rate_pct\"\nFROM\n  \"ax_mfg_v_work_center_oee_weekly\" AS \"v\"\nWHERE\n  \"v\".\"week_start\" >= CURRENT_DATE - INTERVAL '182' DAY\n  AND \"v\".\"week_start\" < DATE_TRUNC ('WEEK', CURRENT_DATE)\nGROUP BY\n  \"v\".\"week_start\",\n  \"v\".\"wrk_ctr_id\"\nORDER BY\n  \"v\".\"week_start\",\n  \"v\".\"wrk_ctr_id\"",
+    "columns": [
+      "week",
+      "work_center",
+      "scrap_rate_pct"
+    ],
+    "rows": [
+      [
+        "2026-05-18",
+        "ASM-01",
+        0
+      ],
+      [
+        "2026-05-18",
+        "ASM-02",
+        0.19
+      ],
+      [
+        "2026-05-18",
+        "CNC-01",
+        1.36
+      ]
+    ]
+  },
+  {
+    "question": "Which vendor's castings are causing the scrap on CNC-04?",
+    "status": "FINISHED",
+    "seconds": 20,
+    "error": null,
+    "sql": "SELECT\n  \"v\".\"name\" AS \"vendor\",\n  SUM(\"j\".\"qty_error\") AS \"scrapped_units\",\n  SUM(\"j\".\"qty_good\" + \"j\".\"qty_error\") AS \"machined_units\",\n  ROUND(\n    100.0 * SUM(\"j\".\"qty_error\") / NULLIF(SUM(\"j\".\"qty_good\" + \"j\".\"qty_error\"), 0),\n    2\n  ) AS \"scrap_pct\"\nFROM\n  \"ax_mfg_prod_journal_route\" AS \"j\"\n  JOIN \"ax_mfg_vend_purch_lot\" AS \"l\" USING (\"invent_batch_id\")\n  JOIN \"ax_mfg_vend_table\" AS \"v\" USING (\"vend_account\")\nWHERE\n  LOWER(\"j\".\"wrk_ctr_id\") = LOWER('CNC-04')\n  AND \"j\".\"trans_date\" >= CURRENT_DATE - INTERVAL '56' DAY\nGROUP BY\n  \"vend_account\",\n  \"v\".\"name\"\nHAVING\n  SUM(\"j\".\"qty_error\") > 0\nORDER BY\n  SUM(\"j\".\"qty_error\") DESC NULLS FIRST",
+    "columns": [
+      "vendor",
+      "scrapped_units",
+      "machined_units",
+      "scrap_pct"
+    ],
+    "rows": [
+      [
+        "Great Lakes Castings Inc.",
+        69,
+        685,
+        10.07
+      ],
+      [
+        "Ohio Valley Foundry",
+        3,
+        192,
+        1.56
+      ],
+      [
+        "Pacific Precision Castings",
+        2,
+        189,
+        1.06
+      ]
+    ]
+  },
+  {
+    "question": "Which vendors are getting worse at delivering on time?",
+    "status": "FINISHED",
+    "seconds": 24,
+    "error": null,
+    "sql": "WITH\n  \"vendor_delivery\" AS (\n    SELECT\n      \"vend_account\" AS \"vendor_account\",\n      \"v\".\"name\" AS \"vendor_name\",\n      ROUND(\n        100.0 * AVG(\n          CASE\n            WHEN \"l\".\"received_date\" <= \"l\".\"confirmed_delivery_date\" THEN 1\n            ELSE 0\n          END\n        ) FILTER (\n          WHERE\n            \"l\".\"confirmed_delivery_date\" >= CURRENT_DATE - INTERVAL '112' DAY\n            AND \"l\".\"confirmed_delivery_date\" < CURRENT_DATE + INTERVAL '1' DAY\n        ),\n        1\n      ) AS \"on_time_pct_last_16_weeks\",\n      ROUND(\n        100.0 * AVG(\n          CASE\n            WHEN \"l\".\"received_date\" <= \"l\".\"confirmed_delivery_date\" THEN 1\n            ELSE 0\n          END\n        ) FILTER (\n          WHERE\n            \"l\".\"confirmed_delivery_date\" >= CURRENT_DATE - INTERVAL '476' DAY\n            AND \"l\".\"confirmed_delivery_date\" < CURRENT_DATE - INTERVAL '112' DAY\n        ),\n        1\n      ) AS \"on_time_pct_prior_52_weeks\"\n    FROM\n      \"ax_mfg_purch_line\" AS \"l\"\n      JOIN \"ax_mfg_purch_table\" AS \"h\" USING (\"purch_id\")\n      JOIN \"ax_mfg_vend_table\" AS \"v\" USING (\"vend_account\")\n    WHERE\n      NOT \"l\".\"received_date\" IS NULL\n    GROUP BY\n      \"vend_account\",\n      \"v\".\"name\"\n  )\nSELECT\n  \"p\".\"vendor_name\" AS \"vendor_name\",\n  \"p\".\"vendor_account\" AS \"vendor_account\",\n  \"p\".\"on_time_pct_last_16_weeks\" AS \"on_time_pct_last_16_weeks\",\n  \"p\".\"on_time_pct_prior_52_weeks\" AS \"on_time_pct_prior_52_weeks\",\n  \"p\".\"on_time_pct_last_16_weeks\" - \"p\".\"on_time_pct_prior_52_weeks\" AS \"change_percentage_points\"\nFROM\n  \"vendor_delivery\" AS \"p\"\nWHERE\n  \"p\".\"on_time_pct_last_16_weeks\" < \"p\".\"on_time_pct_prior_52_weeks\"",
+    "columns": [
+      "vendor_name",
+      "vendor_account",
+      "on_time_pct_last_16_weeks",
+      "on_time_pct_prior_52_weeks",
+      "change_percentage_points"
+    ],
+    "rows": [
+      [
+        "Great Lakes Castings Inc.",
+        "V1001",
+        58.6,
+        91.4,
+        -32.8
+      ],
+      [
+        "Pacific Precision Castings",
+        "V1003",
+        92.6,
+        92.8,
+        -0.2
+      ],
+      [
+        "Midwest Alloy Supply",
+        "V1004",
+        92.1,
+        96.5,
+        -4.4
+      ]
+    ]
+  },
+  {
+    "question": "What is the OEE by work center for the last 13 weeks?",
+    "status": "FINISHED",
+    "seconds": 20,
+    "error": null,
+    "sql": "SELECT\n  \"t\".\"wrk_ctr_id\" AS \"wrk_ctr_id\",\n  \"t\".\"work_center_name\" AS \"work_center_name\",\n  ROUND(\n    100 * (\n      1 - SUM(\"t\".\"downtime_hours\") / NULLIF(SUM(\"t\".\"available_hours\"), 0)\n    ),\n    1\n  ) AS \"availability_pct\",\n  ROUND(\n    100 * SUM(\"t\".\"planned_hours\") / NULLIF(SUM(\"t\".\"actual_hours\"), 0),\n    1\n  ) AS \"performance_pct\",\n  ROUND(\n    100.0 * SUM(\"t\".\"good_qty\") / NULLIF(SUM(\"t\".\"good_qty\" + \"t\".\"scrap_qty\"), 0),\n    1\n  ) AS \"quality_pct\",\n  ROUND(\n    100 * (\n      1 - SUM(\"t\".\"downtime_hours\") / NULLIF(SUM(\"t\".\"available_hours\"), 0)\n    ) * (\n      SUM(\"t\".\"planned_hours\") / NULLIF(SUM(\"t\".\"actual_hours\"), 0)\n    ) * (\n      SUM(\"t\".\"good_qty\") / NULLIF(SUM(\"t\".\"good_qty\" + \"t\".\"scrap_qty\"), 0)\n    ),\n    1\n  ) AS \"oee_pct\"\nFROM\n  \"ax_mfg_v_work_center_oee_weekly\" AS \"t\"\nWHERE\n  \"t\".\"week_start\" >= CURRENT_DATE - INTERVAL '91' DAY\n  AND \"t\".\"week_start\" < DATE_TRUNC ('WEEK', CURRENT_DATE)\nGROUP BY\n  \"t\".\"wrk_ctr_id\",\n  \"t\".\"work_center_name\"\nORDER BY\n  \"oee_pct\"",
+    "columns": [
+      "wrk_ctr_id",
+      "work_center_name",
+      "availability_pct",
+      "performance_pct",
+      "quality_pct",
+      "oee_pct"
+    ],
+    "rows": [
+      [
+        "CNC-04",
+        "DMG Mori NHX-5000 horizontal mill",
+        96.2,
+        88.8,
+        94.6,
+        85.4
+      ],
+      [
+        "WLD-01",
+        "Baseplate welding cell",
+        91.2,
+        94.5,
+        100,
+        86.2
+      ],
+      [
+        "CNC-02",
+        "Mazak VCN-530 machining center",
+        93.3,
+        95.5,
+        98.2,
+        89
+      ]
+    ]
+  },
+  {
+    "question": "Show standard versus actual cost for 316 stainless steel products by month",
+    "status": "FINISHED",
+    "seconds": 16,
+    "error": null,
+    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"p\".\"finished_date\") AS \"month\",\n  SUM(\"p\".\"est_cost\") AS \"standard_cost_usd\",\n  SUM(\"p\".\"real_cost\") AS \"actual_cost_usd\",\n  SUM(\"p\".\"real_cost\" - \"p\".\"est_cost\") AS \"variance_usd\"\nFROM\n  \"ax_mfg_prod_table\" AS \"p\"\n  JOIN \"ax_mfg_invent_table\" AS \"i\" USING (\"item_id\")\nWHERE\n  \"i\".\"material\" = '316 Stainless Steel'\n  AND \"p\".\"finished_date\" >= CURRENT_DATE - INTERVAL '12' MONTH\nGROUP BY\n  DATE_TRUNC ('MONTH', \"p\".\"finished_date\")\nORDER BY\n  \"month\"",
+    "columns": [
+      "month",
+      "standard_cost_usd",
+      "actual_cost_usd",
+      "variance_usd"
+    ],
+    "rows": [
+      [
+        "2025-11-01 00:00:00.000000",
+        1887519.59,
+        1916806.34,
+        29286.75
+      ],
+      [
+        "2025-12-01 00:00:00.000000",
+        2653951.56,
+        2686961.15,
+        33009.59
+      ],
+      [
+        "2026-01-01 00:00:00.000000",
+        3008825.37,
+        3080808.14,
+        71982.77
+      ]
+    ]
+  },
+  {
+    "question": "Which customers ordered more in the last 8 weeks than in the 8 weeks before?",
+    "status": "FINISHED",
+    "seconds": 20,
+    "error": null,
+    "sql": "SELECT\n  \"cust_account\" AS \"customer_account\",\n  \"c\".\"name\" AS \"customer\",\n  COALESCE(\n    SUM(\"l\".\"qty_ordered\") FILTER (\n      WHERE\n        \"l\".\"confirmed_ship_date\" >= CURRENT_DATE - INTERVAL '56' DAY\n        AND \"l\".\"confirmed_ship_date\" < CURRENT_DATE\n    ),\n    0\n  ) AS \"units_last_8_weeks\",\n  COALESCE(\n    SUM(\"l\".\"qty_ordered\") FILTER (\n      WHERE\n        \"l\".\"confirmed_ship_date\" >= CURRENT_DATE - INTERVAL '112' DAY\n        AND \"l\".\"confirmed_ship_date\" < CURRENT_DATE - INTERVAL '56' DAY\n    ),\n    0\n  ) AS \"units_prior_8_weeks\"\nFROM\n  \"ax_mfg_sales_line\" AS \"l\"\n  JOIN \"ax_mfg_sales_table\" AS \"h\" USING (\"sales_id\")\n  JOIN \"ax_mfg_cust_table\" AS \"c\" USING (\"cust_account\")\nWHERE\n  \"l\".\"confirmed_ship_date\" >= CURRENT_DATE - INTERVAL '112' DAY\n  AND \"l\".\"confirmed_ship_date\" < CURRENT_DATE\nGROUP BY\n  \"cust_account\",\n  \"c\".\"name\"\nHAVING\n  COALESCE(\n    SUM(\"l\".\"qty_ordered\") FILTER (\n      WHERE\n        \"l\".\"confirmed_ship_date\" >= CURRENT_DATE - INTERVAL '56' DAY\n        AND \"l\".\"confirmed_ship_date\" < CURRENT_DATE\n    ),\n    0\n  ) > COALESCE(\n    SUM(\"l\".\"qty_ordered\") FILTER (\n      WHERE\n        \"l\".\"confirmed_ship_date\" >= CURRENT_DATE - INTERVAL '112' DAY\n        AND \"l\".\"confirmed_ship_date\" < CURRENT_DATE - INTERVAL '56' DAY\n    ),\n    0\n  )\nORDER BY\n  COALESCE(\n    SUM(\"l\".\"qty_ordered\") FILTER (\n      WHERE\n        \"l\".\"confirmed_ship_date\" >= CURRENT_DATE - INTERVAL '56' DAY\n        AND \"l\".\"confirmed_ship_date\" < CURRENT_DATE\n    ),\n    0\n  ) DESC NULLS FIRST",
+    "columns": [
+      "customer_account",
+      "customer",
+      "units_last_8_weeks",
+      "units_prior_8_weeks"
+    ],
+    "rows": [
+      [
+        "C2001",
+        "Apex Fluid Systems",
+        703,
+        286
+      ],
+      [
+        "C2005",
+        "Gulf Coast Industrial Supply",
+        409,
+        331
+      ],
+      [
+        "C2007",
+        "Atlantic Process Equipment",
+        300,
+        299
+      ]
+    ]
+  },
+  {
+    "question": "What is the planned load on each work center for the next 8 weeks compared with capacity?",
+    "status": "FINISHED",
+    "seconds": 44,
+    "error": null,
+    "sql": "SELECT\n  \"wrk_ctr_id\" AS \"wrk_ctr_id\",\n  \"w\".\"name\" AS \"work_center_name\",\n  DATE_TRUNC ('WEEK', \"r\".\"from_date\") AS \"week\",\n  ROUND(\n    SUM(\"r\".\"setup_hours\" + \"r\".\"run_hours_planned\"),\n    1\n  ) AS \"planned_hours\",\n  MAX(\"c\".\"available_hours\") AS \"available_hours\",\n  ROUND(\n    100 * SUM(\"r\".\"setup_hours\" + \"r\".\"run_hours_planned\") / NULLIF(MAX(\"c\".\"available_hours\"), 0),\n    1\n  ) AS \"load_pct\"\nFROM\n  \"ax_mfg_prod_route\" AS \"r\"\n  JOIN \"ax_mfg_prod_table\" AS \"p\" USING (\"prod_id\")\n  JOIN \"ax_mfg_wrk_ctr_capacity\" AS \"c\" USING (\"wrk_ctr_id\")\n  JOIN \"ax_mfg_wrk_ctr_table\" AS \"w\" USING (\"wrk_ctr_id\")\nWHERE\n  LOWER(\"p\".\"prod_status\") IN (\n    LOWER('Scheduled'),\n    LOWER('Released'),\n    LOWER('Started')\n  )\n  AND \"r\".\"from_date\" >= DATE_TRUNC ('WEEK', CURRENT_DATE)\n  AND \"r\".\"from_date\" < CURRENT_DATE + INTERVAL '56' DAY\n  AND \"c\".\"week_start\" = DATE_TRUNC ('WEEK', \"r\".\"from_date\")\nGROUP BY\n  1,\n  \"w\".\"name\",\n  DATE_TRUNC ('WEEK', \"r\".\"from_date\")\nORDER BY\n  \"wrk_ctr_id\",\n  \"week\"",
+    "columns": [
+      "wrk_ctr_id",
+      "work_center_name",
+      "week",
+      "planned_hours",
+      "available_hours",
+      "load_pct"
+    ],
+    "rows": [
+      [
+        "ASM-01",
+        "Pump assembly line",
+        "2026-11-09 00:00:00.000000 +00:00",
+        103.2,
+        80,
+        129
+      ],
+      [
+        "ASM-01",
+        "Pump assembly line",
+        "2026-11-16 00:00:00.000000 +00:00",
+        74.9,
+        80,
+        93.6
+      ],
+      [
+        "ASM-01",
+        "Pump assembly line",
+        "2026-11-23 00:00:00.000000 +00:00",
+        93.2,
+        48,
+        194.1
+      ]
+    ]
+  }
+]

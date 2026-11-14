@@ -44,7 +44,7 @@ import { PlanStatusTag, SeverityTag, UrgencyTag } from './tags';
 import {
   PLAN_STATUS_COLOR,
   STATUS,
-  gbp,
+  usd,
   num,
   shortDate,
   PALETTE,
@@ -327,7 +327,7 @@ export default function SupplyChainPage() {
       render: (_: any, r: Recommendation) => (
         <Space direction="vertical" size={0} style={{ fontSize: 12 }}>
           <b>
-            {num(r.recommended_qty)} units · {gbp(r.estimated_cost_gbp)}
+            {num(r.recommended_qty)} units · {usd(r.estimated_cost_usd)}
           </b>
           <span>
             {r.recommended_supplier}
@@ -382,7 +382,7 @@ export default function SupplyChainPage() {
             />
             <Text type="secondary">
               {num(recs.length)} orders ·{' '}
-              {gbp(recs.reduce((a, r) => a + r.estimated_cost_gbp, 0))}
+              {usd(recs.reduce((a, r) => a + r.estimated_cost_usd, 0))}
             </Text>
           </Space>
           <Table<Recommendation>
@@ -446,9 +446,9 @@ export default function SupplyChainPage() {
                     },
                     {
                       title: 'Stock value',
-                      dataIndex: 'stock_value_gbp',
+                      dataIndex: 'stock_value_usd',
                       align: 'right',
-                      render: (v) => gbp(v, true),
+                      render: (v) => usd(v, true),
                     },
                     {
                       title: 'Forecast 13w',
@@ -584,7 +584,7 @@ export default function SupplyChainPage() {
         <Space direction="vertical" size={16} style={{ width: '100%' }}>
           <Card
             size="small"
-            title="Inbound purchase orders by expected arrival week (£ value)"
+            title="Inbound purchase orders by expected arrival week ($ value)"
           >
             <Chart
               option={inboundOption(p, data.inboundByWeek || [])}
@@ -648,9 +648,9 @@ export default function SupplyChainPage() {
                 },
                 {
                   title: 'Value',
-                  dataIndex: 'value_gbp',
+                  dataIndex: 'value_usd',
                   align: 'right',
-                  render: (v) => gbp(v),
+                  render: (v) => usd(v),
                 },
               ]}
             />
@@ -781,9 +781,9 @@ export default function SupplyChainPage() {
             },
             {
               title: 'Open PO value',
-              dataIndex: 'open_po_value_gbp',
+              dataIndex: 'open_po_value_usd',
               align: 'right',
-              render: (v) => gbp(v, true),
+              render: (v) => usd(v, true),
             },
             {
               title: 'Score',
@@ -845,10 +845,10 @@ export default function SupplyChainPage() {
               { title: 'What KDAPT found', dataIndex: 'message' },
               {
                 title: 'Value at risk',
-                dataIndex: 'value_at_risk_gbp',
+                dataIndex: 'value_at_risk_usd',
                 align: 'right',
                 width: 120,
-                render: (v) => (v ? gbp(v) : '—'),
+                render: (v) => (v ? usd(v) : '—'),
               },
             ]}
           />
@@ -880,7 +880,7 @@ export default function SupplyChainPage() {
             Plan as of {shortDate(data.run?.as_of_date)} · {num(k.skus_total)}{' '}
             SKUs · {num((data.scorecard || []).length)} factories · last planned{' '}
             {data.run?.run_at
-              ? new Date(data.run.run_at).toLocaleString('en-GB')
+              ? new Date(data.run.run_at).toLocaleString('en-US')
               : '—'}
           </Text>
         </div>
@@ -927,21 +927,21 @@ export default function SupplyChainPage() {
           <StatTile
             title="Orders to place now"
             value={num(k.orders_due_now)}
-            sub={`${gbp(k.orders_due_now_value_gbp, true)} · ${num(k.orders_overdue)} overdue · ${num(k.factory_switches)} factory switches`}
+            sub={`${usd(k.orders_due_now_value_usd, true)} · ${num(k.orders_overdue)} overdue · ${num(k.factory_switches)} factory switches`}
           />
         </Col>
         <Col xs={24} md={8} xl={4}>
           <StatTile
             title="Stock on hand"
-            value={gbp(k.stock_value_gbp, true)}
+            value={usd(k.stock_value_usd, true)}
             sub={`Median ${num(k.median_weeks_of_cover, 1)} weeks of supply`}
           />
         </Col>
         <Col xs={24} md={8} xl={4}>
           <StatTile
             title="Stock on order"
-            value={gbp(k.open_po_value_gbp, true)}
-            sub={`${gbp(k.in_transit_value_gbp, true)} in transit · ${num(k.containers_in_transit)} containers`}
+            value={usd(k.open_po_value_usd, true)}
+            sub={`${usd(k.in_transit_value_usd, true)} in transit · ${num(k.containers_in_transit)} containers`}
           />
         </Col>
         <Col xs={24} md={8} xl={3}>

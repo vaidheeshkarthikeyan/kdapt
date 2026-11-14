@@ -14,7 +14,7 @@ import {
 import { fetchSku, SkuDetail, SupplierOption } from './api';
 import { Chart, skuDemandOption, skuStockOption } from './charts';
 import { PlanStatusTag, SeverityTag } from './tags';
-import { PALETTE, gbp, num, shortDate } from './theme';
+import { PALETTE, usd, num, shortDate } from './theme';
 
 const { Text, Title } = Typography;
 
@@ -96,7 +96,7 @@ export default function SkuDrawer({
                     {rec.recommended_supplier}
                   </b>{' '}
                   · {rec.urgency} · need by {shortDate(rec.need_by_date)} · est.{' '}
-                  {gbp(rec.estimated_cost_gbp)}
+                  {usd(rec.estimated_cost_usd)}
                 </span>
               }
               description={
@@ -247,7 +247,7 @@ export default function SkuDrawer({
                       style={{ fontSize: 12 }}
                     >
                       <span>
-                        {gbp(r.unit_price_gbp)} · MOQ{' '}
+                        {usd(r.unit_price_usd)} · MOQ{' '}
                         {num(r.minimum_order_quantity)}
                       </span>
                       <span>

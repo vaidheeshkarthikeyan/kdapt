@@ -17,15 +17,15 @@ export interface Kpi {
   skus_excess: number;
   skus_healthy: number;
   skus_total: number;
-  stock_value_gbp: number;
-  open_po_value_gbp: number;
+  stock_value_usd: number;
+  open_po_value_usd: number;
   median_weeks_of_cover: number;
   forecast_accuracy_pct: number;
   orders_due_now: number;
-  orders_due_now_value_gbp: number;
+  orders_due_now_value_usd: number;
   orders_overdue: number;
   factory_switches: number;
-  in_transit_value_gbp: number;
+  in_transit_value_usd: number;
   containers_in_transit: number;
   flags_high: number;
   flags_medium: number;
@@ -50,8 +50,8 @@ export interface Recommendation {
   need_by_date: string;
   order_by_date: string;
   urgency: 'Expedite' | 'Order this week' | 'Order within 2 weeks' | 'Planned';
-  unit_price_gbp: number;
-  estimated_cost_gbp: number;
+  unit_price_usd: number;
+  estimated_cost_usd: number;
   lead_time_days: number;
   supplier_score: number;
   switch_from_preferred: boolean;
@@ -77,7 +77,7 @@ export interface Shipment {
   lines: number;
   skus: number;
   units: number;
-  value_gbp: number;
+  value_usd: number;
   skus_at_risk: number;
 }
 
@@ -95,8 +95,8 @@ export interface Scorecard {
   reject_rate_pct_12m: number;
   capacity_utilisation_pct: number;
   worst_material_status: 'OK' | 'Low' | 'Critical';
-  open_po_value_gbp: number;
-  in_transit_value_gbp: number;
+  open_po_value_usd: number;
+  in_transit_value_usd: number;
   delayed_shipments: number;
   overall_score: number;
   risk_level: 'High' | 'Medium' | 'Low';
@@ -112,7 +112,7 @@ export interface RiskFlag {
   supplier_id: number | null;
   supplier_name: string | null;
   shipment_id: number | null;
-  value_at_risk_gbp: number | null;
+  value_at_risk_usd: number | null;
 }
 
 export interface SkuRow {
@@ -135,7 +135,7 @@ export interface SkuRow {
   projected_stockout_week: string | null;
   next_inbound_eta: string | null;
   forecast_wape_pct: number | null;
-  stock_value_gbp: number;
+  stock_value_usd: number;
 }
 
 export interface GroupRow {
@@ -144,8 +144,8 @@ export interface GroupRow {
   on_hand_units: number;
   in_transit_units: number;
   on_order_units: number;
-  stock_value_gbp: number;
-  open_po_value_gbp: number;
+  stock_value_usd: number;
+  open_po_value_usd: number;
   forecast_next_13w: number;
   weeks_of_cover: number;
   skus_at_risk: number;
@@ -162,7 +162,7 @@ export interface OutlookRow {
 export interface InboundWeek {
   week_start: string;
   stage: 'In transit' | 'On order';
-  value_gbp: number;
+  value_usd: number;
   units: number;
 }
 
@@ -185,7 +185,7 @@ export interface SupplierOption {
   supplier_id: number;
   supplier_name: string;
   country: string;
-  unit_price_gbp: number;
+  unit_price_usd: number;
   minimum_order_quantity: number;
   lead_time_days: number;
   is_preferred: boolean;
@@ -208,8 +208,8 @@ export interface SupplierOption {
 export interface SkuDetail {
   plan: SkuRow & {
     carton_quantity: number;
-    standard_cost_gbp: number;
-    selling_price_gbp: number;
+    standard_cost_usd: number;
+    selling_price_usd: number;
     lead_time_weeks: number;
     first_below_safety_week: string | null;
     max_shortage_units: number;
@@ -241,7 +241,7 @@ export interface SkuDetail {
     supplier_name: string;
     line_status: string;
     units: number;
-    unit_buying_price_gbp: number;
+    unit_buying_price_usd: number;
     promised_arrival_date: string;
     expected_arrival_date: string;
     container_number: string | null;

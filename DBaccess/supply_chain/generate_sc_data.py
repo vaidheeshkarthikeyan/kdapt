@@ -1,49 +1,56 @@
 """
-Generate a synthetic Sage 200-style supply-chain dataset for the KDAPT demo.
+Generate a synthetic Sage-style supply-chain dataset for the KDAPT demo.
 
-Writes schema `sage` (ERP-side tables) into the target database, plus an empty
-`kdapt_plan` schema with seeded planning parameters (filled by run_planning.py).
+Writes schema `sage` (ERP-side tables) into the demo database (kdapt_demo),
+plus a `kdapt_plan` schema with seeded planning parameters (filled by
+run_planning.py / the supply-planner service).
 
-Scenario: a UK homewares importer/distributor selling to retailers, sourcing
-from ~22 factories (mostly Far East), ~1,000 SKUs, ~3 years of weekly sales
-history up to --as-of, plus the current open purchase pipeline (orders placed,
-in production, on the water, at port). Planted storylines for the demo:
+Scenario: Harbor & Hearth Home Goods, a US homewares importer/distributor in
+New Jersey selling to US retailers, sourcing from ~22 factories (mostly Asia,
+plus Mexican nearshore suppliers), ~1,000 SKUs, ~3 years of weekly sales
+history up to --as-of, the current open purchase pipeline (orders placed, in
+production, on the water, at port) and the receivables ledger. All money is
+USD. Planted storylines for the demo:
   - Christmas lines heading for peak-season shortages (late Yiwu containers)
-  - delayed containers on the water
+  - containers on the water delayed by port congestion at Savannah
   - a factory (Ningbo Hengda Plastics) whose on-time rate collapsed recently,
     and which is also critically short of polypropylene
   - polypropylene price spike (+~22% in 3 months), copper steadily rising
   - single-source A items, excess slow movers, discontinued SKUs still on order
   - Sage's static reorder levels that ignore seasonality
+  - a major customer (ValueCorner Retail Group) paying later and later:
+    60-90+ days overdue and on credit hold
 
 Usage:
-    python generate_sc_data.py --db KDAPT_AX2014_DB_v3 --reset
-    python generate_sc_data.py --db KDAPT_AX2014_DB_v3 --reset --skus 1000 --as-of 2026-10-14
+    python generate_sc_data.py --reset
+    python generate_sc_data.py --reset --skus 1000 --as-of 2026-11-14
 
-Safety: refuses any database whose name does not end in "_v3" (override with
---allow-any-db); --reset drops ONLY the `sage` and `kdapt_plan` schemas.
+Connection: DEMO_DB_* settings (docker/.env). Refuses any database other than
+DEMO_DB_NAME; --reset drops ONLY the `sage` and `kdapt_plan` schemas.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
-import io
 import sys
 import time
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import psycopg2
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from inspect_db import DB_CONFIG  # noqa: E402
+from demo_common.db import analyze, generator_transaction, load_tables  # noqa: E402
+from demo_common.timeseries import monday, nb_sample, round_up, season_curve  # noqa: E402
 from catalog import (  # noqa: E402
-    BASE_PRODUCTS, CUSTOMERS, FACTORIES, PLANNING_PARAMETERS, PORTS_OF_DISCHARGE,
-    PRODUCT_GROUPS, RAW_MATERIALS, VARIANTS, VESSELS, WAREHOUSES,
+    BASE_PRODUCTS, CONGESTED_PORT, CUSTOMERS, EXPORT_COUNTRY, FACTORIES, PLANNING_PARAMETERS,
+    PORTS_OF_DISCHARGE, PRODUCT_GROUPS, RAW_MATERIALS, ROAD_BORDER_CROSSING, SLOW_PAYER, VARIANTS,
+    VESSELS, WAREHOUSES,
 )
+
+SCHEMAS = ["sage", "kdapt_plan"]
 
 SEED = 20261014
 HISTORY_START = dt.date(2023, 10, 2)  # a Monday
@@ -54,7 +61,7 @@ FUTURE_WEEKS = 26
 # ─────────────────────────────────────────────────────────────────────────────
 DDL = """
 CREATE SCHEMA sage;
-COMMENT ON SCHEMA sage IS 'Synthetic Sage 200-style ERP data for the KDAPT supply-chain demo (fictional company).';
+COMMENT ON SCHEMA sage IS 'Synthetic Sage-style ERP data for Harbor & Hearth Home Goods, a fictional US homewares importer (KDAPT demo). Money in USD.';
 
 CREATE TABLE sage.product_group (
     product_group_id     integer PRIMARY KEY,
@@ -73,12 +80,12 @@ CREATE TABLE sage.raw_material (
     code                    varchar(10) NOT NULL UNIQUE,
     name                    varchar(60) NOT NULL,
     unit                    varchar(10) NOT NULL,
-    base_price_gbp_per_kg   numeric(10,3) NOT NULL
+    base_price_usd_per_kg   numeric(10,3) NOT NULL
 );
 CREATE TABLE sage.raw_material_price (
     material_id        integer NOT NULL REFERENCES sage.raw_material(material_id),
     price_month        date NOT NULL,
-    price_gbp_per_kg   numeric(10,3) NOT NULL,
+    price_usd_per_kg   numeric(10,3) NOT NULL,
     price_index        numeric(8,2) NOT NULL,
     PRIMARY KEY (material_id, price_month)
 );
@@ -112,8 +119,11 @@ CREATE TABLE sage.sl_customer_account (
     customer_account_number   varchar(10) NOT NULL UNIQUE,
     customer_name             varchar(80) NOT NULL,
     channel                   varchar(30) NOT NULL,
+    state_province            varchar(2) NOT NULL,
     country                   varchar(40) NOT NULL,
-    credit_limit_gbp          numeric(12,2) NOT NULL
+    payment_terms_days        integer NOT NULL,
+    credit_limit_usd          numeric(12,2) NOT NULL,
+    account_on_hold           boolean NOT NULL
 );
 CREATE TABLE sage.stock_item (
     item_id               integer PRIMARY KEY,
@@ -122,8 +132,8 @@ CREATE TABLE sage.stock_item (
     product_group_id      integer NOT NULL REFERENCES sage.product_group(product_group_id),
     unit_of_measure       varchar(10) NOT NULL,
     carton_quantity       integer NOT NULL,
-    standard_cost_gbp     numeric(10,2) NOT NULL,
-    selling_price_gbp     numeric(10,2) NOT NULL,
+    standard_cost_usd     numeric(10,2) NOT NULL,
+    selling_price_usd     numeric(10,2) NOT NULL,
     lifecycle_status      varchar(15) NOT NULL,
     launch_date           date NOT NULL,
     discontinued_date     date,
@@ -141,7 +151,7 @@ CREATE TABLE sage.stock_item_supplier (
     item_id                     integer NOT NULL REFERENCES sage.stock_item(item_id),
     supplier_id                 integer NOT NULL REFERENCES sage.pl_supplier_account(supplier_id),
     supplier_item_code          varchar(30) NOT NULL,
-    unit_price_gbp              numeric(10,2) NOT NULL,
+    unit_price_usd              numeric(10,2) NOT NULL,
     minimum_order_quantity      integer NOT NULL,
     production_lead_time_days   integer NOT NULL,
     transit_days                integer NOT NULL,
@@ -175,11 +185,24 @@ CREATE TABLE sage.sop_order_line (
     warehouse_id              integer NOT NULL REFERENCES sage.warehouse(warehouse_id),
     quantity_ordered          integer NOT NULL,
     quantity_despatched       integer NOT NULL,
-    unit_selling_price_gbp    numeric(10,2) NOT NULL,
-    line_total_gbp            numeric(12,2) NOT NULL,
+    unit_selling_price_usd    numeric(10,2) NOT NULL,
+    line_total_usd            numeric(12,2) NOT NULL,
     promised_delivery_date    date NOT NULL,
     despatch_date             date,
     line_status               varchar(20) NOT NULL
+);
+CREATE TABLE sage.sl_transaction (
+    sl_transaction_id         integer PRIMARY KEY,
+    customer_id               integer NOT NULL REFERENCES sage.sl_customer_account(customer_id),
+    transaction_type          varchar(12) NOT NULL,
+    document_no               varchar(12) NOT NULL UNIQUE,
+    sop_order_id              integer REFERENCES sage.sop_order(sop_order_id),
+    transaction_date          date NOT NULL,
+    due_date                  date,
+    amount_usd                numeric(12,2) NOT NULL,
+    outstanding_usd           numeric(12,2) NOT NULL,
+    status                    varchar(12) NOT NULL,
+    paid_date                 date
 );
 CREATE TABLE sage.pop_order (
     pop_order_id     integer PRIMARY KEY,
@@ -214,8 +237,8 @@ CREATE TABLE sage.pop_order_line (
     shipment_id              integer REFERENCES sage.pop_shipment(shipment_id),
     quantity_ordered         integer NOT NULL,
     quantity_received        integer NOT NULL,
-    unit_buying_price_gbp    numeric(10,2) NOT NULL,
-    line_total_gbp           numeric(12,2) NOT NULL,
+    unit_buying_price_usd    numeric(10,2) NOT NULL,
+    line_total_usd           numeric(12,2) NOT NULL,
     promised_ship_date       date NOT NULL,
     promised_arrival_date    date NOT NULL,
     expected_arrival_date    date NOT NULL,
@@ -234,6 +257,7 @@ CREATE INDEX ix_sop_order_date ON sage.sop_order(document_date);
 CREATE INDEX ix_pop_order_line_item ON sage.pop_order_line(item_id);
 CREATE INDEX ix_pop_order_line_status ON sage.pop_order_line(line_status);
 CREATE INDEX ix_pop_receipt_line ON sage.pop_receipt(pop_order_line_id);
+CREATE INDEX ix_sl_transaction_customer ON sage.sl_transaction(customer_id);
 
 CREATE SCHEMA kdapt_plan;
 COMMENT ON SCHEMA kdapt_plan IS 'KDAPT supply-planning outputs (written by run_planning.py).';
@@ -246,10 +270,37 @@ CREATE TABLE kdapt_plan.planning_parameter (
 );
 """
 
+# Table/column comments become model/column descriptions in wren-ui (the AI
+# reads them), so they explain business meaning, units and status values.
+COMMENTS = """
+COMMENT ON TABLE sage.product_group IS 'Product groups (categories) such as Kitchenware or Christmas & Holiday, with their seasonality profile.';
+COMMENT ON TABLE sage.warehouse IS 'Distribution centers that hold stock (East Coast NJ, West Coast CA).';
+COMMENT ON TABLE sage.raw_material IS 'Raw materials used in products (polypropylene, copper, steel, ...), with base price per kg.';
+COMMENT ON TABLE sage.raw_material_price IS 'Monthly raw material price per kg (USD) and price index (base 100) - use for material cost trends.';
+COMMENT ON TABLE sage.pl_supplier_account IS 'Purchase ledger: the factories/suppliers we buy from, with lead times, capacity and payment terms.';
+COMMENT ON COLUMN sage.pl_supplier_account.transit_days IS 'Typical days from departure at the port of loading to arrival in the US.';
+COMMENT ON TABLE sage.supplier_material_stock IS 'Raw material stock held at each factory and weeks of cover; stock_status Low/Critical means the factory may not be able to produce.';
+COMMENT ON TABLE sage.sl_customer_account IS 'Sales ledger customer accounts (US retailers plus Canadian/Mexican export accounts), with credit limit, payment terms and credit hold flag.';
+COMMENT ON COLUMN sage.sl_customer_account.account_on_hold IS 'True when the customer is on credit hold (over the credit limit or invoices 60+ days overdue).';
+COMMENT ON TABLE sage.stock_item IS 'Stock items (SKUs) with product group, ABC class, lifecycle status, standard cost and selling price.';
+COMMENT ON TABLE sage.stock_item_material IS 'Bill of raw materials per SKU: kg of each raw material per unit.';
+COMMENT ON TABLE sage.stock_item_supplier IS 'Which factories can supply each SKU, the preferred one, unit buying price, MOQ and lead time.';
+COMMENT ON TABLE sage.warehouse_item IS 'Current stock per SKU per warehouse: quantity on hand (SOH), allocated quantity and the static Sage reorder level.';
+COMMENT ON TABLE sage.sop_order IS 'Sales order headers (customer orders).';
+COMMENT ON TABLE sage.sop_order_line IS 'Sales order lines: quantity ordered/despatched, selling price and line value. line_status Despatched = shipped (history), Open = committed future order.';
+COMMENT ON TABLE sage.sl_transaction IS 'Receivables ledger: customer invoices and payments. Invoices have a due date and outstanding amount; status Open = unpaid, Paid = settled. Payments are negative amounts.';
+COMMENT ON COLUMN sage.sl_transaction.outstanding_usd IS 'Amount still unpaid on an invoice (USD). Overdue = outstanding > 0 and due_date before today.';
+COMMENT ON TABLE sage.pop_order IS 'Purchase order headers placed with factories.';
+COMMENT ON TABLE sage.pop_shipment IS 'Ocean containers / truck shipments carrying purchase order lines: original vs current ETA, delay days and reason, shipment status (At Sea, Arrived Port, Delivered, In Transit).';
+COMMENT ON TABLE sage.pop_order_line IS 'Purchase order lines (stock on order, SOO): quantity ordered/received, buying price, promised and expected arrival dates. line_status Placed/Confirmed/In Production/Shipped/At Port are open; Received is closed.';
+COMMENT ON TABLE sage.pop_receipt IS 'Goods receipts at our warehouses against purchase order lines, including rejected quantity (quality).';
+COMMENT ON TABLE kdapt_plan.planning_parameter IS 'Editable planning settings (service level, cover targets, thresholds, factory score weights). as_of_date_yyyymmdd is the planning date.';
+"""
+
 TABLE_ORDER = [
     "product_group", "warehouse", "raw_material", "raw_material_price", "pl_supplier_account",
     "supplier_material_stock", "sl_customer_account", "stock_item", "stock_item_material",
-    "stock_item_supplier", "warehouse_item", "sop_order", "sop_order_line", "pop_shipment",
+    "stock_item_supplier", "warehouse_item", "sop_order", "sop_order_line", "sl_transaction", "pop_shipment",
     "pop_order", "pop_order_line", "pop_receipt",
 ]
 
@@ -257,46 +308,7 @@ TABLE_ORDER = [
 # ─────────────────────────────────────────────────────────────────────────────
 # Helpers
 # ─────────────────────────────────────────────────────────────────────────────
-def monday(d: dt.date) -> dt.date:
-    return d - dt.timedelta(days=d.weekday())
-
-
-def _raw_season_curve(profile: str, x: np.ndarray) -> np.ndarray:
-    two_pi = 2 * np.pi
-    if profile == "general":
-        return 1 + 0.12 * np.cos(two_pi * (x - 48) / 52)
-    if profile == "general_q4":
-        return 1 + 0.55 * np.exp(-((x - 47) / 4.0) ** 2)
-    if profile == "winter_mild":
-        return 1 + 0.30 * np.cos(two_pi * (x - 2) / 52)
-    if profile == "heating":
-        return np.clip(1 + 0.95 * np.cos(two_pi * (x - 50) / 52), 0.12, None)
-    if profile == "storage":
-        return 1 + 0.45 * np.exp(-((x - 3) / 2.5) ** 2) + 0.30 * np.exp(-((x - 36) / 3.0) ** 2)
-    if profile == "garden":
-        return 0.25 + 1.9 * np.exp(-((x - 23) / 7.0) ** 2)
-    if profile == "christmas":
-        # B2B: retailers buy Christmas stock Sep-early Dec, peaking early Nov.
-        return 0.04 + 7.0 * np.exp(-((x - 45) / 4.2) ** 2)
-    return np.ones_like(x)
-
-
-def season_curve(profile: str, woy: np.ndarray) -> np.ndarray:
-    """Week-of-year multiplier, normalised to mean 1 over a 52-week year."""
-    year = _raw_season_curve(profile, np.arange(1, 53, dtype=float))
-    return _raw_season_curve(profile, woy.astype(float)) / year.mean()
-
-
-def nb_sample(rng: np.random.Generator, mu: np.ndarray, k: float = 6.0) -> np.ndarray:
-    """Negative-binomial (gamma-Poisson) counts with mean mu."""
-    mu = np.maximum(mu, 0)
-    lam = rng.gamma(shape=k, scale=np.where(mu > 0, mu / k, 0))
-    return rng.poisson(lam)
-
-
-def round_up(q: float, multiple: int) -> int:
-    multiple = max(1, int(multiple))
-    return int(np.ceil(max(q, 0) / multiple) * multiple)
+# monday, season_curve, nb_sample, round_up: demo_common.timeseries
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -328,7 +340,7 @@ class Generator:
 
         self.tables["raw_material"] = pd.DataFrame(
             [(i + 1, c, n, u, p) for i, (c, n, u, p, _) in enumerate(RAW_MATERIALS)],
-            columns=["material_id", "code", "name", "unit", "base_price_gbp_per_kg"])
+            columns=["material_id", "code", "name", "unit", "base_price_usd_per_kg"])
         self.material_id = {m[0]: i + 1 for i, m in enumerate(RAW_MATERIALS)}
 
         # monthly price path per material
@@ -348,13 +360,13 @@ class Generator:
                 rows.append((i + 1, m, round(base * v / 100, 3), round(v, 2)))
             self.material_rise_3m[code] = path[-1] / path[-4] - 1 if len(path) >= 4 else 0
         self.tables["raw_material_price"] = pd.DataFrame(
-            rows, columns=["material_id", "price_month", "price_gbp_per_kg", "price_index"])
+            rows, columns=["material_id", "price_month", "price_usd_per_kg", "price_index"])
 
         sup_rows = []
         for i, f in enumerate(FACTORIES):
             acct, name, country, city, port, _groups, prod, transit, _ot, _rej, _pf, cap, _flag = f
             cert = rng.choice(["ISO 9001", "BSCI", "ISO 9001 / BSCI", "SMETA", None], p=[.3, .25, .25, .1, .1])
-            sup_rows.append((i + 1, acct, name, country, city, port, prod, transit, cap, "GBP",
+            sup_rows.append((i + 1, acct, name, country, city, port, prod, transit, cap, "USD",
                              int(rng.choice([30, 45, 60, 90])), cert, True))
         self.tables["pl_supplier_account"] = pd.DataFrame(sup_rows, columns=[
             "supplier_id", "supplier_account_number", "supplier_name", "country", "city", "port_of_loading",
@@ -366,17 +378,18 @@ class Generator:
         self.sup_by_id = {v["id"]: dict(v, acct=k) for k, v in self.sup.items()}
 
         cust_rows = []
-        for i, (name, channel, size) in enumerate(CUSTOMERS):
-            country = {"Export": rng.choice(["Ireland", "Germany", "Netherlands"])}.get(channel, "United Kingdom")
-            if name.startswith("Emerald"):
-                country = "Ireland"
-            elif name.startswith("Nordhaus"):
-                country = "Germany"
-            elif name.startswith("Benelux"):
-                country = "Netherlands"
-            cust_rows.append((i + 1, f"C{1000 + i + 1}", name, channel, country, float(size * 25000)))
+        for i, (name, channel, size, state) in enumerate(CUSTOMERS):
+            country = EXPORT_COUNTRY.get(name, "United States")
+            terms = 30 if channel == "Online Marketplace" else int(rng.choice([30, 45, 60], p=[.5, .3, .2]))
+            # credit limit is re-based on actual trading in build_receivables
+            cust_rows.append((i + 1, f"C{1000 + i + 1}", name, channel, state, country, terms,
+                              float(size * 35000), False))
         self.tables["sl_customer_account"] = pd.DataFrame(cust_rows, columns=[
-            "customer_id", "customer_account_number", "customer_name", "channel", "country", "credit_limit_gbp"])
+            "customer_id", "customer_account_number", "customer_name", "channel", "state_province", "country",
+            "payment_terms_days", "credit_limit_usd", "account_on_hold"])
+        # typical days paid after the due date, per customer (export accounts pay slower)
+        self.cust_pay_late = (np.clip(rng.normal(3, 5, len(CUSTOMERS)), -3, 15)
+                              + np.array([5.0 if c[1] == "Export" else 0.0 for c in CUSTOMERS]))
         w = np.array([c[2] for c in CUSTOMERS], dtype=float)
         self.cust_weight = w / w.sum()
         self.cust_discount = rng.uniform(0.0, 0.12, len(CUSTOMERS))
@@ -515,12 +528,12 @@ class Generator:
                                  self.current_week - dt.timedelta(days=int(rng.integers(30, 400)))))
         self.tables["stock_item"] = pd.DataFrame(item_rows, columns=[
             "item_id", "item_code", "item_name", "product_group_id", "unit_of_measure", "carton_quantity",
-            "standard_cost_gbp", "selling_price_gbp", "lifecycle_status", "launch_date", "discontinued_date",
+            "standard_cost_usd", "selling_price_usd", "lifecycle_status", "launch_date", "discontinued_date",
             "primary_supplier_id", "abc_class"])
         self.carton = self.tables["stock_item"]["carton_quantity"].to_numpy()
         self.tables["stock_item_material"] = pd.DataFrame(mat_rows, columns=["item_id", "material_id", "kg_per_unit"])
         self.tables["stock_item_supplier"] = pd.DataFrame(sup_rows, columns=[
-            "item_supplier_id", "item_id", "supplier_id", "supplier_item_code", "unit_price_gbp",
+            "item_supplier_id", "item_id", "supplier_id", "supplier_item_code", "unit_price_usd",
             "minimum_order_quantity", "production_lead_time_days", "transit_days", "total_lead_time_days",
             "is_preferred", "price_valid_from"])
 
@@ -603,7 +616,69 @@ class Generator:
             "sop_order_id", "document_no", "customer_id", "document_date", "requested_delivery_date", "order_status"])
         self.tables["sop_order_line"] = pd.DataFrame(lines, columns=[
             "sop_order_line_id", "sop_order_id", "item_id", "warehouse_id", "quantity_ordered", "quantity_despatched",
-            "unit_selling_price_gbp", "line_total_gbp", "promised_delivery_date", "despatch_date", "line_status"])
+            "unit_selling_price_usd", "line_total_usd", "promised_delivery_date", "despatch_date", "line_status"])
+
+    # ── receivables (sales ledger) ──────────────────────────────────────────
+    def build_receivables(self):
+        """Invoices for despatched orders and the payments that settled them.
+
+        Each customer pays a typical number of days after the due date; the
+        planted SLOW_PAYER started paying later ~7 months ago and has all but
+        stopped paying for the last ~4 months, leaving 30-120 day overdue buckets.
+        Invoices whose payment date falls after --as-of are still open.
+        Credit limits are set from actual trading (about 1.5x a normal open
+        balance), so only genuinely slow payers exceed them.
+        """
+        rng = self.rng
+        lines = self.tables["sop_order_line"]
+        desp = lines[lines.line_status == "Despatched"]
+        totals = desp.groupby("sop_order_id").agg(amount=("line_total_usd", "sum"),
+                                                  despatched=("despatch_date", "max"))
+        order_cust = self.tables["sop_order"].set_index("sop_order_id")["customer_id"]
+        ca = self.tables["sl_customer_account"]
+        terms = dict(zip(ca.customer_id, ca.payment_terms_days))
+        slow_id = int(ca.loc[ca.customer_name == SLOW_PAYER, "customer_id"].iloc[0])
+        ramp_start = self.as_of - dt.timedelta(days=200)
+
+        rows, tid = [], 0
+        for oid, r in totals.sort_values("despatched").iterrows():
+            c = int(order_cust[oid])
+            inv_date = r.despatched
+            due = inv_date + dt.timedelta(days=int(terms[c]))
+            late = self.cust_pay_late[c - 1] + rng.normal(0, 4)
+            if c == slow_id and inv_date >= ramp_start:
+                # slips over ~3 months, then ~120 days late (effectively unpaid)
+                late += 10 + 110 * min(1.0, (inv_date - ramp_start).days / 90)
+            paid = due + dt.timedelta(days=int(round(max(late, -5))))
+            amount = round(float(r.amount), 2)
+            tid += 1
+            if paid <= self.as_of:
+                rows.append((tid, c, "Invoice", f"SI{300000 + tid}", int(oid), inv_date, due, amount, 0.0,
+                             "Paid", paid))
+                tid += 1
+                rows.append((tid, c, "Payment", f"RC{400000 + tid}", None, paid, None, -amount, 0.0,
+                             "Allocated", None))
+            else:
+                rows.append((tid, c, "Invoice", f"SI{300000 + tid}", int(oid), inv_date, due, amount, amount,
+                             "Open", None))
+        df = pd.DataFrame(rows, columns=[
+            "sl_transaction_id", "customer_id", "transaction_type", "document_no", "sop_order_id",
+            "transaction_date", "due_date", "amount_usd", "outstanding_usd", "status", "paid_date"])
+        df["sop_order_id"] = df["sop_order_id"].astype("Int64")
+        self.tables["sl_transaction"] = df
+
+        # credit limit ~1.5x the open balance a customer paying on terms would carry
+        inv = df[df.transaction_type == "Invoice"]
+        recent = inv[inv.transaction_date >= self.as_of - dt.timedelta(days=182)]
+        monthly = recent.groupby("customer_id").amount_usd.sum() / 6
+        ca["credit_limit_usd"] = [
+            float(max(10000, np.ceil(1.5 * monthly.get(cid, 0) * (t / 30 + 1) / 5000) * 5000))
+            for cid, t in zip(ca.customer_id, ca.payment_terms_days)]
+        open_inv = inv[inv.outstanding_usd > 0]
+        balance = open_inv.groupby("customer_id").outstanding_usd.sum()
+        overdue60 = open_inv[open_inv.due_date < self.as_of - dt.timedelta(days=60)].groupby("customer_id").size()
+        ca["account_on_hold"] = [bool(balance.get(cid, 0) > lim or overdue60.get(cid, 0) > 0)
+                                 for cid, lim in zip(ca.customer_id, ca.credit_limit_usd)]
 
     # ── purchasing: history + open pipeline ─────────────────────────────────
     def on_time_prob(self, acct: str, when: dt.date) -> float:
@@ -655,9 +730,9 @@ class Generator:
                 s = self.sup[acct]
                 shipments.append(dict(
                     shipment_id=sid, container_number=f"KDPU{3100000 + sid * 7:07d}",  # unique per shipment
-                    vessel_name=str(rng.choice(VESSELS)) if s["port"] != "Road freight" else "Road Haulage",
+                    vessel_name=str(rng.choice(VESSELS)) if s["port"] != "Road freight" else "Truck",
                     supplier_id=s["id"], port_of_loading=s["port"],
-                    port_of_discharge=str(rng.choice(PORTS_OF_DISCHARGE)) if s["port"] != "Road freight" else "Road - Dover",
+                    port_of_discharge=str(rng.choice(PORTS_OF_DISCHARGE)) if s["port"] != "Road freight" else ROAD_BORDER_CROSSING,
                     original_etd=etd, original_eta=eta, actual_departure_date=actual_dep, current_eta=cur_eta,
                     actual_arrival_date=actual_arr, shipment_status=status, delay_days=int(delay), delay_reason=reason))
             return ship_key[key]
@@ -798,11 +873,13 @@ class Generator:
                     open_line(i, pref, rng.integers(2, 8), rng.uniform(4, 8))
 
         # planted: two more containers on the water delayed by port congestion
-        on_time_at_sea = [s for s in shipments if s["shipment_status"] == "At Sea" and s["delay_days"] == 0]
+        on_time_at_sea = [s for s in shipments if s["shipment_status"] == "At Sea" and s["delay_days"] == 0
+                          and s["port_of_loading"] != "Road freight"]
         for k in rng.choice(len(on_time_at_sea), size=min(2, len(on_time_at_sea)), replace=False):
             s = on_time_at_sea[int(k)]
             delay = int(rng.integers(9, 16))
-            s["delay_days"], s["delay_reason"] = delay, "Port congestion at Felixstowe"
+            s["delay_days"], s["delay_reason"] = delay, f"Port congestion at {CONGESTED_PORT}"
+            s["port_of_discharge"] = CONGESTED_PORT
             s["current_eta"] = s["original_eta"] + dt.timedelta(days=delay)
             for j, l in enumerate(po_lines):
                 if l[4] == s["shipment_id"]:
@@ -820,7 +897,7 @@ class Generator:
 
         self.tables["pop_shipment"] = pd.DataFrame(shipments)
         line_cols = ["pop_order_line_id", "pop_order_id", "item_id", "warehouse_id", "shipment_id",
-                     "quantity_ordered", "quantity_received", "unit_buying_price_gbp", "line_total_gbp",
+                     "quantity_ordered", "quantity_received", "unit_buying_price_usd", "line_total_usd",
                      "promised_ship_date", "promised_arrival_date", "expected_arrival_date", "line_status"]
         lines_df = pd.DataFrame(po_lines, columns=line_cols)
         lines_df["shipment_id"] = lines_df["shipment_id"].astype("Int64")
@@ -864,7 +941,7 @@ class Generator:
 
     def build(self):
         steps = [self.build_masters, self.build_items, self.build_demand, self.build_item_tables,
-                 self.build_sales, self.build_purchasing, self.build_stock]
+                 self.build_sales, self.build_receivables, self.build_purchasing, self.build_stock]
         for s in steps:
             t0 = time.time()
             s()
@@ -875,61 +952,43 @@ class Generator:
 # ─────────────────────────────────────────────────────────────────────────────
 # Load
 # ─────────────────────────────────────────────────────────────────────────────
-def copy_frame(cur, table: str, df: pd.DataFrame):
-    buf = io.StringIO()
-    df.to_csv(buf, index=False, header=False, na_rep="\\N")
-    buf.seek(0)
-    cols = ", ".join(df.columns)
-    cur.copy_expert(f"COPY sage.{table} ({cols}) FROM STDIN WITH (FORMAT csv, NULL '\\N')", buf)
-
-
-def main() -> int:
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[1])
-    p.add_argument("--db", default="KDAPT_AX2014_DB_v3")
-    p.add_argument("--skus", type=int, default=1000)
-    p.add_argument("--as-of", type=dt.date.fromisoformat, default=dt.date.today())
-    p.add_argument("--reset", action="store_true", help="drop and recreate the sage + kdapt_plan schemas")
-    p.add_argument("--allow-any-db", action="store_true")
-    args = p.parse_args()
-
-    if not args.db.endswith("_v3") and not args.allow_any_db:
-        print(f"Refusing to write to {args.db!r}: target must end in '_v3' (or pass --allow-any-db).")
-        return 1
-
-    print(f"Generating {args.skus} SKUs as of {args.as_of} (seed {SEED}) ...")
-    tables = Generator(args.skus, args.as_of).build()
-    for name in TABLE_ORDER:
-        print(f"    sage.{name:<26} {len(tables[name]):>9,} rows")
-
-    conn = psycopg2.connect(**{**DB_CONFIG, "dbname": args.db})
-    try:
-        cur = conn.cursor()
-        cur.execute("SELECT current_database()")
-        print(f"Connected to {cur.fetchone()[0]} @ {DB_CONFIG['host']}")
-        cur.execute("SELECT count(*) FROM information_schema.schemata WHERE schema_name IN ('sage','kdapt_plan')")
-        if cur.fetchone()[0] and not args.reset:
-            print("Schemas sage/kdapt_plan already exist - rerun with --reset to regenerate.")
-            return 1
-        if args.reset:
-            cur.execute("DROP SCHEMA IF EXISTS kdapt_plan CASCADE; DROP SCHEMA IF EXISTS sage CASCADE;")
+def generate(skus: int, as_of: dt.date, reset: bool) -> dict[str, int]:
+    print(f"Generating {skus} SKUs as of {as_of} (seed {SEED}) ...")
+    tables = Generator(skus, as_of).build()
+    with generator_transaction(SCHEMAS, reset) as cur:
         cur.execute(DDL)
+        cur.execute(COMMENTS)
+        counts = {}
         for name in TABLE_ORDER:
             t0 = time.time()
-            copy_frame(cur, name, tables[name])
-            print(f"  loaded sage.{name:<26} {time.time() - t0:5.1f}s")
+            counts[name] = load_tables(cur, "sage", tables, [name])[name]
+            print(f"  loaded sage.{name:<26} {counts[name]:>9,} rows {time.time() - t0:5.1f}s")
         cur.executemany(
             "INSERT INTO kdapt_plan.planning_parameter (parameter_name, parameter_value, unit, description) "
             "VALUES (%s, %s, %s, %s)", PLANNING_PARAMETERS)
         cur.execute("INSERT INTO kdapt_plan.planning_parameter VALUES ('as_of_date_yyyymmdd', %s, 'date', "
                     "'Planning date the dataset was generated for (YYYYMMDD).', now())",
-                    (int(args.as_of.strftime("%Y%m%d")),))
-        conn.commit()
-        print("Committed.")
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
+                    (int(as_of.strftime("%Y%m%d")),))
+        # kdapt_plan belongs to demo_reader: the Control Tower's planning runs
+        # (supply-planner, connecting with wren-ui's data-source login) drop
+        # and recreate its output tables and update planning_parameter.
+        cur.execute("ALTER SCHEMA kdapt_plan OWNER TO demo_reader; "
+                    "ALTER TABLE kdapt_plan.planning_parameter OWNER TO demo_reader; "
+                    # the planner's output tables have FKs to these masters
+                    "GRANT REFERENCES ON sage.stock_item, sage.pl_supplier_account, sage.pop_shipment "
+                    "TO demo_reader")
+        analyze(cur, ["sage"])
+    print("Committed.")
+    return counts
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    p.add_argument("--skus", type=int, default=1000)
+    p.add_argument("--as-of", type=dt.date.fromisoformat, default=dt.date.today())
+    p.add_argument("--reset", action="store_true", help="drop and recreate the sage + kdapt_plan schemas")
+    args = p.parse_args()
+    generate(args.skus, args.as_of, args.reset)
     return 0
 
 

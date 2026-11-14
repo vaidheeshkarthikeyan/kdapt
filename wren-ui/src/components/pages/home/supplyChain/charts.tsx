@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic';
 import { Skeleton } from 'antd';
 import type { InboundWeek, GroupRow, OutlookRow, SkuDetail } from './api';
-import { Palette, STATUS, gbp, num, weekLabel } from './theme';
+import { Palette, STATUS, usd, num, weekLabel } from './theme';
 
 // ECharts renders client-side only.
 const ReactEcharts = dynamic(() => import('echarts-for-react'), {
@@ -159,11 +159,11 @@ export function outlookOption(p: Palette, rows: OutlookRow[]) {
   };
 }
 
-/** Inbound supply by expected arrival week, stacked by pipeline stage (£). */
+/** Inbound supply by expected arrival week, stacked by pipeline stage ($). */
 export function inboundOption(p: Palette, rows: InboundWeek[]) {
   const weeks = [...new Set(rows.map((r) => r.week_start))].sort();
   const val = (w: string, stage: string) =>
-    rows.find((r) => r.week_start === w && r.stage === stage)?.value_gbp || 0;
+    rows.find((r) => r.week_start === w && r.stage === stage)?.value_usd || 0;
   const bar = (stage: string, color: string, top: boolean) => ({
     name: stage,
     type: 'bar',
@@ -182,10 +182,10 @@ export function inboundOption(p: Palette, rows: InboundWeek[]) {
     tooltip: {
       ...base(p).tooltip,
       axisPointer: { type: 'shadow' },
-      valueFormatter: (v: number) => gbp(v),
+      valueFormatter: (v: number) => usd(v),
     },
     xAxis: weekAxis(p, weeks, true),
-    yAxis: valueAxis(p, (v) => gbp(v, true)),
+    yAxis: valueAxis(p, (v) => usd(v, true)),
     series: [
       bar('In transit', p.pipeline.inTransit, false),
       bar('On order', p.pipeline.onOrder, true),
