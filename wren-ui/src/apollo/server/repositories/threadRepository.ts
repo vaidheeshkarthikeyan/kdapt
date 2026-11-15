@@ -18,6 +18,7 @@ export interface Thread {
   id: number; // ID
   projectId: number; // Reference to project.id
   summary: string; // Thread summary
+  createdByUserId?: number | null; // Owner (null = created before ownership, admin-managed)
 
   // recommend question
   queryId?: string; // Query ID

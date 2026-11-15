@@ -13,7 +13,7 @@ import ApartmentOutlined from '@ant-design/icons/ApartmentOutlined';
 import { RobotSVG } from '@/utils/svgs';
 import { ANSWER_TAB_KEYS } from '@/utils/enum';
 import { canGenerateAnswer } from '@/hooks/useAskPrompt';
-import usePromptThreadStore from './store';
+import usePromptThreadStore, { useThreadAccess } from './store';
 import { RecommendedQuestionsProps } from '@/components/pages/home/promptThread';
 import RecommendedQuestions, {
   getRecommendedQuestionProps,
@@ -246,6 +246,7 @@ export default function AnswerResult(props: Props) {
     onSelectRecommendedQuestion,
     preparation,
   } = usePromptThreadStore();
+  const { canEdit, canModel } = useThreadAccess();
 
   const {
     askingTask,
@@ -450,41 +451,45 @@ export default function AnswerResult(props: Props) {
             ].filter(Boolean)}
           />
           <div className="mt-2 d-flex align-center">
-            <Tooltip
-              overlayInnerStyle={{ width: 'max-content' }}
-              placement="topLeft"
-              title={knowledgeTooltip}
-            >
-              <Button
-                type="link"
-                size="small"
-                className="mr-2"
-                onClick={() =>
-                  onOpenSaveToKnowledgeModal(
-                    {
-                      question:
-                        threadResponse?.askingTask?.rephrasedQuestion ||
-                        question,
-                      sql,
-                    },
-                    { isCreateMode: true },
-                  )
-                }
-                data-guideid="save-to-knowledge"
+            {canModel && (
+              <Tooltip
+                overlayInnerStyle={{ width: 'max-content' }}
+                placement="topLeft"
+                title={knowledgeTooltip}
               >
-                <div className="d-flex align-center">
-                  <RobotSVG className="mr-2" />
-                  Save to knowledge
-                </div>
-              </Button>
-            </Tooltip>
-            <ViewBlock
-              view={view}
-              onClick={() => onOpenSaveAsViewModal({ sql, responseId: id })}
-            />
+                <Button
+                  type="link"
+                  size="small"
+                  className="mr-2"
+                  onClick={() =>
+                    onOpenSaveToKnowledgeModal(
+                      {
+                        question:
+                          threadResponse?.askingTask?.rephrasedQuestion ||
+                          question,
+                        sql,
+                      },
+                      { isCreateMode: true },
+                    )
+                  }
+                  data-guideid="save-to-knowledge"
+                >
+                  <div className="d-flex align-center">
+                    <RobotSVG className="mr-2" />
+                    Save to knowledge
+                  </div>
+                </Button>
+              </Tooltip>
+            )}
+            {(canModel || !!view) && (
+              <ViewBlock
+                view={view}
+                onClick={() => onOpenSaveAsViewModal({ sql, responseId: id })}
+              />
+            )}
           </div>
           {renderRecommendedQuestions(
-            isLastThreadResponse,
+            isLastThreadResponse && canEdit,
             recommendedQuestionProps,
             onSelectRecommendedQuestion,
           )}

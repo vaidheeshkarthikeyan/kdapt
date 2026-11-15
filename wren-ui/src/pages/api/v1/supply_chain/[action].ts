@@ -1,4 +1,6 @@
 import { withAuth } from '@server/utils/requestAuth';
+import { getConfig } from '@server/config';
+import { Permission, getRequestScope } from '@server/utils/requestScope';
 import axios from 'axios';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { components } from '@/common';
@@ -17,13 +19,22 @@ const { projectService } = components;
 const PLANNER =
   process.env.SUPPLY_PLANNER_ENDPOINT || 'http://supply-planner:8200';
 
-// action -> planner path (+ request timeout; a planning run takes ~30 s)
-const ACTIONS: Record<string, { path: string; timeout: number }> = {
-  dashboard: { path: '/v1/dashboard', timeout: 120_000 },
-  sku: { path: '/v1/sku', timeout: 60_000 },
-  parameters: { path: '/v1/parameters', timeout: 30_000 },
-  'parameters-update': { path: '/v1/parameters/update', timeout: 30_000 },
-  run: { path: '/v1/run', timeout: 300_000 },
+// action -> planner path (+ request timeout; a planning run takes ~30 s).
+// Reading the Control Tower needs 'view'; changing parameters or re-running
+// the plan needs 'analyze'.
+const ACTIONS: Record<
+  string,
+  { path: string; timeout: number; permission: Permission }
+> = {
+  dashboard: { path: '/v1/dashboard', timeout: 120_000, permission: 'view' },
+  sku: { path: '/v1/sku', timeout: 60_000, permission: 'view' },
+  parameters: { path: '/v1/parameters', timeout: 30_000, permission: 'view' },
+  'parameters-update': {
+    path: '/v1/parameters/update',
+    timeout: 30_000,
+    permission: 'analyze',
+  },
+  run: { path: '/v1/run', timeout: 300_000, permission: 'analyze' },
 };
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -33,6 +44,14 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   const action = ACTIONS[req.query.action as string];
   if (!action) {
     return res.status(404).json({ error: 'Unknown supply-chain action' });
+  }
+  if (
+    getConfig().authRequired &&
+    !getRequestScope()?.permissions.has(action.permission)
+  ) {
+    return res.status(403).json({
+      error: `This action requires '${action.permission}' permission`,
+    });
   }
   try {
     const header = req.headers['x-model-set-id'] as string | undefined;
@@ -64,4 +83,4 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   }
 }
 
-export default withAuth(handler, { permission: 'analyze' });
+export default withAuth(handler, { permission: 'view' });

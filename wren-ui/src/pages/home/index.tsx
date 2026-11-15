@@ -7,6 +7,7 @@ import SiderLayout from '@/components/layouts/SiderLayout';
 import Prompt from '@/components/pages/home/prompt';
 import DemoPrompt from '@/components/pages/home/prompt/DemoPrompt';
 import useHomeSidebar from '@/hooks/useHomeSidebar';
+import { useAccess } from '@/contexts/ModelSetContext';
 import useAskPrompt from '@/hooks/useAskPrompt';
 import useRecommendedQuestionsInstruction from '@/hooks/useRecommendedQuestionsInstruction';
 import RecommendedQuestionsPrompt from '@/components/pages/home/prompt/RecommendedQuestionsPrompt';
@@ -95,6 +96,9 @@ export default function Home() {
   const router = useRouter();
   const homeSidebar = useHomeSidebar();
   const askPrompt = useAskPrompt();
+  const { can, accessLoaded } = useAccess();
+  // Signed in, but no role on this ModelSet (e.g. a new SSO account).
+  const noAccess = accessLoaded && !can('view');
 
   const { data: suggestedQuestionsData } = useSuggestedQuestionsQuery({
     fetchPolicy: 'cache-and-network',
@@ -135,6 +139,26 @@ export default function Home() {
     }
   };
 
+  if (noAccess) {
+    return (
+      <SiderLayout loading={false} sidebar={homeSidebar}>
+        <div
+          className="d-flex flex-column align-center justify-center"
+          style={{ height: '100%', minHeight: 400 }}
+        >
+          <Logo size={48} />
+          <Typography.Title level={4} className="mt-4">
+            No access to this model yet
+          </Typography.Title>
+          <Typography.Text type="secondary">
+            Ask an administrator to give you a role on it, or switch to another
+            model.
+          </Typography.Text>
+        </div>
+      </SiderLayout>
+    );
+  }
+
   return (
     <SiderLayout loading={false} sidebar={homeSidebar}>
       {isSampleDataset && (
@@ -150,11 +174,13 @@ export default function Home() {
           loading={threadCreating}
         />
       )}
-      <Prompt
-        ref={$prompt}
-        {...askPrompt}
-        onCreateResponse={onCreateResponse}
-      />
+      {can('ask') && (
+        <Prompt
+          ref={$prompt}
+          {...askPrompt}
+          onCreateResponse={onCreateResponse}
+        />
+      )}
     </SiderLayout>
   );
 }

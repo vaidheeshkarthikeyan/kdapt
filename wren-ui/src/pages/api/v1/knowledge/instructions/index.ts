@@ -204,4 +204,4 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   }
 }
 
-export default withAuth(handler, { permission: 'analyze' });
+export default withAuth(handler, { permission: 'model' });

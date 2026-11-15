@@ -4,10 +4,27 @@ import { getConfig } from '@server/config';
 import * as Errors from '@server/utils/error';
 
 export type Permission =
-  | 'view'
-  | 'analyze' // create/edit threads, dashboards, reports
-  | 'model' // edit Tables, relationships, MDL
-  | 'admin'; // manage users, roles, model sets
+  | 'view' // browse threads, answers, dashboards and reports
+  | 'ask' // ask questions and explore answers (charts, drill-down, forecasts)
+  | 'analyze' // save and share: dashboards, reports, templates, edit SQL
+  | 'model' // edit Tables, relationships, MDL, knowledge
+  | 'admin'; // manage users, roles, model sets, data sources
+
+export const ALL_PERMISSIONS: Permission[] = [
+  'view',
+  'ask',
+  'analyze',
+  'model',
+  'admin',
+];
+
+// Each role includes everything below it.
+const ROLE_PERMISSIONS: Record<string, Permission[]> = {
+  ADMIN: ALL_PERMISSIONS,
+  MODELER: ['view', 'ask', 'analyze', 'model'],
+  ANALYST: ['view', 'ask', 'analyze'],
+  EXPLORER: ['view', 'ask'],
+};
 
 export interface RequestScope {
   // Active user, or null in anonymous mode (AUTH_REQUIRED=false).
@@ -43,44 +60,14 @@ export const buildPermissions = (
   isAdmin: boolean,
   roleName: string | null,
 ): Set<Permission> => {
-  const perms = new Set<Permission>();
-  if (isAdmin) {
-    perms.add('view');
-    perms.add('analyze');
-    perms.add('model');
-    perms.add('admin');
-    return perms;
-  }
-  switch (roleName) {
-    case 'ADMIN':
-      perms.add('view');
-      perms.add('analyze');
-      perms.add('model');
-      perms.add('admin');
-      break;
-    case 'MODELER':
-      perms.add('view');
-      perms.add('analyze');
-      perms.add('model');
-      break;
-    case 'ANALYST':
-      perms.add('view');
-      perms.add('analyze');
-      break;
-    case 'EXPLORER':
-      perms.add('view');
-      break;
-    default:
-      // No role on this ModelSet. With AUTH_REQUIRED=true that means no
-      // access at all; in anonymous (legacy single-user) mode grant
-      // everything so existing installs continue to work unchanged.
-      if (getConfig().authRequired) break;
-      perms.add('view');
-      perms.add('analyze');
-      perms.add('model');
-      perms.add('admin');
-  }
-  return perms;
+  if (isAdmin) return new Set(ALL_PERMISSIONS);
+  const rolePerms = roleName ? ROLE_PERMISSIONS[roleName] : undefined;
+  if (rolePerms) return new Set(rolePerms);
+  // No role on this ModelSet. With AUTH_REQUIRED=true that means no access
+  // at all; in anonymous (legacy single-user) mode grant everything so
+  // existing installs continue to work unchanged.
+  if (getConfig().authRequired) return new Set();
+  return new Set(ALL_PERMISSIONS);
 };
 
 export const requireScope = (): RequestScope => {

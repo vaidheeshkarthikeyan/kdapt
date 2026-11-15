@@ -25,6 +25,8 @@ export default function useHomeSidebar() {
       threads {
         id
         summary
+        canManage
+        canEdit
         settings {
           pinned
           archived
@@ -64,6 +66,8 @@ export default function useHomeSidebar() {
         id: t.id.toString(),
         name: t.summary,
         group,
+        canManage: t.canManage ?? true,
+        canEdit: t.canEdit ?? true,
       };
     });
     return items;

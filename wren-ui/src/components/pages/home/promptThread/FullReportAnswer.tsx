@@ -14,14 +14,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
-import {
-  Alert,
-  Button,
-  InputNumber,
-  Skeleton,
-  Space,
-  Typography,
-} from 'antd';
+import { Alert, Button, InputNumber, Skeleton, Space, Typography } from 'antd';
 import SaveOutlined from '@ant-design/icons/SaveOutlined';
 import { Path } from '@/utils/enum';
 import { Props as AnswerResultProps } from '@/components/pages/home/promptThread/AnswerResult';
@@ -29,7 +22,9 @@ import {
   useCountRecordsMutation,
   useFullRecordsMutation,
 } from '@/apollo/client/graphql/home.generated';
-import usePromptThreadStore from '@/components/pages/home/promptThread/store';
+import usePromptThreadStore, {
+  useThreadAccess,
+} from '@/components/pages/home/promptThread/store';
 import ElapsedStatus from '@/components/report/ElapsedStatus';
 import FullReportRenderer from '@/components/report/full/FullReportRenderer';
 import GroupByPicker from '@/components/report/full/GroupByPicker';
@@ -176,6 +171,7 @@ export default function FullReportAnswer({
   // Save-to-Full-Reports modal state.
   const router = useRouter();
   const [saveModalOpen, setSaveModalOpen] = useState(false);
+  const { canAnalyze } = useThreadAccess();
   const fullReportsPageEnabled =
     process.env.NEXT_PUBLIC_FULL_REPORTS_PAGE_ENABLED === 'true';
   useEffect(() => {
@@ -320,7 +316,7 @@ export default function FullReportAnswer({
           />
         </Space>
         <Space size="small">
-          {fullReportsPageEnabled && (
+          {fullReportsPageEnabled && canAnalyze && (
             <Button
               icon={<SaveOutlined />}
               size="small"

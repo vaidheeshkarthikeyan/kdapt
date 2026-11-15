@@ -14,6 +14,17 @@ import ModelsSettings from './ModelsSettings';
 import SavedModelsSettings from './SavedModelsSettings';
 import UsersAndRolesSettings from './UsersAndRolesSettings';
 import { getSettingMenu } from './utils';
+import { AccessPermission, useAccess } from '@/contexts/ModelSetContext';
+
+// Panels shown only to users holding this permission on the active ModelSet.
+const MENU_PERMISSIONS: Partial<Record<SETTINGS, AccessPermission>> = {
+  [SETTINGS.DATA_SOURCE]: 'admin',
+  [SETTINGS.MODELS]: 'admin',
+  [SETTINGS.USERS_AND_ROLES]: 'admin',
+  [SETTINGS.SAVED_MODELS]: 'model',
+  [SETTINGS.PROJECT]: 'model',
+  [SETTINGS.REPORT_TEMPLATES]: 'analyze',
+};
 
 // Dynamic import prevents ReportTemplatesSettings (and its report/builder deps)
 // from being evaluated during SSR or bundled into the settings-modal entry chunk.
@@ -110,12 +121,23 @@ const MenuIterator = makeIterable(MenuTemplate);
 
 export default function Settings(props: Props) {
   const { onClose, visible } = props;
-  const [menu, setMenu] = useState<SETTINGS>(SETTINGS.DATA_SOURCE);
+  const { can } = useAccess();
+  const menuList = Object.keys(SETTINGS)
+    .map((key) => ({ key, value: SETTINGS[key] as SETTINGS }))
+    .filter(({ value }) => {
+      const needed = MENU_PERMISSIONS[value];
+      return !needed || can(needed);
+    });
+  const [menu, setMenu] = useState<SETTINGS>(
+    menuList[0]?.value ?? SETTINGS.APPEARANCE,
+  );
+  // Role can change while the modal is mounted (ModelSet switch).
+  useEffect(() => {
+    if (!menuList.some((m) => m.value === menu)) {
+      setMenu(menuList[0]?.value ?? SETTINGS.APPEARANCE);
+    }
+  }, [menuList.map((m) => m.value).join(), menu]);
   const current = getSettingMenu(menu);
-  const menuList = Object.keys(SETTINGS).map((key) => ({
-    key,
-    value: SETTINGS[key],
-  }));
   const [fetchSettings, { data, refetch }] = useGetSettingsLazyQuery({
     fetchPolicy: 'cache-and-network',
   });

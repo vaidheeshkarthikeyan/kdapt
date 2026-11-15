@@ -8,7 +8,7 @@ import styled from 'styled-components';
 import { BinocularsIcon } from '@/utils/icons';
 import { nextTick } from '@/utils/time';
 import { MORE_ACTION } from '@/utils/enum';
-import usePromptThreadStore from './store';
+import usePromptThreadStore, { useThreadAccess } from './store';
 import useDropdown from '@/hooks/useDropdown';
 import useTextBasedAnswerStreamTask from '@/hooks/useTextBasedAnswerStreamTask';
 import {
@@ -177,7 +177,8 @@ export default function TextBasedAnswer(props: TextBasedAnswerProps) {
     }
   };
 
-  const adjustAnswerDropdown = (
+  const { canEdit, canAnalyze } = useThreadAccess();
+  const adjustAnswerDropdown = canEdit && canAnalyze && (
     <AdjustAnswerDropdown
       onMoreClick={onMoreClick}
       data={adjustAnswerDropdownData}

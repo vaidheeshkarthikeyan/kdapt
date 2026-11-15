@@ -10,7 +10,9 @@ import {
 } from 'react';
 import { isEmpty } from 'lodash';
 import { message } from 'antd';
-import { gql, useMutation } from '@apollo/client';
+import styled from 'styled-components';
+import { gql, useMutation, useQuery } from '@apollo/client';
+import { useAccess } from '@/contexts/ModelSetContext';
 import { Path } from '@/utils/enum';
 import useHomeSidebar from '@/hooks/useHomeSidebar';
 import SiderLayout from '@/components/layouts/SiderLayout';
@@ -80,6 +82,23 @@ const ADJUST_THREAD_RESPONSE_NEW_CHART = gql`
   }
 `;
 
+// Shown instead of the follow-up box on someone else's thread.
+const ReadOnlyThreadNote = styled.div`
+  position: fixed;
+  width: 680px;
+  left: 50%;
+  margin-left: calc(-340px + 133px);
+  bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--gray-5);
+  background: var(--gray-2);
+  color: var(--gray-8);
+  font-size: 13px;
+  text-align: center;
+  z-index: 999;
+`;
+
 const getThreadResponseIsFinished = (threadResponse: ThreadResponse) => {
   const {
     answerDetail,
@@ -127,8 +146,7 @@ const getThreadResponseIsFinished = (threadResponse: ThreadResponse) => {
 
   if (drillDownDetail?.queryId) {
     const s = (drillDownDetail?.status || '').toUpperCase();
-    isDrillDownFinished =
-      s === 'FINISHED' || s === 'FAILED' || s === 'STOPPED';
+    isDrillDownFinished = s === 'FINISHED' || s === 'FAILED' || s === 'STOPPED';
   }
 
   // if equal false, it means it has task & the task is not finished
@@ -176,6 +194,27 @@ export default function HomeThread() {
     onError: (error) => console.error(error),
     onCompleted: () => message.success('Successfully created view.'),
   });
+
+  // Thread ownership flags (kept out of the generated THREAD document).
+  const threadAccessQuery = useQuery(
+    gql`
+      query ThreadAccess($threadId: Int!) {
+        thread(threadId: $threadId) {
+          id
+          canEdit
+          canManage
+        }
+      }
+    `,
+    {
+      variables: { threadId },
+      skip: threadId === null,
+      fetchPolicy: 'cache-and-network',
+    },
+  );
+  const { can } = useAccess();
+  const threadCanEdit =
+    (threadAccessQuery.data?.thread?.canEdit as boolean | undefined) ?? true;
 
   const { data, updateQuery: updateThreadQuery } = useThreadQuery({
     variables: { threadId },
@@ -395,8 +434,7 @@ export default function HomeThread() {
           (unfinishedThreadResponse as any)?.drillDownDetail?.queryId &&
             !['FINISHED', 'FAILED', 'STOPPED'].includes(
               (
-                (unfinishedThreadResponse as any)?.drillDownDetail?.status ||
-                ''
+                (unfinishedThreadResponse as any)?.drillDownDetail?.status || ''
               ).toUpperCase(),
             ),
         );
@@ -482,6 +520,11 @@ export default function HomeThread() {
 
   const providerValue = {
     data: thread,
+    access: {
+      canEdit: threadCanEdit,
+      canAnalyze: can('analyze'),
+      canModel: can('model'),
+    },
     recommendedQuestions,
     showRecommendedQuestions,
     preparation: {
@@ -515,11 +558,21 @@ export default function HomeThread() {
       </PromptThreadProvider>
 
       <div className="py-12" />
-      <Prompt
-        ref={$prompt}
-        {...askPrompt}
-        onCreateResponse={onCreateResponse}
-      />
+      {threadCanEdit ? (
+        <Prompt
+          ref={$prompt}
+          {...askPrompt}
+          onCreateResponse={onCreateResponse}
+        />
+      ) : (
+        <ReadOnlyThreadNote>
+          You can explore these answers, but only the person who started this
+          thread can add questions to it.{' '}
+          {can('ask') && (
+            <a onClick={() => router.push(Path.Home)}>Start your own thread</a>
+          )}
+        </ReadOnlyThreadNote>
+      )}
       <SaveAsViewModal
         {...saveAsViewModal.state}
         loading={creating}

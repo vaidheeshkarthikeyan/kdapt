@@ -9,8 +9,17 @@ import {
 } from '@/apollo/client/graphql/__types__';
 import { SelectQuestionProps } from '@/components/pages/home/RecommendedQuestions';
 
+// What the signed-in user may do in this thread (role + thread ownership).
+// The server enforces the same rules; these only hide unusable controls.
+export type ThreadAccessFlags = {
+  canEdit: boolean; // follow-ups, adjust answers/charts (owner or analyst+)
+  canAnalyze: boolean; // pin to dashboard, save reports, edit SQL
+  canModel: boolean; // save to knowledge, save as view
+};
+
 export type IPromptThreadStore = {
   data: DetailedThread;
+  access?: ThreadAccessFlags;
   recommendedQuestions: RecommendedQuestionsTask;
   showRecommendedQuestions: boolean;
   preparation: {
@@ -73,6 +82,18 @@ export const PromptThreadProvider = (props: {
     </PromptThreadContext.Provider>
   );
 };
+
+/** Access flags for the current thread; everything allowed if not provided. */
+export function useThreadAccess(): ThreadAccessFlags {
+  const store = useStoreContext().useStore(STORE.PROMPT_THREAD) as
+    | IPromptThreadStore
+    | undefined;
+  return {
+    canEdit: store?.access?.canEdit ?? true,
+    canAnalyze: store?.access?.canAnalyze ?? true,
+    canModel: store?.access?.canModel ?? true,
+  };
+}
 
 // Use store
 export default function usePromptThreadStore() {

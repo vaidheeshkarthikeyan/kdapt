@@ -20,7 +20,7 @@ import {
 } from '@/components/chart/handler';
 import { useCreateDashboardItemMutation } from '@/apollo/client/graphql/dashboard.generated';
 import { DashboardItemType } from '@/apollo/server/repositories';
-import usePromptThreadStore from './store';
+import usePromptThreadStore, { useThreadAccess } from './store';
 
 const Chart = dynamic(() => import('@/components/chart'), {
   ssr: false,
@@ -79,6 +79,7 @@ const getDynamicProperties = (chartType: ChartType) => {
 
 export default function ChartAnswer(props: AnswerResultProps) {
   const { onGenerateChartAnswer, onAdjustChartAnswer } = usePromptThreadStore();
+  const { canEdit, canAnalyze } = useThreadAccess();
   const { threadResponse } = props;
   const [regenerating, setRegenerating] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
@@ -284,9 +285,9 @@ export default function ChartAnswer(props: AnswerResultProps) {
               width={700}
               spec={chartSpec}
               values={dataValues}
-              onEdit={onEdit}
+              onEdit={canEdit ? onEdit : undefined}
               onReload={onReload}
-              onPin={onPin}
+              onPin={canAnalyze ? onPin : undefined}
             />
           </ChartWrapper>
         ) : (

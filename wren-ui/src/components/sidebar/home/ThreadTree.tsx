@@ -41,6 +41,10 @@ export interface ThreadData {
   id: string;
   name: string;
   group?: 'PINNED' | 'SCHEDULED' | 'DEFAULT' | 'ARCHIVED';
+  // Rename / delete (owner or admin)
+  canManage?: boolean;
+  // Thread settings, refresh cache (owner or analyst+)
+  canEdit?: boolean;
 }
 
 interface Props {
@@ -93,6 +97,8 @@ export default function ThreadTree(props: Props) {
             <TreeTitle
               id={nodeKey}
               title={thread.name}
+              canManage={thread.canManage ?? true}
+              canEdit={thread.canEdit ?? true}
               onRename={onRename}
               onDelete={onDeleteThread}
               onRefresh={onRefresh}

@@ -7,6 +7,7 @@ import LogoBar from '@/components/LogoBar';
 import { Path } from '@/utils/enum';
 import Deploy from '@/components/deploy/Deploy';
 import UserMenu from '@/components/auth/UserMenu';
+import { AccessPermission, useAccess } from '@/contexts/ModelSetContext';
 import { useGetSettingsQuery } from '@/apollo/client/graphql/settings.generated';
 
 const { Header } = Layout;
@@ -86,7 +87,14 @@ const DataSourceChip = styled.span`
   }
 `;
 
-type NavItem = { key: string; label: string; match: string; href: string };
+type NavItem = {
+  key: string;
+  label: string;
+  match: string;
+  href: string;
+  // Shown only to users holding this permission on the active ModelSet.
+  permission?: AccessPermission;
+};
 
 const NAV_ITEMS: NavItem[] = [
   { key: 'home', label: 'Home', match: Path.Home, href: Path.Home },
@@ -95,12 +103,14 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Modeling',
     match: Path.Modeling,
     href: Path.Modeling,
+    permission: 'model',
   },
   {
     key: 'knowledge',
     label: 'Knowledge',
     match: Path.Knowledge,
     href: Path.KnowledgeQuestionSQLPairs,
+    permission: 'model',
   },
 ];
 
@@ -109,6 +119,10 @@ export default function HeaderBar() {
   const { pathname } = router;
   const showNav = !pathname.startsWith(Path.Onboarding);
   const isModeling = pathname.startsWith(Path.Modeling);
+  const { can } = useAccess();
+  const navItems = NAV_ITEMS.filter(
+    (item) => !item.permission || can(item.permission),
+  );
   const { data } = useGetSettingsQuery();
   const displayName = (data?.settings?.dataSource?.properties as any)
     ?.displayName as string | undefined;
@@ -121,7 +135,7 @@ export default function HeaderBar() {
   });
 
   const activeKey =
-    NAV_ITEMS.find((item) => pathname.startsWith(item.match))?.key ?? null;
+    navItems.find((item) => pathname.startsWith(item.match))?.key ?? null;
 
   useLayoutEffect(() => {
     if (!showNav || !activeKey || !navRef.current) {
@@ -146,7 +160,7 @@ export default function HeaderBar() {
           <LogoBar />
           {showNav && (
             <NavWrapper ref={navRef}>
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <NavLink
                   key={item.key}
                   ref={(el) => {
@@ -163,7 +177,7 @@ export default function HeaderBar() {
           )}
         </Space>
         <Space size={[16, 0]}>
-          {isModeling && <Deploy />}
+          {isModeling && can('model') && <Deploy />}
           {!!displayName && (
             <DataSourceChip title={displayName}>
               <DatabaseOutlined />

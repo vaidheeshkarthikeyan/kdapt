@@ -16,6 +16,7 @@
 // untyped `useMutation` from @apollo/client paired with the gql
 // documents from `apollo/client/graphql/drillDown`.
 
+import { useThreadAccess } from '@/components/pages/home/promptThread/store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/router';
@@ -147,7 +148,9 @@ export default function DrillDownAnswer({ threadResponse }: AnswerResultProps) {
     (async () => {
       if (!drillDownDetail && !generationStarted) {
         setGenerationStarted(true);
-        await generateDrillDown({ variables: { responseId: threadResponse.id } });
+        await generateDrillDown({
+          variables: { responseId: threadResponse.id },
+        });
         if (cancelled) return;
       }
       if (recordsRequestedRef.current !== threadResponse.id) {
@@ -165,10 +168,15 @@ export default function DrillDownAnswer({ threadResponse }: AnswerResultProps) {
   const recordsPayload = fullRecordsResult.data?.fullRecords;
   const { columns, rows } = useMemo(() => {
     if (!recordsPayload)
-      return { columns: [] as Array<{ name: string; type?: string }>, rows: [] as any[][] };
+      return {
+        columns: [] as Array<{ name: string; type?: string }>,
+        rows: [] as any[][],
+      };
     const rawCols = (recordsPayload as any).columns || [];
     const cols = rawCols.map((c: any) =>
-      typeof c === 'string' ? { name: c, type: '' } : { name: c.name, type: c.type || '' },
+      typeof c === 'string'
+        ? { name: c, type: '' }
+        : { name: c.name, type: c.type || '' },
     );
     const rs: any[][] = (recordsPayload as any).data || [];
     return { columns: cols, rows: rs };
@@ -176,7 +184,12 @@ export default function DrillDownAnswer({ threadResponse }: AnswerResultProps) {
 
   // ── Handlers wired into DrillDownView ───────────────────────────────
 
-  const handleAdjust = (hint: string, priorPivotConfig: DrillDownPivotConfig) => {
+  const { canEdit, canAnalyze } = useThreadAccess();
+
+  const handleAdjust = (
+    hint: string,
+    priorPivotConfig: DrillDownPivotConfig,
+  ) => {
     adjustDrillDown({
       variables: {
         responseId: threadResponse.id,
@@ -189,6 +202,8 @@ export default function DrillDownAnswer({ threadResponse }: AnswerResultProps) {
     pivotConfig: DrillDownPivotConfig,
     drillStack: DrillStackEntry[],
   ) => {
+    // Someone else's thread: explore locally, don't overwrite their layout.
+    if (!canEdit) return;
     updateDrillDownConfig({
       variables: {
         responseId: threadResponse.id,
@@ -276,11 +291,13 @@ export default function DrillDownAnswer({ threadResponse }: AnswerResultProps) {
         columns={columns}
         rows={rows}
         refineLoading={adjustDrillDownResult.loading}
-        onAdjust={handleAdjust}
+        onAdjust={canEdit ? handleAdjust : undefined}
         onUpdateConfig={handleUpdateConfig}
         onExportCsv={handleExportCsv}
         onSaveAs={
-          drillDownsPageEnabled ? () => setSaveModalOpen(true) : undefined
+          drillDownsPageEnabled && canAnalyze
+            ? () => setSaveModalOpen(true)
+            : undefined
         }
       />
 

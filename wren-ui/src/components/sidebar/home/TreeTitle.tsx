@@ -29,10 +29,12 @@ interface TreeTitleProps {
   onRename?: (id: string, newName: string) => void;
   onRefresh?: (id: string) => void;
   onOpenThreadSettings?: (id: string) => void;
+  canManage?: boolean;
+  canEdit?: boolean;
 }
 
 export default function TreeTitle(props: TreeTitleProps) {
-  const { id, onDelete, onRename } = props;
+  const { id, onDelete, onRename, canManage = true, canEdit = true } = props;
   const [title, setTitle] = useState(props.title);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -51,8 +53,11 @@ export default function TreeTitle(props: TreeTitleProps) {
     onDelete && onDelete(id);
   };
 
-  const menuItems: MenuProps['items'] = [
+  const allMenuItems: (NonNullable<MenuProps['items']>[number] & {
+    allowed: boolean;
+  })[] = [
     {
+      allowed: canManage,
       label: (
         <>
           <EditOutlined className="mr-2" />
@@ -66,6 +71,7 @@ export default function TreeTitle(props: TreeTitleProps) {
       },
     },
     {
+      allowed: canEdit,
       label: <>Refresh cache</>,
       key: MENU_ITEM_KEYS.REFRESH,
       onClick: ({ domEvent }) => {
@@ -74,6 +80,7 @@ export default function TreeTitle(props: TreeTitleProps) {
       },
     },
     {
+      allowed: canEdit,
       label: (
         <>
           <SettingOutlined className="mr-2" />
@@ -87,6 +94,7 @@ export default function TreeTitle(props: TreeTitleProps) {
       },
     },
     {
+      allowed: canManage,
       label: <DeleteThreadModal onConfirm={() => onDeleteData(id)} />,
       key: MENU_ITEM_KEYS.DELETE,
       onClick: ({ domEvent }) => {
@@ -94,6 +102,10 @@ export default function TreeTitle(props: TreeTitleProps) {
       },
     },
   ];
+  const menuItems: MenuProps['items'] = allMenuItems
+    .filter((item) => item.allowed)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    .map(({ allowed, ...item }) => item as any);
 
   return isEditing ? (
     <TreeTitleInput
@@ -106,16 +118,18 @@ export default function TreeTitle(props: TreeTitleProps) {
     <LabelTitle
       title={title}
       appendIcon={
-        <Dropdown
-          trigger={['click']}
-          overlayStyle={{ userSelect: 'none', minWidth: 150 }}
-          menu={{ items: menuItems }}
-          dropdownRender={(menu) => (
-            <StyledDropdownWrapper>{menu}</StyledDropdownWrapper>
-          )}
-        >
-          <MoreOutlined onClick={(event) => event.stopPropagation()} />
-        </Dropdown>
+        menuItems.length > 0 && (
+          <Dropdown
+            trigger={['click']}
+            overlayStyle={{ userSelect: 'none', minWidth: 150 }}
+            menu={{ items: menuItems }}
+            dropdownRender={(menu) => (
+              <StyledDropdownWrapper>{menu}</StyledDropdownWrapper>
+            )}
+          >
+            <MoreOutlined onClick={(event) => event.stopPropagation()} />
+          </Dropdown>
+        )
       }
     />
   );

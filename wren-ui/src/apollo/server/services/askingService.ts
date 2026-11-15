@@ -55,6 +55,7 @@ import {
   TrackedAdjustmentResult,
 } from '../backgrounds';
 import { getConfig } from '@server/config';
+import { getRequestScope } from '@server/utils/requestScope';
 import { TextBasedAnswerBackgroundTracker } from '../backgrounds/textBasedAnswerBackgroundTracker';
 import { IAskingTaskTracker, TrackedAskingResult } from './askingTaskTracker';
 
@@ -164,6 +165,7 @@ export interface IAskingService {
   ): Promise<Thread>;
   deleteThread(threadId: number): Promise<void>;
   listThreads(): Promise<Thread[]>;
+  getThread(threadId: number): Promise<Thread | null>;
   createThreadResponse(
     input: AskingDetailTaskInput,
     threadId: number,
@@ -402,8 +404,10 @@ interface CachedEntry {
 }
 
 const fullReportRowsCache: Map<number, CachedEntry> = new Map();
-const fullReportInFlight: Map<number, Promise<FetchedFullReportRows>> =
-  new Map();
+const fullReportInFlight: Map<
+  number,
+  Promise<FetchedFullReportRows>
+> = new Map();
 
 function getMaxFullReportRows(): number {
   const raw = process.env.MAX_FULL_REPORT_ROWS;
@@ -830,9 +834,8 @@ export class AskingService implements IAskingService {
     // KDAPT multi-model: resolve project once and pass id explicitly down
     // the chain so the AI service receives `project_id` and filters Qdrant
     // retrievals to this ModelSet only.
-    const project = await this.projectService.getCurrentProject(
-      explicitModelSetId,
-    );
+    const project =
+      await this.projectService.getCurrentProject(explicitModelSetId);
     const lastDeploy = await this.deployService.getLastDeployment(project.id);
     if (!lastDeploy) {
       throw new Error(
@@ -934,6 +937,8 @@ export class AskingService implements IAskingService {
     const thread = await this.threadRepository.createOne({
       projectId: id,
       summary: input.question,
+      // Owner: only they (or an admin) may rename or delete the thread.
+      createdByUserId: getRequestScope()?.user?.id ?? null,
     });
 
     const threadResponse = await this.threadResponseRepository.createOne({
@@ -960,6 +965,10 @@ export class AskingService implements IAskingService {
   public async listThreads(): Promise<Thread[]> {
     const { id } = await this.projectService.getCurrentProject();
     return await this.threadRepository.listAllTimeDescOrder(id);
+  }
+
+  public async getThread(threadId: number): Promise<Thread | null> {
+    return this.threadRepository.findOneBy({ id: threadId });
   }
 
   public async updateThread(
@@ -1536,9 +1545,7 @@ export class AskingService implements IAskingService {
   // back from ibis. Cost = one extra DB round-trip; usually fast on
   // indexed tables, can be slow on huge full-table scans (in which case
   // the full fetch wouldn't be cheap either).
-  public async countRecords(
-    responseId: number,
-  ): Promise<{ count: number }> {
+  public async countRecords(responseId: number): Promise<{ count: number }> {
     const response = await this.getResponse(responseId);
     if (!response) {
       throw new Error(`Thread response ${responseId} not found`);
@@ -1772,9 +1779,8 @@ export class AskingService implements IAskingService {
   }
 
   private async getDeployId(explicitModelSetId?: number | null) {
-    const { id } = await this.projectService.getCurrentProject(
-      explicitModelSetId,
-    );
+    const { id } =
+      await this.projectService.getCurrentProject(explicitModelSetId);
     const lastDeploy = await this.deployService.getLastDeployment(id);
     if (!lastDeploy) {
       throw new Error(

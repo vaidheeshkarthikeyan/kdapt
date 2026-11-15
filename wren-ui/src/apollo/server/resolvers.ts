@@ -21,7 +21,15 @@ import { UserResolver } from './resolvers/userResolver';
 import { ModelSetResolver } from './resolvers/modelSetResolver';
 import { DataSourceResolver } from './resolvers/dataSourceResolver';
 import { ModelSetSnapshotResolver } from './resolvers/modelSetSnapshotResolver';
-import { PUBLIC_OPERATIONS, requireAuthenticated } from './utils/requestScope';
+import {
+  PUBLIC_OPERATIONS,
+  getRequestScope,
+  requireAuthenticated,
+} from './utils/requestScope';
+import {
+  enforceOperationAccess,
+  threadAccessFor,
+} from './utils/operationPermissions';
 
 const projectResolver = new ProjectResolver();
 const modelResolver = new ModelResolver();
@@ -125,6 +133,16 @@ const resolvers = {
     dataSource: dataSourceResolver.dataSource,
     listUsers: userResolver.listUsers,
     listRoles: userResolver.listRoles,
+    // Role and permissions on the active ModelSet, for the UI to show or
+    // hide actions. The server enforces them regardless.
+    myAccess: () => {
+      const scope = getRequestScope();
+      return {
+        modelSetId: scope?.modelSetId ?? null,
+        roleName: scope?.roleName ?? null,
+        permissions: [...(scope?.permissions ?? [])],
+      };
+    },
     listProjectMembers: userResolver.listProjectMembers,
 
     // Model Set Snapshots (KDAPT)
@@ -318,7 +336,23 @@ const resolvers = {
   ThreadResponse: askingResolver.getThreadResponseNestedResolver(),
   DetailStep: askingResolver.getDetailStepNestedResolver(),
   ResultCandidate: askingResolver.getResultCandidateNestedResolver(),
-  Thread: threadSettingsResolver.getThreadNestedResolver(),
+  Thread: {
+    ...threadSettingsResolver.getThreadNestedResolver(),
+    canManage: (thread: { createdByUserId?: number | null }) =>
+      threadAccessFor(thread.createdByUserId).canManage,
+    canEdit: (thread: { createdByUserId?: number | null }) =>
+      threadAccessFor(thread.createdByUserId).canEdit,
+  },
+  DetailedThread: {
+    canManage: async (thread: { id: number }, _args: any, ctx: IContext) =>
+      threadAccessFor(
+        (await ctx.askingService.getThread(thread.id))?.createdByUserId,
+      ).canManage,
+    canEdit: async (thread: { id: number }, _args: any, ctx: IContext) =>
+      threadAccessFor(
+        (await ctx.askingService.getThread(thread.id))?.createdByUserId,
+      ).canEdit,
+  },
   SavedReport: {
     template: async (savedReport: any, _args: any, ctx: IContext) => {
       return ctx.reportTemplateService.getTemplate(savedReport.templateId);
@@ -342,13 +376,20 @@ const resolvers = {
 };
 
 // AUTH_REQUIRED=true: every top-level Query/Mutation except the public auth
-// operations requires a signed-in user. Nested type resolvers only run under
-// a guarded root field, so they need no wrapping.
+// operations requires a signed-in user, then the role permission listed in
+// utils/operationPermissions.ts (plus thread ownership where it applies).
+// Nested type resolvers only run under a guarded root field, so they need no
+// wrapping.
 const guardRootFields = (fields: Record<string, any>) => {
   for (const [name, fn] of Object.entries(fields)) {
     if (PUBLIC_OPERATIONS.has(name) || typeof fn !== 'function') continue;
-    fields[name] = (...args: any[]) => {
+    fields[name] = async (...args: any[]) => {
       requireAuthenticated(name);
+      const [, operationArgs, ctx] = args as [any, any, IContext];
+      await enforceOperationAccess(name, operationArgs, {
+        getThread: (id) => ctx.askingService.getThread(id),
+        getResponse: (id) => ctx.askingService.getResponse(id),
+      });
       return fn(...args);
     };
   }

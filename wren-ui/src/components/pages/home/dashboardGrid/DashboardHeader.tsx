@@ -35,6 +35,8 @@ export default function DashboardHeader(props: Props) {
     onCacheSettings,
     onRefreshAll,
   } = props;
+  // No cache-settings handler = viewer without permission to change them.
+  const readOnly = !onCacheSettings;
 
   const scheduleTime = getScheduleText(schedule);
 
@@ -82,6 +84,7 @@ export default function DashboardHeader(props: Props) {
             <DashboardDropdown
               onMoreClick={onMoreClick}
               isSupportCached={isSupportCached}
+              readOnly={readOnly}
             >
               <Button type="text" icon={<MoreIcon className="gray-8" />} />
             </DashboardDropdown>

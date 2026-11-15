@@ -4,6 +4,7 @@ import { Path } from '@/utils/enum';
 import { useRouter } from 'next/router';
 import SiderLayout from '@/components/layouts/SiderLayout';
 import useHomeSidebar from '@/hooks/useHomeSidebar';
+import { useAccess } from '@/contexts/ModelSetContext';
 import useDrawerAction from '@/hooks/useDrawerAction';
 import { LoadingWrapper } from '@/components/PageLoading';
 import DashboardGrid from '@/components/pages/home/dashboardGrid';
@@ -35,6 +36,8 @@ const isSupportCachedSettings = (dataSource: DataSource) => {
 export default function Dashboard() {
   const router = useRouter();
   const dashboardGridRef = useRef<{ onRefreshAll: () => void }>(null);
+  const { can } = useAccess();
+  const canEditDashboard = can('analyze');
   const homeSidebar = useHomeSidebar();
   const cacheSettingsDrawer = useDrawerAction();
   const { data: settingsResult } = useGetSettingsQuery();
@@ -112,12 +115,16 @@ export default function Dashboard() {
               isSupportCached={isSupportCached}
               schedule={data?.dashboard?.schedule as Schedule}
               nextScheduleTime={data?.dashboard?.nextScheduledAt}
-              onCacheSettings={() => {
-                cacheSettingsDrawer.openDrawer({
-                  cacheEnabled: data?.dashboard?.cacheEnabled,
-                  schedule: data?.dashboard?.schedule,
-                });
-              }}
+              onCacheSettings={
+                canEditDashboard
+                  ? () => {
+                      cacheSettingsDrawer.openDrawer({
+                        cacheEnabled: data?.dashboard?.cacheEnabled,
+                        schedule: data?.dashboard?.schedule,
+                      });
+                    }
+                  : undefined
+              }
               onRefreshAll={() => {
                 dashboardGridRef?.current?.onRefreshAll();
               }}
@@ -128,6 +135,7 @@ export default function Dashboard() {
               isSupportCached={isSupportCached}
               onUpdateChange={onUpdateChange}
               onDelete={onDelete}
+              readOnly={!canEditDashboard}
             />
           </EmptyDashboard>
           {isSupportCached && (

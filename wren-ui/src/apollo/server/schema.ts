@@ -997,12 +997,19 @@ export const typeDefs = gql`
     id: Int!
     summary: String!
     settings: ThreadSettings
+    createdByUserId: Int
+    # Current user may rename/delete (owner or admin)
+    canManage: Boolean!
+    # Current user may add follow-ups or change answers (owner, analyst+)
+    canEdit: Boolean!
   }
 
   # Detailed thread consists of thread and thread responses
   type DetailedThread {
     id: Int!
     responses: [ThreadResponse!]!
+    canManage: Boolean!
+    canEdit: Boolean!
   }
 
   # Thread settings for classification, flags, caching and scheduling
@@ -1870,6 +1877,12 @@ export const typeDefs = gql`
     isBuiltIn: Boolean!
   }
 
+  type MyAccess {
+    modelSetId: Int
+    roleName: String
+    permissions: [String!]!
+  }
+
   type UserRoleAssignment {
     projectId: Int!
     roleName: String!
@@ -1979,6 +1992,7 @@ export const typeDefs = gql`
     dataSource(id: Int!): DataSourceRecord
     listUsers: [UserWithRoles!]!
     listRoles: [Role!]!
+    myAccess: MyAccess!
     listProjectMembers(projectId: Int!): [ProjectMember!]!
   }
 

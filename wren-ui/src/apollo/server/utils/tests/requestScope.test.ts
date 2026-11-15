@@ -24,16 +24,21 @@ describe('buildPermissions', () => {
   it('grants everything to a system admin', () => {
     mockConfig(true);
     expect([...buildPermissions(true, null)].sort()).toEqual(
-      ['admin', 'analyze', 'model', 'view'].sort(),
+      ['admin', 'analyze', 'ask', 'model', 'view'].sort(),
     );
   });
 
   it('maps ModelSet roles to permissions', () => {
     mockConfig(true);
-    expect([...buildPermissions(false, 'ANALYST')].sort()).toEqual(
-      ['analyze', 'view'].sort(),
+    expect([...buildPermissions(false, 'MODELER')].sort()).toEqual(
+      ['analyze', 'ask', 'model', 'view'].sort(),
     );
-    expect([...buildPermissions(false, 'EXPLORER')]).toEqual(['view']);
+    expect([...buildPermissions(false, 'ANALYST')].sort()).toEqual(
+      ['analyze', 'ask', 'view'].sort(),
+    );
+    expect([...buildPermissions(false, 'EXPLORER')].sort()).toEqual(
+      ['ask', 'view'].sort(),
+    );
   });
 
   it('grants nothing without a role when auth is required', () => {
@@ -43,7 +48,7 @@ describe('buildPermissions', () => {
 
   it('grants everything in anonymous (legacy) mode', () => {
     mockConfig(false);
-    expect(buildPermissions(false, null).size).toBe(4);
+    expect(buildPermissions(false, null).size).toBe(5);
   });
 });
 

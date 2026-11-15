@@ -17,7 +17,7 @@ import {
   Props as AnswerResultProps,
   ChartOverride,
 } from '@/components/pages/home/promptThread/AnswerResult';
-import usePromptThreadStore from './store';
+import usePromptThreadStore, { useThreadAccess } from './store';
 import { getIsChartFinished } from '@/components/pages/home/promptThread/ChartAnswer';
 import {
   ChartType,
@@ -130,6 +130,7 @@ export default function NewChartAnswer(props: NewChartAnswerProps) {
   const { threadResponse, onChartChange } = props;
   const { onGenerateNewChartAnswer, onAdjustNewChartAnswer } =
     usePromptThreadStore();
+  const { canEdit, canAnalyze } = useThreadAccess();
 
   const [regenerating, setRegenerating] = useState(false);
   const [isAdjusted, setIsAdjusted] = useState(false);
@@ -715,7 +716,7 @@ export default function NewChartAnswer(props: NewChartAnswerProps) {
               </Form.Item>
             )}
           </Form>
-          {isAdjusted && (
+          {isAdjusted && canEdit && (
             <Button type="primary" onClick={onAdjust}>
               Apply
             </Button>
@@ -723,32 +724,34 @@ export default function NewChartAnswer(props: NewChartAnswerProps) {
           <Button icon={<ReloadOutlined />} onClick={onReload}>
             Regenerate
           </Button>
-          <Button onClick={onPin}>Pin</Button>
+          {canAnalyze && <Button onClick={onPin}>Pin</Button>}
         </Space>
 
         {/* Refine: free-form natural-language hint sent to the AI
             adjustment pipeline. Reseeds the toolbar from the AI's reply. */}
-        <Space.Compact
-          className="mb-4"
-          style={{ width: '100%', maxWidth: 720 }}
-        >
-          <Input
-            placeholder='Refine with AI: "show as donut", "average instead of sum", "break down by region"…'
-            value={refineHint}
-            onChange={(e) => setRefineHint(e.target.value)}
-            onPressEnter={onRefine}
-            disabled={refining}
-            allowClear
-          />
-          <Button
-            type="primary"
-            onClick={onRefine}
-            loading={refining}
-            disabled={!refineHint.trim()}
+        {canEdit && (
+          <Space.Compact
+            className="mb-4"
+            style={{ width: '100%', maxWidth: 720 }}
           >
-            Refine
-          </Button>
-        </Space.Compact>
+            <Input
+              placeholder='Refine with AI: "show as donut", "average instead of sum", "break down by region"…'
+              value={refineHint}
+              onChange={(e) => setRefineHint(e.target.value)}
+              onPressEnter={onRefine}
+              disabled={refining}
+              allowClear
+            />
+            <Button
+              type="primary"
+              onClick={onRefine}
+              loading={refining}
+              disabled={!refineHint.trim()}
+            >
+              Refine
+            </Button>
+          </Space.Compact>
+        )}
 
         {shouldAutoGeocode && (
           <Alert

@@ -1,3 +1,4 @@
+import { useThreadAccess } from '@/components/pages/home/promptThread/store';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Skeleton, Space } from 'antd';
 import SaveOutlined from '@ant-design/icons/SaveOutlined';
@@ -53,6 +54,7 @@ export default function ReportAnswer({
     null,
   );
   const [saveModalOpen, setSaveModalOpen] = useState(false);
+  const { canAnalyze } = useThreadAccess();
   const reportsEnabled = process.env.NEXT_PUBLIC_REPORTS_TAB_ENABLED === 'true';
 
   const { data: templatesData, loading: templatesLoading } =
@@ -207,7 +209,7 @@ export default function ReportAnswer({
         {renderTemplate && (
           <ExportPdfButton reportData={reportData} template={renderTemplate} />
         )}
-        {reportsEnabled && (
+        {reportsEnabled && canAnalyze && (
           <Button
             icon={<SaveOutlined />}
             size="small"

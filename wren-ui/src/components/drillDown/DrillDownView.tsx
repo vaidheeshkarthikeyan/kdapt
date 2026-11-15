@@ -49,7 +49,8 @@ export interface DrillDownViewProps {
   rows: any[][];
   refineLoading?: boolean;
   // AI refine: free-form hint -> calls adjustThreadResponseDrillDown.
-  onAdjust: (hint: string, priorPivotConfig: DrillDownPivotConfig) => void;
+  // Omitted when the user may not change this thread (refine box hidden).
+  onAdjust?: (hint: string, priorPivotConfig: DrillDownPivotConfig) => void;
   // Pure DB persistence: stash the user's current pivotConfig + drillStack
   // on thread_response.drill_down_detail so a page refresh restores
   // exactly where they were.
@@ -158,7 +159,7 @@ export function DrillDownView({
   const handleRefine = useCallback(
     (hint: string) => {
       if (!pivotConfig) return;
-      onAdjust(hint, pivotConfig);
+      onAdjust?.(hint, pivotConfig);
     },
     [pivotConfig, onAdjust],
   );
@@ -191,8 +192,8 @@ export function DrillDownView({
     return (
       <Card size="small">
         <Text type="secondary">
-          No pivot layout available yet. Use the Refine box below to ask the
-          AI for one, or fill in the configuration panel manually.
+          No pivot layout available yet. Use the Refine box below to ask the AI
+          for one, or fill in the configuration panel manually.
         </Text>
       </Card>
     );
@@ -207,10 +208,7 @@ export function DrillDownView({
 
       <DrillDownBreadcrumb stack={drillStack} onPopTo={handlePopTo} />
 
-      <Space
-        wrap
-        style={{ width: '100%', justifyContent: 'space-between' }}
-      >
+      <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
         <Text type="secondary" style={{ fontSize: 12 }}>
           Showing {filteredRows.length.toLocaleString()} row
           {filteredRows.length === 1 ? '' : 's'}
@@ -251,11 +249,7 @@ export function DrillDownView({
             </Button>
           )}
           {onSaveAs && (
-            <Button
-              size="small"
-              icon={<SaveOutlined />}
-              onClick={onSaveAs}
-            >
+            <Button size="small" icon={<SaveOutlined />} onClick={onSaveAs}>
               Save to Drill Downs
             </Button>
           )}
@@ -278,10 +272,9 @@ export function DrillDownView({
         height={Math.min(640, 320 + DEFAULT_ROWS_PER_PAGE * 4)}
       />
 
-      <DrillDownRefineInput
-        loading={refineLoading}
-        onSubmit={handleRefine}
-      />
+      {onAdjust && (
+        <DrillDownRefineInput loading={refineLoading} onSubmit={handleRefine} />
+      )}
     </div>
   );
 }

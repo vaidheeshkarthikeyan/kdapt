@@ -141,11 +141,14 @@ interface Props {
   isSupportCached: boolean;
   onUpdateChange: (layouts: ItemLayoutInput[]) => void;
   onDelete: (id: number) => Promise<void>;
+  // Viewer without 'analyze': no dragging, resizing, renaming or deleting.
+  readOnly?: boolean;
 }
 
 const DashboardGrid = forwardRef(
   (props: Props, ref: React.RefObject<{ onRefreshAll: () => void }>) => {
-    const { items, isSupportCached, onUpdateChange, onDelete } = props;
+    const { items, isSupportCached, onUpdateChange, onDelete, readOnly } =
+      props;
     const itemRefs = useRef<{
       [key: string]: React.RefObject<{ onRefresh: () => void }>;
     }>({});
@@ -184,6 +187,7 @@ const DashboardGrid = forwardRef(
               isSupportCached={isSupportCached}
               item={item}
               onDelete={onDelete}
+              readOnly={readOnly}
             />
           </div>
         );
@@ -216,6 +220,7 @@ const DashboardGrid = forwardRef(
     }, [$container]);
 
     const onLayoutChange = (layouts: Layout[]) => {
+      if (readOnly) return;
       onUpdateChange(layouts.map((layout) => getLayoutToUpdateItem(layout)));
     };
 
@@ -228,6 +233,8 @@ const DashboardGrid = forwardRef(
           containerPadding={[0, 0]}
           rowHeight={size}
           width={calculateLayoutWidth(size)}
+          isDraggable={!readOnly}
+          isResizable={!readOnly}
           onLayoutChange={onLayoutChange}
         >
           {getGridItemLayouts()}
@@ -239,8 +246,12 @@ const DashboardGrid = forwardRef(
 
 export default DashboardGrid;
 
-const PinnedItemTitle = (props: { id: number; title: string }) => {
-  const { title } = props;
+const PinnedItemTitle = (props: {
+  id: number;
+  title: string;
+  readOnly?: boolean;
+}) => {
+  const { title, readOnly } = props;
   const [form] = Form.useForm();
 
   const [updateDashboardItem] = useUpdateDashboardItemMutation({
@@ -258,6 +269,8 @@ const PinnedItemTitle = (props: { id: number; title: string }) => {
       },
     });
   };
+
+  if (readOnly) return <span>{title}</span>;
 
   return (
     <EditableContext.Provider value={form}>
@@ -280,10 +293,11 @@ const PinnedItem = forwardRef(
       item: DashboardItem;
       isSupportCached: boolean;
       onDelete: (id: number) => Promise<void>;
+      readOnly?: boolean;
     },
     ref: React.RefObject<{ onRefresh: () => void }>,
   ) => {
-    const { item, isSupportCached, onDelete } = props;
+    const { item, isSupportCached, onDelete, readOnly } = props;
     const { detail } = item;
     const [isHideLegend, setIsHideLegend] = useState(true);
     const [forceLoading, setForceLoading] = useState(false);
@@ -351,7 +365,7 @@ const PinnedItem = forwardRef(
             title={title}
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <PinnedItemTitle id={item.id} title={title} />
+            <PinnedItemTitle id={item.id} title={title} readOnly={readOnly} />
           </div>
 
           <div className="adm-pinned-actions">
@@ -359,6 +373,7 @@ const PinnedItem = forwardRef(
               onMoreClick={onMoreClick}
               isHideLegend={isHideLegend}
               isSupportCached={isSupportCached}
+              readOnly={readOnly}
             >
               <Button
                 className="adm-pinned-more gray-8"

@@ -40,6 +40,7 @@ import {
 import { Chart, coverOption, inboundOption, outlookOption } from './charts';
 import ParametersDrawer from './ParametersDrawer';
 import SkuDrawer from './SkuDrawer';
+import { useAccess } from '@/contexts/ModelSetContext';
 import { PlanStatusTag, SeverityTag, UrgencyTag } from './tags';
 import {
   PLAN_STATUS_COLOR,
@@ -117,6 +118,7 @@ const Dot = ({ color }: { color: string }) => (
 
 export default function SupplyChainPage() {
   const p = PALETTE;
+  const { can } = useAccess();
   const [data, setData] = useState<Dashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [planning, setPlanning] = useState(false);
@@ -885,23 +887,29 @@ export default function SupplyChainPage() {
           </Text>
         </div>
         <Space>
-          <Link href={Path.Home}>
-            <Button icon={<MessageOutlined />}>Ask KDAPT</Button>
-          </Link>
-          <Button
-            icon={<SettingOutlined />}
-            onClick={() => setParamsOpen(true)}
-          >
-            Planning parameters
-          </Button>
-          <Button
-            type="primary"
-            icon={<SyncOutlined spin={planning} />}
-            loading={planning}
-            onClick={replan}
-          >
-            {planning ? 'Re-planning…' : 'Re-run plan'}
-          </Button>
+          {can('ask') && (
+            <Link href={Path.Home}>
+              <Button icon={<MessageOutlined />}>Ask KDAPT</Button>
+            </Link>
+          )}
+          {can('analyze') && (
+            <>
+              <Button
+                icon={<SettingOutlined />}
+                onClick={() => setParamsOpen(true)}
+              >
+                Planning parameters
+              </Button>
+              <Button
+                type="primary"
+                icon={<SyncOutlined spin={planning} />}
+                loading={planning}
+                onClick={replan}
+              >
+                {planning ? 'Re-planning…' : 'Re-run plan'}
+              </Button>
+            </>
+          )}
         </Space>
       </div>
 

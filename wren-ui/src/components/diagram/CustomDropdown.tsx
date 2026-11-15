@@ -139,18 +139,19 @@ export const ColumnDropdown = makeDropdown((props: Props) => {
 });
 
 export const DashboardDropdown = makeDropdown((props: Props) => {
-  const { onMoreClick, isSupportCached } = props;
+  const { onMoreClick, isSupportCached, readOnly } = props;
   const items: ItemType[] = [
-    isSupportCached && {
-      label: (
-        <>
-          <DatabaseOutlined className="mr-2" />
-          Cache settings
-        </>
-      ),
-      key: MORE_ACTION.CACHE_SETTINGS,
-      onClick: () => onMoreClick(MORE_ACTION.CACHE_SETTINGS),
-    },
+    isSupportCached &&
+      !readOnly && {
+        label: (
+          <>
+            <DatabaseOutlined className="mr-2" />
+            Cache settings
+          </>
+        ),
+        key: MORE_ACTION.CACHE_SETTINGS,
+        onClick: () => onMoreClick(MORE_ACTION.CACHE_SETTINGS),
+      },
     {
       label: (
         <>
@@ -166,7 +167,7 @@ export const DashboardDropdown = makeDropdown((props: Props) => {
 });
 
 export const DashboardItemDropdown = makeDropdown((props: Props) => {
-  const { onMoreClick, isHideLegend, isSupportCached } = props;
+  const { onMoreClick, isHideLegend, isSupportCached, readOnly } = props;
   const items: ItemType[] = [
     {
       label: isHideLegend ? (
@@ -193,7 +194,7 @@ export const DashboardItemDropdown = makeDropdown((props: Props) => {
       key: MORE_ACTION.REFRESH,
       onClick: () => onMoreClick(MORE_ACTION.REFRESH),
     },
-    {
+    !readOnly && {
       label: (
         <DeleteDashboardItemModal
           onConfirm={() => onMoreClick(MORE_ACTION.DELETE)}
@@ -203,7 +204,7 @@ export const DashboardItemDropdown = makeDropdown((props: Props) => {
       key: MORE_ACTION.DELETE,
       onClick: ({ domEvent }) => domEvent.stopPropagation(),
     },
-  ];
+  ].filter(Boolean) as ItemType[];
   return items;
 });
 
