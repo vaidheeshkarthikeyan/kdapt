@@ -172,7 +172,7 @@ question ("Show ... for each complete month/week ...") and open the tab.
 | Medium | What is the gross margin percentage by category over the last 13 weeks? |
 | Medium | Which 10 stores had the highest average basket value over the last 4 weeks? |
 | Medium | For sales made in the last 90 days, what percentage of the units sold has been returned, by category? |
-| Complex | Compare the Austin store's (ATX01) net sales, transactions and average basket over the last 13 weeks with the same 13 weeks last year (364 days earlier) |
+| Complex | Compare the Austin store's (ATX01) net sales for each of the last 13 complete weeks with the same week last year |
 | Complex | Which 10 styles sold online in the last 180 days have the highest return rate, counting only styles with at least 100 units sold online in that period? |
 | Complex | For the SS26 collection, what is the actual sell-through percentage by category compared with the planned sell-through? |
 | Complex | What share of net sales came from loyalty members in each month this year? |
@@ -190,7 +190,7 @@ question ("Show ... for each complete month/week ...") and open the tab.
 | Medium | What is the cancellation rate by booking channel for reservations arriving in the last 90 days? |
 | Medium | Which 10 corporate accounts generated the most room revenue from nights stayed so far this year? |
 | Medium | What was the food cost percentage for each outlet in each of the last 3 complete months? |
-| Complex | What was Seattle's overall midweek (Monday to Wednesday night) occupancy percentage over the last 13 weeks, and what was it over the same 13 weeks last year? Give one figure for each period |
+| Complex | Compare Seattle's midweek (Monday to Wednesday night) occupancy percentage for each of the last 13 complete weeks with the same week last year |
 | Complex | What is the labor cost per cover by outlet over the last 4 weeks? |
 | Complex | At Pike & Pine Steakhouse, which 10 menu items with a recipe have the lowest contribution margin (menu price minus recipe cost)? |
 | Complex | How did each property's actual RevPAR compare with its budgeted RevPAR last month? |

@@ -3,13 +3,13 @@
     "question": "How many production orders are open right now in each status?",
     "status": "OK",
     "seconds": 29,
-    "thread_id": 173,
-    "response_id": 176,
-    "sql": "SELECT\n  \"p\".\"prod_status\" AS \"prod_status\",\n  COUNT(*) AS \"order_count\"\nFROM\n  \"ax_mfg_prod_table\" AS \"p\"\nWHERE\n  \"p\".\"prod_status\" IN ('Scheduled', 'Released', 'Started')\nGROUP BY\n  \"p\".\"prod_status\"\nORDER BY\n  \"p\".\"prod_status\"",
+    "thread_id": 225,
+    "response_id": 228,
+    "sql": "SELECT\n  \"t\".\"prod_status\" AS \"prod_status\",\n  COUNT(*) AS \"production_order_count\"\nFROM\n  \"ax_mfg_prod_table\" AS \"t\"\nWHERE\n  LOWER(\"t\".\"prod_status\") IN ('scheduled', 'released', 'started')\nGROUP BY\n  \"t\".\"prod_status\"\nORDER BY\n  \"t\".\"prod_status\"",
     "answer": "There are **503 open production orders**:\n\n- **Scheduled:** 158\n- **Released:** 148\n- **Started:** 197",
     "columns": [
       "prod_status",
-      "order_count"
+      "production_order_count"
     ],
     "rows": [
       [
@@ -37,11 +37,11 @@
   {
     "question": "What was the total revenue from shipped sales in each month this year?",
     "status": "OK",
-    "seconds": 29,
-    "thread_id": 174,
-    "response_id": 177,
+    "seconds": 33,
+    "thread_id": 226,
+    "response_id": 229,
     "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"s\".\"shipped_date\") AS \"month\",\n  SUM(\"s\".\"line_amount\") AS \"revenue_usd\"\nFROM\n  \"ax_mfg_sales_line\" AS \"s\"\nWHERE\n  NOT \"s\".\"shipped_date\" IS NULL\n  AND \"s\".\"shipped_date\" >= DATE_TRUNC ('YEAR', CURRENT_DATE)\n  AND \"s\".\"shipped_date\" < DATE_TRUNC ('YEAR', CURRENT_DATE) + INTERVAL '1' YEAR\nGROUP BY\n  DATE_TRUNC ('MONTH', \"s\".\"shipped_date\")\nORDER BY\n  \"month\"",
-    "answer": "### Shipped sales revenue in 2026\n\n| Month | Revenue (USD) |\n|---|---:|\n| January | $8,728,243.09 |\n| February | $6,842,186.51 |\n| March | $7,890,943.72 |\n| April | $9,263,936.07 |\n| May | $11,090,382.23 |\n| June | $9,450,584.83 |\n| July | $9,963,514.95 |\n| August | $7,495,695.88 |\n| September | $11,718,911.96 |\n| October | $12,394,640.94 |\n| November | $4,810,704.65 |\n\nThese figures cover January through November; no December results are included.",
+    "answer": "Shipped sales revenue by month in **2026**:\n\n| Month | Revenue |\n|---|---:|\n| January | $8,728,243.09 |\n| February | $6,842,186.51 |\n| March | $7,890,943.72 |\n| April | $9,263,936.07 |\n| May | $11,090,382.23 |\n| June | $9,450,584.83 |\n| July | $9,963,514.95 |\n| August | $7,495,695.88 |\n| September | $11,718,911.96 |\n| October | $12,394,640.94 |\n| November | $4,810,704.65 |\n\nDecember isn\u2019t included because no December shipped sales are shown yet.",
     "columns": [
       "month",
       "revenue_usd"
@@ -81,9 +81,9 @@
     "question": "How many work centers are in each work center group, and what is their total weekly capacity in hours?",
     "status": "OK",
     "seconds": 33,
-    "thread_id": 175,
-    "response_id": 178,
-    "sql": "SELECT\n  \"t\".\"wrk_ctr_group\" AS \"work_center_group\",\n  COUNT(DISTINCT \"t\".\"wrk_ctr_id\") AS \"work_center_count\",\n  SUM(\"t\".\"capacity_hours_per_week\") AS \"total_weekly_capacity_hours\"\nFROM\n  \"ax_mfg_wrk_ctr_table\" AS \"t\"\nGROUP BY\n  \"t\".\"wrk_ctr_group\"",
+    "thread_id": 227,
+    "response_id": 230,
+    "sql": "SELECT\n  \"w\".\"wrk_ctr_group\" AS \"work_center_group\",\n  COUNT(DISTINCT \"w\".\"wrk_ctr_id\") AS \"work_center_count\",\n  SUM(\"w\".\"capacity_hours_per_week\") AS \"total_weekly_capacity_hours\"\nFROM\n  \"ax_mfg_wrk_ctr_table\" AS \"w\"\nGROUP BY\n  \"w\".\"wrk_ctr_group\"\nORDER BY\n  \"w\".\"wrk_ctr_group\"",
     "answer": "| Work center group | Work centers | Weekly capacity |\n|---|---:|---:|\n| Assembly | 2 | 160 hours |\n| Fabrication | 1 | 40 hours |\n| Finishing | 2 | 160 hours |\n| Machining | 5 | 400 hours |\n| Shipping | 1 | 80 hours |\n| Test | 1 | 80 hours |\n| Turning | 2 | 160 hours |\n| **Total** | **14** | **1,080 hours** |",
     "columns": [
       "work_center_group",
@@ -129,35 +129,41 @@
   {
     "question": "What is the scrap rate by work center over the last 8 weeks?",
     "status": "OK",
-    "seconds": 33,
-    "thread_id": 176,
-    "response_id": 179,
-    "sql": "SELECT\n  \"j\".\"wrk_ctr_id\" AS \"wrk_ctr_id\",\n  CONCAT (\n    CAST(\n      CAST(\n        ROUND(\n          100.0 * SUM(\"j\".\"qty_error\") / NULLIF(SUM(\"j\".\"qty_good\" + \"j\".\"qty_error\"), 0),\n          2\n        ) AS VARCHAR\n      ) AS VARCHAR\n    ),\n    CAST('%' AS VARCHAR)\n  ) AS \"scrap_rate\"\nFROM\n  \"ax_mfg_prod_journal_route\" AS \"j\"\nWHERE\n  \"j\".\"trans_date\" >= CURRENT_DATE - INTERVAL '56' DAY\nGROUP BY\n  \"j\".\"wrk_ctr_id\"\nORDER BY\n  \"j\".\"wrk_ctr_id\"",
-    "answer": "### Scrap rate by work center \u2014 last 8 weeks\n\n| Work center | Scrap rate |\n|---|---:|\n| ASM-01 | 0.64% |\n| ASM-02 | 0.51% |\n| CNC-01 | 2.69% |\n| CNC-02 | 2.37% |\n| CNC-03 | 2.25% |\n| CNC-04 | 7.05% |\n| CNC-05 | 1.62% |\n| DBR-01 | 0.00% |\n| LTH-01 | 0.00% |\n| LTH-02 | 0.00% |\n| PCK-01 | 0.00% |\n| PNT-01 | 0.00% |\n| TST-01 | 0.48% |\n| WLD-01 | 0.00% |\n\nCNC-04 had the highest scrap rate at **7.05%**.",
+    "seconds": 37,
+    "thread_id": 228,
+    "response_id": 231,
+    "sql": "SELECT\n  \"wrk_ctr_id\",\n  \"w\".\"name\" AS \"work_center_name\",\n  ROUND(\n    100.0 * SUM(\"j\".\"qty_error\") / NULLIF(SUM(\"j\".\"qty_good\" + \"j\".\"qty_error\"), 0),\n    2\n  ) AS \"scrap_pct\"\nFROM\n  \"ax_mfg_prod_journal_route\" AS \"j\"\n  JOIN \"ax_mfg_wrk_ctr_table\" AS \"w\" USING (\"wrk_ctr_id\")\nWHERE\n  \"j\".\"trans_date\" >= CURRENT_DATE - INTERVAL '56' DAY\nGROUP BY\n  \"wrk_ctr_id\",\n  \"w\".\"name\"\nORDER BY\n  \"scrap_pct\" DESC NULLS FIRST",
+    "answer": "Scrap rates over the last 8 weeks were highest at:\n\n- **DMG Mori NHX-5000 horizontal mill (CNC-04): 7.05%**\n- **Haas VF-4 machining center (CNC-01): 2.69%**\n- **Mazak VCN-530 machining center (CNC-02): 2.37%**\n- **Okuma MB-46 machining center (CNC-03): 2.25%**\n- **Doosan DNM-6700 machining center (CNC-05): 1.62%**\n\nThe other work centers were at **0.64% or lower**; several had no recorded scrap.",
     "columns": [
       "wrk_ctr_id",
-      "scrap_rate"
+      "work_center_name",
+      "scrap_pct"
     ],
     "rows": [
       [
-        "ASM-01",
-        "0.64%"
-      ],
-      [
-        "ASM-02",
-        "0.51%"
+        "CNC-04",
+        "DMG Mori NHX-5000 horizontal mill",
+        7.05
       ],
       [
         "CNC-01",
-        "2.69%"
+        "Haas VF-4 machining center",
+        2.69
       ],
       [
         "CNC-02",
-        "2.37%"
+        "Mazak VCN-530 machining center",
+        2.37
       ],
       [
         "CNC-03",
-        "2.25%"
+        "Okuma MB-46 machining center",
+        2.25
+      ],
+      [
+        "CNC-05",
+        "Doosan DNM-6700 machining center",
+        1.62
       ]
     ],
     "row_count": 14,
@@ -173,26 +179,30 @@
     "question": "What is the receipt inspection failure rate by vendor over the last 90 days?",
     "status": "OK",
     "seconds": 37,
-    "thread_id": 177,
-    "response_id": 180,
-    "sql": "SELECT\n  \"v\".\"name\" AS \"vendor\",\n  CONCAT (\n    CAST(\n      CAST(\n        ROUND(\n          100.0 * SUM(\n            CASE\n              WHEN LOWER(\"q\".\"result\") = LOWER('Fail') THEN 1\n              ELSE 0\n            END\n          ) / COUNT(*),\n          2\n        ) AS VARCHAR\n      ) AS VARCHAR\n    ),\n    CAST('%' AS VARCHAR)\n  ) AS \"failure_rate\"\nFROM\n  \"ax_mfg_invent_quality_order_table\" AS \"q\"\n  JOIN \"ax_mfg_vend_table\" AS \"v\" USING (\"vend_account\")\nWHERE\n  LOWER(\"q\".\"test_group\") = LOWER('Receipt inspection')\n  AND \"q\".\"test_date\" >= CURRENT_DATE - INTERVAL '90' DAY\n  AND \"q\".\"test_date\" <= CURRENT_DATE\nGROUP BY\n  \"vend_account\",\n  \"v\".\"name\"\nORDER BY\n  \"v\".\"name\"",
-    "answer": "Receipt inspection failure rates over the last 90 days:\n\n- **Great Lakes Castings Inc.: 55.70%**\n- **Ohio Valley Foundry: 7.35%**\n- **Pacific Precision Castings: 5.74%**",
+    "thread_id": 229,
+    "response_id": 232,
+    "sql": "SELECT\n  \"v\".\"name\" AS \"vendor\",\n  COUNT(*) AS \"inspection_count\",\n  ROUND(\n    100.0 * COUNT(*) FILTER (\n      WHERE\n        \"q\".\"result\" = 'Fail'\n    ) / NULLIF(COUNT(*), 0),\n    2\n  ) AS \"failure_pct\"\nFROM\n  \"ax_mfg_invent_quality_order_table\" AS \"q\"\n  JOIN \"ax_mfg_vend_table\" AS \"v\" USING (\"vend_account\")\nWHERE\n  \"q\".\"test_group\" = 'Receipt inspection'\n  AND \"q\".\"test_date\" >= CURRENT_DATE - INTERVAL '90' DAY\nGROUP BY\n  \"vend_account\",\n  \"v\".\"name\"\nORDER BY\n  \"v\".\"name\"",
+    "answer": "Receipt inspection failure rates over the last 90 days:\n\n- **Great Lakes Castings Inc.** \u2014 **55.7%** (237 inspections)\n- **Ohio Valley Foundry** \u2014 **7.35%** (68 inspections)\n- **Pacific Precision Castings** \u2014 **5.74%** (122 inspections)",
     "columns": [
       "vendor",
-      "failure_rate"
+      "inspection_count",
+      "failure_pct"
     ],
     "rows": [
       [
         "Great Lakes Castings Inc.",
-        "55.70%"
+        237,
+        55.7
       ],
       [
         "Ohio Valley Foundry",
-        "7.35%"
+        68,
+        7.35
       ],
       [
         "Pacific Precision Castings",
-        "5.74%"
+        122,
+        5.74
       ]
     ],
     "row_count": 3,
@@ -208,34 +218,34 @@
     "question": "What is the customer on-time delivery rate by customer group for sales lines shipped in the last 90 days?",
     "status": "OK",
     "seconds": 33,
-    "thread_id": 178,
-    "response_id": 181,
-    "sql": "SELECT\n  \"c\".\"cust_group\" AS \"customer_group\",\n  CONCAT (\n    CAST(\n      CAST(\n        ROUND(\n          100.0 * COUNT(*) FILTER (\n            WHERE\n              \"l\".\"shipped_date\" <= \"l\".\"confirmed_ship_date\"\n          ) / NULLIF(COUNT(*), 0),\n          2\n        ) AS VARCHAR\n      ) AS VARCHAR\n    ),\n    CAST('%' AS VARCHAR)\n  ) AS \"on_time_delivery_rate\"\nFROM\n  \"ax_mfg_sales_line\" AS \"l\"\n  JOIN \"ax_mfg_sales_table\" AS \"h\" USING (\"sales_id\")\n  JOIN \"ax_mfg_cust_table\" AS \"c\" USING (\"cust_account\")\nWHERE\n  NOT \"l\".\"shipped_date\" IS NULL\n  AND \"l\".\"shipped_date\" >= CURRENT_DATE - INTERVAL '90' DAY\n  AND \"l\".\"shipped_date\" < CURRENT_DATE\nGROUP BY\n  \"c\".\"cust_group\"\nORDER BY\n  \"c\".\"cust_group\"",
-    "answer": "On-time delivery rates for sales lines shipped in the last 90 days:\n\n| Customer group | On-time delivery rate |\n|---|---:|\n| Distributor | 66.29% |\n| EPC Contractor | 61.16% |\n| Food & Beverage | 58.54% |\n| Municipal | 67.74% |\n| OEM | 62.05% |\n| Oil & Gas | 63.64% |\n| Power Generation | 77.27% |\n| Process Industry | 66.23% |",
+    "thread_id": 230,
+    "response_id": 233,
+    "sql": "SELECT\n  \"c\".\"cust_group\" AS \"customer_group\",\n  ROUND(\n    100.0 * COUNT(*) FILTER (\n      WHERE\n        \"l\".\"shipped_date\" <= \"l\".\"confirmed_ship_date\"\n    ) / NULLIF(COUNT(*), 0),\n    2\n  ) AS \"on_time_pct\"\nFROM\n  \"ax_mfg_sales_line\" AS \"l\"\n  JOIN \"ax_mfg_sales_table\" AS \"h\" USING (\"sales_id\")\n  JOIN \"ax_mfg_cust_table\" AS \"c\" USING (\"cust_account\")\nWHERE\n  \"l\".\"shipped_date\" >= CURRENT_DATE - INTERVAL '90' DAY\n  AND \"l\".\"shipped_date\" <= CURRENT_DATE\nGROUP BY\n  \"c\".\"cust_group\"\nORDER BY\n  \"c\".\"cust_group\"",
+    "answer": "Customer on-time delivery rates for sales lines shipped in the last 90 days:\n\n- Distributor: **66.29%**\n- EPC Contractor: **61.16%**\n- Food & Beverage: **58.54%**\n- Municipal: **67.74%**\n- OEM: **62.05%**\n- Oil & Gas: **63.64%**\n- Power Generation: **77.27%**\n- Process Industry: **66.23%**\n\nA shipment counts as on time if it shipped on or before its confirmed ship date.",
     "columns": [
       "customer_group",
-      "on_time_delivery_rate"
+      "on_time_pct"
     ],
     "rows": [
       [
         "Distributor",
-        "66.29%"
+        66.29
       ],
       [
         "EPC Contractor",
-        "61.16%"
+        61.16
       ],
       [
         "Food & Beverage",
-        "58.54%"
+        58.54
       ],
       [
         "Municipal",
-        "67.74%"
+        67.74
       ],
       [
         "OEM",
-        "62.05%"
+        62.05
       ]
     ],
     "row_count": 8,
@@ -250,15 +260,15 @@
   {
     "question": "Which 10 items had the biggest cost overrun (actual cost minus estimated cost) on production orders finished in the last 90 days?",
     "status": "OK",
-    "seconds": 37,
-    "thread_id": 179,
-    "response_id": 182,
-    "sql": "WITH\n  \"item_overruns\" AS (\n    SELECT\n      \"item_id\",\n      \"i\".\"item_name\" AS \"item_name\",\n      SUM(\"p\".\"real_cost\" - \"p\".\"est_cost\") AS \"total_cost_overrun_usd\"\n    FROM\n      \"ax_mfg_prod_table\" AS \"p\"\n      JOIN \"ax_mfg_invent_table\" AS \"i\" USING (\"item_id\")\n    WHERE\n      \"p\".\"finished_date\" >= CURRENT_DATE - INTERVAL '90' DAY\n      AND \"p\".\"finished_date\" < CURRENT_DATE + INTERVAL '1' DAY\n    GROUP BY\n      \"item_id\",\n      \"i\".\"item_name\"\n  ),\n  \"ranked_item_overruns\" AS (\n    SELECT\n      \"item_id\",\n      \"item_name\",\n      \"total_cost_overrun_usd\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"total_cost_overrun_usd\" DESC NULLS FIRST\n      ) AS \"rank\"\n    FROM\n      \"item_overruns\"\n  )\nSELECT\n  \"item_id\",\n  \"item_name\",\n  \"total_cost_overrun_usd\",\n  \"rank\"\nFROM\n  \"ranked_item_overruns\"\nWHERE\n  \"rank\" <= 10\nORDER BY\n  \"rank\",\n  \"total_cost_overrun_usd\" DESC NULLS FIRST",
-    "answer": "The 10 items with the largest total cost overruns on production orders finished in the last 90 days are:\n\n| Rank | Item | Cost overrun |\n|---:|---|---:|\n| 1 | Split-Case Pump 10x8 Ductile Iron | $132,036.35 |\n| 2 | Split-Case Pump 8x6 Ductile Iron | $91,045.72 |\n| 3 | Pump & Motor Package SPL 8x6 316 Stainless Steel 50 HP | $73,095.73 |\n| 4 | Split-Case Pump 10x8 316 Stainless Steel | $55,497.66 |\n| 5 | End-Suction Pump 6x4-13 316 Stainless Steel | $47,671.43 |\n| 6 | Split-Case Pump 12x10 316 Stainless Steel | $42,048.62 |\n| 7 | Split-Case Pump 8x6 316 Stainless Steel | $41,703.64 |\n| 8 | Pump & Motor Package ESP 6x4-13 316 Stainless Steel 50 HP | $38,025.94 |\n| 9 | Pump & Motor Package SPL 10x8 Ductile Iron 25 HP | $33,256.72 |\n| 10 | End-Suction Pump 4x3-10 316 Stainless Steel | $31,428.68 |",
+    "seconds": 41,
+    "thread_id": 231,
+    "response_id": 234,
+    "sql": "WITH\n  \"item_overruns\" AS (\n    SELECT\n      \"item_id\" AS \"item_id\",\n      \"i\".\"item_name\" AS \"item_name\",\n      SUM(\"p\".\"real_cost\" - \"p\".\"est_cost\") AS \"total_cost_overrun\"\n    FROM\n      \"ax_mfg_prod_table\" AS \"p\"\n      JOIN \"ax_mfg_invent_table\" AS \"i\" USING (\"item_id\")\n    WHERE\n      \"p\".\"finished_date\" >= CURRENT_DATE - INTERVAL '90' DAY\n      AND \"p\".\"finished_date\" <= CURRENT_DATE\n    GROUP BY\n      1,\n      \"i\".\"item_name\"\n  ),\n  \"ranked_item_overruns\" AS (\n    SELECT\n      \"item_id\",\n      \"item_name\",\n      \"total_cost_overrun\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"total_cost_overrun\" DESC NULLS FIRST\n      ) AS \"rank\"\n    FROM\n      \"item_overruns\"\n  )\nSELECT\n  \"ranked_item_overruns\".\"item_id\",\n  \"ranked_item_overruns\".\"item_name\",\n  \"ranked_item_overruns\".\"total_cost_overrun\",\n  \"ranked_item_overruns\".\"rank\"\nFROM\n  \"ranked_item_overruns\"\nWHERE\n  \"ranked_item_overruns\".\"rank\" <= 10\nORDER BY\n  \"ranked_item_overruns\".\"rank\",\n  \"ranked_item_overruns\".\"total_cost_overrun\" DESC NULLS FIRST",
+    "answer": "The 10 items with the largest total cost overruns on production orders finished in the last 90 days are:\n\n| Rank | Item | Cost overrun |\n|---:|---|---:|\n| 1 | Split-Case Pump 10x8 Ductile Iron | 132,036.35 |\n| 2 | Split-Case Pump 8x6 Ductile Iron | 91,045.72 |\n| 3 | Pump & Motor Package SPL 8x6 316 Stainless Steel 50 HP | 73,095.73 |\n| 4 | Split-Case Pump 10x8 316 Stainless Steel | 55,497.66 |\n| 5 | End-Suction Pump 6x4-13 316 Stainless Steel | 47,671.43 |\n| 6 | Split-Case Pump 12x10 316 Stainless Steel | 42,048.62 |\n| 7 | Split-Case Pump 8x6 316 Stainless Steel | 41,703.64 |\n| 8 | Pump & Motor Package ESP 6x4-13 316 Stainless Steel 50 HP | 38,025.94 |\n| 9 | Pump & Motor Package SPL 10x8 Ductile Iron 25 HP | 33,256.72 |\n| 10 | End-Suction Pump 4x3-10 316 Stainless Steel | 31,428.68 |\n\nOverrun is the actual cost minus the estimated cost, summed for each item.",
     "columns": [
       "item_id",
       "item_name",
-      "total_cost_overrun_usd",
+      "total_cost_overrun",
       "rank"
     ],
     "rows": [
@@ -305,47 +315,47 @@
   {
     "question": "Compare each work center's scrap rate in the last 8 weeks with the 8 weeks before that, and show the change in percentage points",
     "status": "OK",
-    "seconds": 50,
-    "thread_id": 180,
-    "response_id": 183,
-    "sql": "WITH\n  \"period_totals\" AS (\n    SELECT\n      \"r\".\"wrk_ctr_id\" AS \"wrk_ctr_id\",\n      SUM(\"r\".\"qty_error\") FILTER (\n        WHERE\n          \"r\".\"trans_date\" >= CURRENT_DATE - INTERVAL '56' DAY\n          AND \"r\".\"trans_date\" < CURRENT_DATE + INTERVAL '1' DAY\n      ) AS \"last_scrap\",\n      SUM(\"r\".\"qty_good\" + \"r\".\"qty_error\") FILTER (\n        WHERE\n          \"r\".\"trans_date\" >= CURRENT_DATE - INTERVAL '56' DAY\n          AND \"r\".\"trans_date\" < CURRENT_DATE + INTERVAL '1' DAY\n      ) AS \"last_total\",\n      SUM(\"r\".\"qty_error\") FILTER (\n        WHERE\n          \"r\".\"trans_date\" >= CURRENT_DATE - INTERVAL '112' DAY\n          AND \"r\".\"trans_date\" < CURRENT_DATE - INTERVAL '56' DAY\n      ) AS \"prior_scrap\",\n      SUM(\"r\".\"qty_good\" + \"r\".\"qty_error\") FILTER (\n        WHERE\n          \"r\".\"trans_date\" >= CURRENT_DATE - INTERVAL '112' DAY\n          AND \"r\".\"trans_date\" < CURRENT_DATE - INTERVAL '56' DAY\n      ) AS \"prior_total\"\n    FROM\n      \"ax_mfg_prod_journal_route\" AS \"r\"\n    WHERE\n      \"r\".\"trans_date\" >= CURRENT_DATE - INTERVAL '112' DAY\n      AND \"r\".\"trans_date\" < CURRENT_DATE + INTERVAL '1' DAY\n    GROUP BY\n      \"r\".\"wrk_ctr_id\"\n  )\nSELECT\n  \"p\".\"wrk_ctr_id\" AS \"work_center\",\n  (\n    CONCAT (\n      CAST(\n        ROUND(\n          100.0 * \"p\".\"last_scrap\" / NULLIF(\"p\".\"last_total\", 0),\n          2\n        ) AS VARCHAR\n      ),\n      CAST('%' AS VARCHAR)\n    )\n  ) AS \"last_8_weeks_scrap_rate\",\n  (\n    CONCAT (\n      CAST(\n        ROUND(\n          100.0 * \"p\".\"prior_scrap\" / NULLIF(\"p\".\"prior_total\", 0),\n          2\n        ) AS VARCHAR\n      ),\n      CAST('%' AS VARCHAR)\n    )\n  ) AS \"prior_8_weeks_scrap_rate\",\n  (\n    CONCAT (\n      CAST(\n        ROUND(\n          100.0 * \"p\".\"last_scrap\" / NULLIF(\"p\".\"last_total\", 0) - 100.0 * \"p\".\"prior_scrap\" / NULLIF(\"p\".\"prior_total\", 0),\n          2\n        ) AS VARCHAR\n      ),\n      CAST(' percentage points' AS VARCHAR)\n    )\n  ) AS \"change_percentage_points\"\nFROM\n  \"period_totals\" AS \"p\"\nORDER BY\n  \"p\".\"wrk_ctr_id\"",
-    "answer": "### Scrap rate comparison\n\n| Work center | Last 8 weeks | Previous 8 weeks | Change |\n|---|---:|---:|---:|\n| ASM-01 | 0.64% | 0.44% | +0.20 percentage points |\n| ASM-02 | 0.51% | 0.24% | +0.28 percentage points |\n| CNC-01 | 2.69% | 1.40% | +1.29 percentage points |\n| CNC-02 | 2.37% | 1.53% | +0.84 percentage points |\n| CNC-03 | 2.25% | 0.95% | +1.29 percentage points |\n| CNC-04 | 7.05% | 2.25% | +4.79 percentage points |\n| CNC-05 | 1.62% | 1.52% | +0.10 percentage points |\n| DBR-01 | 0.00% | 0.00% | 0.00 percentage points |\n| LTH-01 | 0.00% | 0.00% | 0.00 percentage points |\n| LTH-02 | 0.00% | 0.00% | 0.00 percentage points |\n| PCK-01 | 0.00% | 0.00% | 0.00 percentage points |\n| PNT-01 | 0.00% | 0.00% | 0.00 percentage points |\n| TST-01 | 0.48% | 0.29% | +0.19 percentage points |\n| WLD-01 | 0.00% | 0.00% | 0.00 percentage points |\n\nScrap rates increased at every work center with nonzero scrap in either period. **CNC-04 had the largest increase**, rising by 4.79 percentage points.",
+    "seconds": 43,
+    "thread_id": 232,
+    "response_id": 235,
+    "sql": "WITH\n  \"period_sums\" AS (\n    SELECT\n      \"j\".\"wrk_ctr_id\",\n      SUM(\"j\".\"qty_error\") FILTER (\n        WHERE\n          \"j\".\"trans_date\" >= CURRENT_DATE - INTERVAL '56' DAY\n          AND \"j\".\"trans_date\" < CURRENT_DATE\n      ) AS \"scrap_last_8_weeks\",\n      SUM(\"j\".\"qty_good\" + \"j\".\"qty_error\") FILTER (\n        WHERE\n          \"j\".\"trans_date\" >= CURRENT_DATE - INTERVAL '56' DAY\n          AND \"j\".\"trans_date\" < CURRENT_DATE\n      ) AS \"total_last_8_weeks\",\n      SUM(\"j\".\"qty_error\") FILTER (\n        WHERE\n          \"j\".\"trans_date\" >= CURRENT_DATE - INTERVAL '112' DAY\n          AND \"j\".\"trans_date\" < CURRENT_DATE - INTERVAL '56' DAY\n      ) AS \"scrap_prior_8_weeks\",\n      SUM(\"j\".\"qty_good\" + \"j\".\"qty_error\") FILTER (\n        WHERE\n          \"j\".\"trans_date\" >= CURRENT_DATE - INTERVAL '112' DAY\n          AND \"j\".\"trans_date\" < CURRENT_DATE - INTERVAL '56' DAY\n      ) AS \"total_prior_8_weeks\"\n    FROM\n      \"ax_mfg_prod_journal_route\" AS \"j\"\n    WHERE\n      \"j\".\"trans_date\" >= CURRENT_DATE - INTERVAL '112' DAY\n      AND \"j\".\"trans_date\" < CURRENT_DATE\n    GROUP BY\n      \"j\".\"wrk_ctr_id\"\n  ),\n  \"scrap_rates\" AS (\n    SELECT\n      \"p\".\"wrk_ctr_id\",\n      ROUND(\n        100.0 * \"p\".\"scrap_last_8_weeks\" / NULLIF(\"p\".\"total_last_8_weeks\", 0),\n        2\n      ) AS \"last_8_weeks_scrap_pct\",\n      ROUND(\n        100.0 * \"p\".\"scrap_prior_8_weeks\" / NULLIF(\"p\".\"total_prior_8_weeks\", 0),\n        2\n      ) AS \"prior_8_weeks_scrap_pct\",\n      ROUND(\n        100.0 * \"p\".\"scrap_last_8_weeks\" / NULLIF(\"p\".\"total_last_8_weeks\", 0) - 100.0 * \"p\".\"scrap_prior_8_weeks\" / NULLIF(\"p\".\"total_prior_8_weeks\", 0),\n        2\n      ) AS \"change_pp\"\n    FROM\n      \"period_sums\" AS \"p\"\n  )\nSELECT\n  \"r\".\"wrk_ctr_id\",\n  \"r\".\"last_8_weeks_scrap_pct\",\n  \"r\".\"prior_8_weeks_scrap_pct\",\n  \"r\".\"change_pp\"\nFROM\n  \"scrap_rates\" AS \"r\"\nORDER BY\n  \"r\".\"wrk_ctr_id\"",
+    "answer": "### Scrap rate comparison\n\n| Work center | Last 8 weeks | Previous 8 weeks | Change |\n|---|---:|---:|---:|\n| ASM-01 | 0.64% | 0.44% | +0.20 pp |\n| ASM-02 | 0.51% | 0.24% | +0.28 pp |\n| CNC-01 | 2.69% | 1.40% | +1.29 pp |\n| CNC-02 | 2.37% | 1.53% | +0.84 pp |\n| CNC-03 | 2.25% | 0.95% | +1.29 pp |\n| CNC-04 | 7.05% | 2.25% | +4.79 pp |\n| CNC-05 | 1.62% | 1.52% | +0.10 pp |\n| DBR-01 | 0.00% | 0.00% | 0.00 pp |\n| LTH-01 | 0.00% | 0.00% | 0.00 pp |\n| LTH-02 | 0.00% | 0.00% | 0.00 pp |\n| PCK-01 | 0.00% | 0.00% | 0.00 pp |\n| PNT-01 | 0.00% | 0.00% | 0.00 pp |\n| TST-01 | 0.48% | 0.29% | +0.19 pp |\n| WLD-01 | 0.00% | 0.00% | 0.00 pp |\n\nScrap rates increased at every work center with scrap activity. **CNC-04 had the largest increase**, at 4.79 percentage points.",
     "columns": [
-      "work_center",
-      "last_8_weeks_scrap_rate",
-      "prior_8_weeks_scrap_rate",
-      "change_percentage_points"
+      "wrk_ctr_id",
+      "last_8_weeks_scrap_pct",
+      "prior_8_weeks_scrap_pct",
+      "change_pp"
     ],
     "rows": [
       [
         "ASM-01",
-        "0.64%",
-        "0.44%",
-        "0.20 percentage points"
+        0.64,
+        0.44,
+        0.2
       ],
       [
         "ASM-02",
-        "0.51%",
-        "0.24%",
-        "0.28 percentage points"
+        0.51,
+        0.24,
+        0.28
       ],
       [
         "CNC-01",
-        "2.69%",
-        "1.40%",
-        "1.29 percentage points"
+        2.69,
+        1.4,
+        1.29
       ],
       [
         "CNC-02",
-        "2.37%",
-        "1.53%",
-        "0.84 percentage points"
+        2.37,
+        1.53,
+        0.84
       ],
       [
         "CNC-03",
-        "2.25%",
-        "0.95%",
-        "1.29 percentage points"
+        2.25,
+        0.95,
+        1.29
       ]
     ],
     "row_count": 14,
@@ -360,40 +370,46 @@
   {
     "question": "For each vendor, what were the on-time delivery rate of purchase lines received in the last 180 days and the receipt inspection failure rate over the same 180 days?",
     "status": "OK",
-    "seconds": 57,
-    "thread_id": 181,
-    "response_id": 184,
-    "sql": "WITH\n  \"vendors\" AS (\n    SELECT\n      \"v\".\"vend_account\" AS \"vend_account\",\n      \"v\".\"name\" AS \"vendor_name\"\n    FROM\n      \"ax_mfg_vend_table\" AS \"v\"\n  ),\n  \"on_time\" AS (\n    SELECT\n      \"h\".\"vend_account\" AS \"vend_account\",\n      CONCAT (\n        CAST(\n          CAST(\n            CAST(\n              ROUND(\n                100.0 * SUM(\n                  CASE\n                    WHEN \"l\".\"received_date\" <= \"l\".\"confirmed_delivery_date\" THEN 1\n                    ELSE 0\n                  END\n                ) / NULLIF(COUNT(*), 0),\n                2\n              ) AS DECIMAL(18, 2)\n            ) AS VARCHAR\n          ) AS VARCHAR\n        ),\n        CAST('%' AS VARCHAR)\n      ) AS \"on_time_delivery_rate\"\n    FROM\n      \"ax_mfg_purch_line\" AS \"l\"\n      JOIN \"ax_mfg_purch_table\" AS \"h\" USING (\"purch_id\")\n    WHERE\n      \"l\".\"received_date\" >= CURRENT_DATE - INTERVAL '180' DAY\n    GROUP BY\n      \"h\".\"vend_account\"\n  ),\n  \"inspection_failure\" AS (\n    SELECT\n      \"q\".\"vend_account\" AS \"vend_account\",\n      CONCAT (\n        CAST(\n          CAST(\n            CAST(\n              ROUND(\n                100.0 * SUM(\n                  CASE\n                    WHEN \"q\".\"result\" = 'Fail' THEN 1\n                    ELSE 0\n                  END\n                ) / NULLIF(COUNT(*), 0),\n                2\n              ) AS DECIMAL(18, 2)\n            ) AS VARCHAR\n          ) AS VARCHAR\n        ),\n        CAST('%' AS VARCHAR)\n      ) AS \"receipt_inspection_failure_rate\"\n    FROM\n      \"ax_mfg_invent_quality_order_table\" AS \"q\"\n    WHERE\n      \"q\".\"test_group\" = 'Receipt inspection'\n      AND \"q\".\"test_date\" >= CURRENT_DATE - INTERVAL '180' DAY\n    GROUP BY\n      \"q\".\"vend_account\"\n  )\nSELECT\n  \"v\".\"vendor_name\" AS \"vendor\",\n  \"o\".\"on_time_delivery_rate\" AS \"on_time_delivery_rate\",\n  \"i\".\"receipt_inspection_failure_rate\" AS \"receipt_inspection_failure_rate\"\nFROM\n  \"vendors\" AS \"v\"\n  LEFT JOIN \"on_time\" AS \"o\" USING (\"vend_account\")\n  LEFT JOIN \"inspection_failure\" AS \"i\" USING (\"vend_account\")\nORDER BY\n  \"v\".\"vendor_name\"",
-    "answer": "### Vendor delivery and inspection rates (last 180 days)\n\n| Vendor | On-time delivery rate | Receipt inspection failure rate |\n|---|---:|---:|\n| Buckeye Fastener Supply | 87.50% | No inspection results |\n| Great Lakes Castings Inc. | 69.96% | 34.40% |\n| Keystone Motor Supply | 100.00% | No inspection results |\n| Lakeshore Coatings | 100.00% | No inspection results |\n| Miami Valley Crating | 87.50% | No inspection results |\n| Midwest Alloy Supply | 92.98% | No inspection results |\n| Ohio Valley Foundry | 93.35% | 6.50% |\n| Pacific Precision Castings | 92.28% | 5.88% |\n| Precision Bearing Co. | 95.83% | No inspection results |\n| SealTech Industries | 91.67% | No inspection results |\n| Summit Electric Motors | 100.00% | No inspection results |\n\n\u201cNo inspection results\u201d means no receipt inspection data was available for that vendor during the period.",
+    "seconds": 49,
+    "thread_id": 233,
+    "response_id": 236,
+    "sql": "WITH\n  \"vendors\" AS (\n    SELECT\n      \"v\".\"vend_account\" AS \"vend_account\",\n      \"v\".\"name\" AS \"vendor_name\"\n    FROM\n      \"ax_mfg_vend_table\" AS \"v\"\n  ),\n  \"delivery_rates\" AS (\n    SELECT\n      \"h\".\"vend_account\" AS \"vend_account\",\n      ROUND(\n        100.0 * AVG(\n          CASE\n            WHEN \"l\".\"received_date\" <= \"l\".\"confirmed_delivery_date\" THEN 1.0\n            ELSE 0.0\n          END\n        ),\n        2\n      ) AS \"on_time_delivery_pct\"\n    FROM\n      \"ax_mfg_purch_line\" AS \"l\"\n      JOIN \"ax_mfg_purch_table\" AS \"h\" USING (\"purch_id\")\n    WHERE\n      \"l\".\"received_date\" >= CURRENT_DATE - INTERVAL '180' DAY\n      AND \"l\".\"received_date\" <= CURRENT_DATE\n    GROUP BY\n      \"h\".\"vend_account\"\n  ),\n  \"inspection_rates\" AS (\n    SELECT\n      \"q\".\"vend_account\" AS \"vend_account\",\n      ROUND(\n        100.0 * AVG(\n          CASE\n            WHEN LOWER(\"q\".\"result\") = LOWER('Fail') THEN 1.0\n            ELSE 0.0\n          END\n        ),\n        2\n      ) AS \"inspection_failure_pct\"\n    FROM\n      \"ax_mfg_invent_quality_order_table\" AS \"q\"\n    WHERE\n      LOWER(\"q\".\"test_group\") = LOWER('Receipt inspection')\n      AND \"q\".\"test_date\" >= CURRENT_DATE - INTERVAL '180' DAY\n      AND \"q\".\"test_date\" <= CURRENT_DATE\n    GROUP BY\n      \"q\".\"vend_account\"\n  )\nSELECT\n  \"vend_account\",\n  \"v\".\"vendor_name\",\n  \"d\".\"on_time_delivery_pct\",\n  \"i\".\"inspection_failure_pct\"\nFROM\n  \"vendors\" AS \"v\"\n  LEFT JOIN \"delivery_rates\" AS \"d\" USING (\"vend_account\")\n  LEFT JOIN \"inspection_rates\" AS \"i\" USING (\"vend_account\")",
+    "answer": "### Vendor performance over the last 180 days\n\n| Vendor | On-time delivery rate | Receipt inspection failure rate |\n|---|---:|---:|\n| Great Lakes Castings Inc. | 69.96% | 34.40% |\n| Ohio Valley Foundry | 93.35% | 6.50% |\n| Pacific Precision Castings | 92.28% | 5.88% |\n| Midwest Alloy Supply | 92.98% | No inspection results |\n| Summit Electric Motors | 100.00% | No inspection results |\n| SealTech Industries | 91.67% | No inspection results |\n| Precision Bearing Co. | 95.83% | No inspection results |\n| Buckeye Fastener Supply | 87.50% | No inspection results |\n| Lakeshore Coatings | 100.00% | No inspection results |\n| Miami Valley Crating | 87.50% | No inspection results |\n| Keystone Motor Supply | 100.00% | No inspection results |\n\n\u201cNo inspection results\u201d means no receipt inspection failure rate was available for that vendor during this period.",
     "columns": [
-      "vendor",
-      "on_time_delivery_rate",
-      "receipt_inspection_failure_rate"
+      "vend_account",
+      "vendor_name",
+      "on_time_delivery_pct",
+      "inspection_failure_pct"
     ],
     "rows": [
       [
-        "Buckeye Fastener Supply",
-        "87.50%",
-        null
-      ],
-      [
+        "V1001",
         "Great Lakes Castings Inc.",
-        "69.96%",
-        "34.40%"
+        69.96,
+        34.4
       ],
       [
-        "Keystone Motor Supply",
-        "100.00%",
+        "V1002",
+        "Ohio Valley Foundry",
+        93.35,
+        6.5
+      ],
+      [
+        "V1003",
+        "Pacific Precision Castings",
+        92.28,
+        5.88
+      ],
+      [
+        "V1004",
+        "Midwest Alloy Supply",
+        92.98,
         null
       ],
       [
-        "Lakeshore Coatings",
-        "100.00%",
-        null
-      ],
-      [
-        "Miami Valley Crating",
-        "87.50%",
+        "V1005",
+        "Summit Electric Motors",
+        100,
         null
       ]
     ],
@@ -409,15 +425,15 @@
   {
     "question": "Which items have more open sales order quantity due to ship in the next 4 weeks than available stock (physical inventory minus reserved), and what is the shortfall for each?",
     "status": "OK",
-    "seconds": 37,
-    "thread_id": 182,
-    "response_id": 185,
-    "sql": "SELECT\n  \"item_id\" AS \"item_id\",\n  \"i\".\"item_name\" AS \"item_name\",\n  SUM(\"s\".\"qty_ordered\") AS \"open_qty_due\",\n  \"inv\".\"physical_inventory\" - \"inv\".\"reserved_physical\" AS \"available_stock\",\n  SUM(\"s\".\"qty_ordered\") - (\n    \"inv\".\"physical_inventory\" - \"inv\".\"reserved_physical\"\n  ) AS \"shortfall\"\nFROM\n  \"ax_mfg_sales_line\" AS \"s\"\n  JOIN \"ax_mfg_invent_table\" AS \"i\" USING (\"item_id\")\n  JOIN \"ax_mfg_invent_sum\" AS \"inv\" USING (\"item_id\")\nWHERE\n  LOWER(\"s\".\"line_status\") = LOWER('Open order')\n  AND \"s\".\"confirmed_ship_date\" >= CURRENT_DATE\n  AND \"s\".\"confirmed_ship_date\" < CURRENT_DATE + INTERVAL '28' DAY\nGROUP BY\n  1,\n  \"i\".\"item_name\",\n  \"inv\".\"physical_inventory\",\n  \"inv\".\"reserved_physical\"\nHAVING\n  SUM(\"s\".\"qty_ordered\") > \"inv\".\"physical_inventory\" - \"inv\".\"reserved_physical\"\nORDER BY\n  \"shortfall\" DESC NULLS FIRST",
-    "answer": "Several items have open orders due within the next 4 weeks that exceed available stock. The largest shortfalls are:\n\n| Item | Open quantity due | Available stock | Shortfall |\n|---|---:|---:|---:|\n| End-Suction Pump 4x3-10 Cast Iron | 52 | 1 | **51** |\n| Ball Valve 1\" Carbon Steel Threaded | 43 | 3 | **40** |\n| Ball Valve 1/2\" Carbon Steel Threaded | 49 | 9 | **40** |\n| Ball Valve 1\" Carbon Steel Flanged | 42 | 2 | **40** |\n| Pressure Relief Valve 1/2\" Carbon Steel 150 psi | 43 | 4 | **39** |\n| Ball Valve 1-1/2\" Carbon Steel Threaded | 41 | 3 | **38** |\n| Ball Valve 3/4\" 316 Stainless Steel Flanged | 36 | 0 | **36** |\n| Ball Valve 2\" Carbon Steel Flanged | 34 | 0 | **34** |\n| End-Suction Pump 2x1.5-8 Ductile Iron | 35 | 1 | **34** |\n| End-Suction Pump 2x1.5-8 Cast Iron | 33 | 1 | **32** |\n\nMore items also have shortfalls; they\u2019re omitted here.",
+    "seconds": 45,
+    "thread_id": 234,
+    "response_id": 237,
+    "sql": "SELECT\n  \"item_id\" AS \"item_id\",\n  \"i\".\"item_name\" AS \"item_name\",\n  SUM(\"s\".\"qty_ordered\") AS \"open_sales_quantity\",\n  (\n    \"inv\".\"physical_inventory\" - \"inv\".\"reserved_physical\"\n  ) AS \"available_stock\",\n  (\n    SUM(\"s\".\"qty_ordered\") - (\n      \"inv\".\"physical_inventory\" - \"inv\".\"reserved_physical\"\n    )\n  ) AS \"shortfall\"\nFROM\n  \"ax_mfg_sales_line\" AS \"s\"\n  JOIN \"ax_mfg_invent_sum\" AS \"inv\" USING (\"item_id\")\n  JOIN \"ax_mfg_invent_table\" AS \"i\" USING (\"item_id\")\nWHERE\n  LOWER(\"s\".\"line_status\") = LOWER('Open order')\n  AND \"s\".\"confirmed_ship_date\" >= CURRENT_DATE\n  AND \"s\".\"confirmed_ship_date\" < CURRENT_DATE + INTERVAL '28' DAY\nGROUP BY\n  1,\n  \"i\".\"item_name\",\n  \"inv\".\"physical_inventory\",\n  \"inv\".\"reserved_physical\"\nHAVING\n  SUM(\"s\".\"qty_ordered\") > \"inv\".\"physical_inventory\" - \"inv\".\"reserved_physical\"\nORDER BY\n  \"shortfall\" DESC NULLS FIRST",
+    "answer": "The largest shortfalls for open orders due to ship within the next four weeks are:\n\n| Item | Shortfall |\n|---|---:|\n| End-Suction Pump 4x3-10 Cast Iron | 51 |\n| Ball Valve 1\" Carbon Steel Threaded | 40 |\n| Ball Valve 1/2\" Carbon Steel Threaded | 40 |\n| Ball Valve 1\" Carbon Steel Flanged | 40 |\n| Pressure Relief Valve 1/2\" Carbon Steel 150 psi | 39 |\n| Ball Valve 1-1/2\" Carbon Steel Threaded | 38 |\n| Ball Valve 3/4\" 316 Stainless Steel Flanged | 36 |\n| Ball Valve 2\" Carbon Steel Flanged | 34 |\n| End-Suction Pump 2x1.5-8 Ductile Iron | 34 |\n| End-Suction Pump 2x1.5-8 Cast Iron | 32 |\n\nMore items also have shortfalls; those results are omitted here.",
     "columns": [
       "item_id",
       "item_name",
-      "open_qty_due",
+      "open_sales_quantity",
       "available_stock",
       "shortfall"
     ],
@@ -470,41 +486,35 @@
   {
     "question": "Show total shipped sales revenue for each complete month over the last 24 months, excluding the current month",
     "status": "OK",
-    "seconds": 33,
-    "thread_id": 183,
-    "response_id": 186,
-    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"l\".\"shipped_date\") AS \"month\",\n  SUM(\"l\".\"line_amount\") AS \"total_shipped_revenue_usd\"\nFROM\n  \"ax_mfg_sales_line\" AS \"l\"\nWHERE\n  \"l\".\"shipped_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '24' MONTH\n  AND \"l\".\"shipped_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('MONTH', \"l\".\"shipped_date\")\nORDER BY\n  DATE_TRUNC ('MONTH', \"l\".\"shipped_date\")",
+    "seconds": 29,
+    "thread_id": 235,
+    "response_id": 238,
+    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"s\".\"shipped_date\") AS \"shipment_month\",\n  SUM(\"s\".\"line_amount\") AS \"total_shipped_revenue_usd\"\nFROM\n  \"ax_mfg_sales_line\" AS \"s\"\nWHERE\n  NOT \"s\".\"shipped_date\" IS NULL\n  AND \"s\".\"shipped_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '24' MONTH\n  AND \"s\".\"shipped_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('MONTH', \"s\".\"shipped_date\")\nORDER BY\n  \"shipment_month\"",
     "answer": "### Shipped sales revenue by month\n\n| Month | Revenue (USD) |\n|---|---:|\n| Nov 2024 | $5,243,710.31 |\n| Dec 2024 | $8,733,145.19 |\n| Jan 2025 | $7,506,949.14 |\n| Feb 2025 | $6,411,955.74 |\n| Mar 2025 | $7,872,718.32 |\n| Apr 2025 | $9,216,391.05 |\n| May 2025 | $9,199,105.40 |\n| Jun 2025 | $9,008,074.39 |\n| Jul 2025 | $8,142,738.39 |\n| Aug 2025 | $9,692,544.60 |\n| Sep 2025 | $7,639,388.11 |\n| Oct 2025 | $8,809,947.60 |\n| Nov 2025 | $6,362,860.29 |\n| Dec 2025 | $8,209,240.52 |\n| Jan 2026 | $8,728,243.09 |\n| Feb 2026 | $6,842,186.51 |\n| Mar 2026 | $7,890,943.72 |\n| Apr 2026 | $9,263,936.07 |\n| May 2026 | $11,090,382.23 |\n| Jun 2026 | $9,450,584.83 |\n| Jul 2026 | $9,963,514.95 |\n| Aug 2026 | $7,495,695.88 |\n| Sep 2026 | $11,718,911.96 |\n| Oct 2026 | $12,394,640.94 |",
     "columns": [
-      "month",
-      "total_shipped_revenue_usd",
-      "date_trunc"
+      "shipment_month",
+      "total_shipped_revenue_usd"
     ],
     "rows": [
       [
         "2024-11-01 00:00:00.000000",
-        5243710.31,
-        "2024-11-01 00:00:00.000000"
+        5243710.31
       ],
       [
         "2024-12-01 00:00:00.000000",
-        8733145.19,
-        "2024-12-01 00:00:00.000000"
+        8733145.19
       ],
       [
         "2025-01-01 00:00:00.000000",
-        7506949.14,
-        "2025-01-01 00:00:00.000000"
+        7506949.14
       ],
       [
         "2025-02-01 00:00:00.000000",
-        6411955.74,
-        "2025-02-01 00:00:00.000000"
+        6411955.74
       ],
       [
         "2025-03-01 00:00:00.000000",
-        7872718.32,
-        "2025-03-01 00:00:00.000000"
+        7872718.32
       ]
     ],
     "row_count": 24,
@@ -515,7 +525,7 @@
     "periods": 6,
     "verified": null,
     "forecast": {
-      "date_column": "month",
+      "date_column": "shipment_month",
       "target_column": "total_shipped_revenue_usd",
       "status": "FINISHED",
       "seconds": 4,
@@ -545,34 +555,34 @@
   {
     "question": "Show total good units produced per week for each of the last 100 complete weeks",
     "status": "OK",
-    "seconds": 39,
-    "thread_id": 184,
-    "response_id": 187,
-    "sql": "SELECT\n  DATE_TRUNC ('WEEK', \"p\".\"trans_date\") AS \"week_start\",\n  SUM(\"p\".\"qty_good\") AS \"total_good_units\"\nFROM\n  \"ax_mfg_prod_journal_prod\" AS \"p\"\nWHERE\n  \"p\".\"trans_date\" >= DATE_TRUNC ('WEEK', CURRENT_DATE) - (100 * INTERVAL '7' DAY)\n  AND \"p\".\"trans_date\" < DATE_TRUNC ('WEEK', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('WEEK', \"p\".\"trans_date\")\nORDER BY\n  \"week_start\"",
-    "answer": "### Good units produced per week\n\n| Week starting | Good units |\n|---|---:|\n| Dec 9, 2024 | 494 |\n| Dec 16, 2024 | 540 |\n| Dec 23, 2024 | 527 |\n| Dec 30, 2024 | 682 |\n| Jan 6, 2025 | 645 |\n| Jan 13, 2025 | 598 |\n| Jan 20, 2025 | 526 |\n| Jan 27, 2025 | 492 |\n| Feb 3, 2025 | 540 |\n| Feb 10, 2025 | 510 |\n| Feb 17, 2025 | 455 |\n| Feb 24, 2025 | 510 |\n| Mar 3, 2025 | 587 |\n| Mar 10, 2025 | 641 |\n| Mar 17, 2025 | 674 |\n| Mar 24, 2025 | 609 |\n| Mar 31, 2025 | 565 |\n| Apr 7, 2025 | 625 |\n| Apr 14, 2025 | 501 |\n| Apr 21, 2025 | 628 |\n| Apr 28, 2025 | 492 |\n| May 5, 2025 | 737 |\n| May 12, 2025 | 569 |\n| May 19, 2025 | 704 |\n| May 26, 2025 | 582 |\n| Jun 2, 2025 | 572 |\n| Jun 9, 2025 | 683 |\n| Jun 16, 2025 | 558 |\n| Jun 23, 2025 | 574 |\n| Jun 30, 2025 | 538 |\n| Jul 7, 2025 | 575 |\n| Jul 14, 2025 | 813 |\n| Jul 21, 2025 | 562 |\n| Jul 28, 2025 | 595 |\n| Aug 4, 2025 | 545 |\n| Aug 11, 2025 | 546 |\n| Aug 18, 2025 | 565 |\n| Aug 25, 2025 | 608 |\n| Sep 1, 2025 | 507 |\n| Sep 8, 2025 | 571 |\n| Sep 15, 2025 | 564 |\n| Sep 22, 2025 | 563 |\n| Sep 29, 2025 | 461 |\n| Oct 6, 2025 | 716 |\n| Oct 13, 2025 | 428 |\n| Oct 20, 2025 | 483 |\n| Oct 27, 2025 | 499 |\n| Nov 3, 2025 | 518 |\n| Nov 10, 2025 | 551 |\n| Nov 17, 2025 | 659 |\n| Nov 24, 2025 | 560 |\n| Dec 1, 2025 | 570 |\n| Dec 8, 2025 | 553 |\n| Dec 15, 2025 | 560 |\n| Dec 22, 2025 | 460 |\n| Dec 29, 2025 | 649 |\n| Jan 5, 2026 | 536 |\n| Jan 12, 2026 | 535 |\n| Jan 19, 2026 | 604 |\n| Jan 26, 2026 | 518 |\n| Feb 2, 2026 | 572 |\n| Feb 9, 2026 | 679 |\n| Feb 16, 2026 | 541 |\n| Feb 23, 2026 | 677 |\n| Mar 2, 2026 | 545 |\n| Mar 9, 2026 | 673 |\n| Mar 16, 2026 | 606 |\n| Mar 23, 2026 | 586 |\n| Mar 30, 2026 | 600 |\n| Apr 6, 2026 | 584 |\n| Apr 13, 2026 | 678 |\n| Apr 20, 2026 | 742 |\n| Apr 27, 2026 | 530 |\n| May 4, 2026 | 703 |\n| May 11, 2026 | 734 |\n| May 18, 2026 | 676 |\n| May 25, 2026 | 687 |\n| Jun 1, 2026 | 626 |\n| Jun 8, 2026 | 504 |\n| Jun 15, 2026 | 736 |\n| Jun 22, 2026 | 619 |\n| Jun 29, 2026 | 615 |\n| Jul 6, 2026 | 741 |\n| Jul 13, 2026 | 635 |\n| Jul 20, 2026 | 621 |\n| Jul 27, 2026 | 679 |\n| Aug 3, 2026 | 407 |\n| Aug 10, 2026 | 434 |\n| Aug 17, 2026 | 475 |\n| Aug 24, 2026 | 535 |\n| Aug 31, 2026 | 759 |\n| Sep 7, 2026 | 537 |\n| Sep 14, 2026 | 699 |\n| Sep 21, 2026 | 795 |\n| Sep 28, 2026 | 610 |\n| Oct 5, 2026 | 641 |\n| Oct 12, 2026 | 625 |\n| Oct 19, 2026 | 644 |\n| Oct 26, 2026 | 730 |\n| Nov 2, 2026 | 613 |",
+    "seconds": 42,
+    "thread_id": 236,
+    "response_id": 239,
+    "sql": "SELECT\n  CAST(DATE_TRUNC ('WEEK', \"t\".\"trans_date\") AS DATE) AS \"week_start\",\n  SUM(\"t\".\"qty_good\") AS \"total_good_units\"\nFROM\n  \"ax_mfg_prod_journal_prod\" AS \"t\"\nWHERE\n  \"t\".\"trans_date\" >= DATE_TRUNC ('WEEK', CURRENT_DATE) - (100 * INTERVAL '7' DAY)\n  AND \"t\".\"trans_date\" < DATE_TRUNC ('WEEK', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('WEEK', \"t\".\"trans_date\")\nORDER BY\n  \"week_start\"",
+    "answer": "| Week starting | Good units |\n|---|---:|\n| 2024-12-09 | 494 |\n| 2024-12-16 | 540 |\n| 2024-12-23 | 527 |\n| 2024-12-30 | 682 |\n| 2025-01-06 | 645 |\n| 2025-01-13 | 598 |\n| 2025-01-20 | 526 |\n| 2025-01-27 | 492 |\n| 2025-02-03 | 540 |\n| 2025-02-10 | 510 |\n| 2025-02-17 | 455 |\n| 2025-02-24 | 510 |\n| 2025-03-03 | 587 |\n| 2025-03-10 | 641 |\n| 2025-03-17 | 674 |\n| 2025-03-24 | 609 |\n| 2025-03-31 | 565 |\n| 2025-04-07 | 625 |\n| 2025-04-14 | 501 |\n| 2025-04-21 | 628 |\n| 2025-04-28 | 492 |\n| 2025-05-05 | 737 |\n| 2025-05-12 | 569 |\n| 2025-05-19 | 704 |\n| 2025-05-26 | 582 |\n| 2025-06-02 | 572 |\n| 2025-06-09 | 683 |\n| 2025-06-16 | 558 |\n| 2025-06-23 | 574 |\n| 2025-06-30 | 538 |\n| 2025-07-07 | 575 |\n| 2025-07-14 | 813 |\n| 2025-07-21 | 562 |\n| 2025-07-28 | 595 |\n| 2025-08-04 | 545 |\n| 2025-08-11 | 546 |\n| 2025-08-18 | 565 |\n| 2025-08-25 | 608 |\n| 2025-09-01 | 507 |\n| 2025-09-08 | 571 |\n| 2025-09-15 | 564 |\n| 2025-09-22 | 563 |\n| 2025-09-29 | 461 |\n| 2025-10-06 | 716 |\n| 2025-10-13 | 428 |\n| 2025-10-20 | 483 |\n| 2025-10-27 | 499 |\n| 2025-11-03 | 518 |\n| 2025-11-10 | 551 |\n| 2025-11-17 | 659 |\n| 2025-11-24 | 560 |\n| 2025-12-01 | 570 |\n| 2025-12-08 | 553 |\n| 2025-12-15 | 560 |\n| 2025-12-22 | 460 |\n| 2025-12-29 | 649 |\n| 2026-01-05 | 536 |\n| 2026-01-12 | 535 |\n| 2026-01-19 | 604 |\n| 2026-01-26 | 518 |\n| 2026-02-02 | 572 |\n| 2026-02-09 | 679 |\n| 2026-02-16 | 541 |\n| 2026-02-23 | 677 |\n| 2026-03-02 | 545 |\n| 2026-03-09 | 673 |\n| 2026-03-16 | 606 |\n| 2026-03-23 | 586 |\n| 2026-03-30 | 600 |\n| 2026-04-06 | 584 |\n| 2026-04-13 | 678 |\n| 2026-04-20 | 742 |\n| 2026-04-27 | 530 |\n| 2026-05-04 | 703 |\n| 2026-05-11 | 734 |\n| 2026-05-18 | 676 |\n| 2026-05-25 | 687 |\n| 2026-06-01 | 626 |\n| 2026-06-08 | 504 |\n| 2026-06-15 | 736 |\n| 2026-06-22 | 619 |\n| 2026-06-29 | 615 |\n| 2026-07-06 | 741 |\n| 2026-07-13 | 635 |\n| 2026-07-20 | 621 |\n| 2026-07-27 | 679 |\n| 2026-08-03 | 407 |\n| 2026-08-10 | 434 |\n| 2026-08-17 | 475 |\n| 2026-08-24 | 535 |\n| 2026-08-31 | 759 |\n| 2026-09-07 | 537 |\n| 2026-09-14 | 699 |\n| 2026-09-21 | 795 |\n| 2026-09-28 | 610 |\n| 2026-10-05 | 641 |\n| 2026-10-12 | 625 |\n| 2026-10-19 | 644 |\n| 2026-10-26 | 730 |\n| 2026-11-02 | 613 |",
     "columns": [
       "week_start",
       "total_good_units"
     ],
     "rows": [
       [
-        "2024-12-09 00:00:00.000000 +00:00",
+        "2024-12-09",
         494
       ],
       [
-        "2024-12-16 00:00:00.000000 +00:00",
+        "2024-12-16",
         540
       ],
       [
-        "2024-12-23 00:00:00.000000 +00:00",
+        "2024-12-23",
         527
       ],
       [
-        "2024-12-30 00:00:00.000000 +00:00",
+        "2024-12-30",
         682
       ],
       [
-        "2025-01-06 00:00:00.000000 +00:00",
+        "2025-01-06",
         645
       ]
     ],

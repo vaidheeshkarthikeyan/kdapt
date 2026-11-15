@@ -2,11 +2,11 @@
   {
     "question": "How many SKUs are in each plan status?",
     "status": "OK",
-    "seconds": 29,
-    "thread_id": 185,
-    "response_id": 188,
-    "sql": "SELECT\n  \"t\".\"plan_status\" AS \"plan_status\",\n  COUNT(DISTINCT \"t\".\"item_id\") AS \"sku_count\"\nFROM\n  \"kdapt_plan_sku_plan\" AS \"t\"\nGROUP BY\n  \"t\".\"plan_status\"",
-    "answer": "| Plan status | SKUs |\n|---|---:|\n| Healthy | 646 |\n| At Risk | 128 |\n| Critical | 90 |\n| Excess | 64 |\n| Discontinued | 40 |\n| Order Now | 32 |",
+    "seconds": 33,
+    "thread_id": 237,
+    "response_id": 240,
+    "sql": "SELECT\n  \"t\".\"plan_status\" AS \"plan_status\",\n  COUNT(DISTINCT \"t\".\"item_id\") AS \"sku_count\"\nFROM\n  \"kdapt_plan_sku_plan\" AS \"t\"\nGROUP BY\n  \"t\".\"plan_status\"\nORDER BY\n  \"t\".\"plan_status\"",
+    "answer": "SKUs by plan status:\n\n- Healthy: 646\n- At Risk: 128\n- Critical: 90\n- Excess: 64\n- Discontinued: 40\n- Order Now: 32",
     "columns": [
       "plan_status",
       "sku_count"
@@ -45,11 +45,11 @@
   {
     "question": "What was shipped sales revenue by month this year?",
     "status": "OK",
-    "seconds": 33,
-    "thread_id": 186,
-    "response_id": 189,
-    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\") AS \"month\",\n  SUM(\"l\".\"line_total_usd\") AS \"revenue_usd\"\nFROM\n  \"sage_sop_order_line\" AS \"l\"\nWHERE\n  LOWER(\"l\".\"line_status\") = LOWER('Despatched')\n  AND \"l\".\"despatch_date\" >= DATE_TRUNC ('YEAR', CURRENT_DATE)\n  AND \"l\".\"despatch_date\" < DATE_TRUNC ('YEAR', CURRENT_DATE) + INTERVAL '1' YEAR\nGROUP BY\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\")\nORDER BY\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\")",
-    "answer": "### Shipped sales revenue by month in 2026\n\n| Month | Revenue (USD) |\n|---|---:|\n| January | $1,929,235.25 |\n| February | $1,553,061.29 |\n| March | $1,596,285.86 |\n| April | $1,534,349.73 |\n| May | $1,790,387.80 |\n| June | $1,707,215.71 |\n| July | $1,589,411.19 |\n| August | $1,604,383.79 |\n| September | $1,655,831.08 |\n| October | $2,770,881.08 |\n| November* | $1,017,429.21 |\n\n*November\u2019s figure is through November 15.*",
+    "seconds": 29,
+    "thread_id": 238,
+    "response_id": 241,
+    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\") AS \"month\",\n  SUM(\"l\".\"line_total_usd\") AS \"revenue_usd\"\nFROM\n  \"sage_sop_order_line\" AS \"l\"\nWHERE\n  LOWER(\"l\".\"line_status\") = LOWER('Despatched')\n  AND \"l\".\"despatch_date\" >= CAST(DATE_TRUNC ('YEAR', CURRENT_DATE) AS DATE)\n  AND \"l\".\"despatch_date\" < CURRENT_DATE + INTERVAL '1' DAY\nGROUP BY\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\")\nORDER BY\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\")",
+    "answer": "### Shipped sales revenue by month in 2026\n\n| Month | Revenue (USD) |\n|---|---:|\n| January | $1,929,235.25 |\n| February | $1,553,061.29 |\n| March | $1,596,285.86 |\n| April | $1,534,349.73 |\n| May | $1,790,387.80 |\n| June | $1,707,215.71 |\n| July | $1,589,411.19 |\n| August | $1,604,383.79 |\n| September | $1,655,831.08 |\n| October | $2,770,881.08 |\n| November (through Nov 15) | $1,017,429.21 |",
     "columns": [
       "month",
       "revenue_usd",
@@ -94,40 +94,52 @@
   {
     "question": "List our suppliers with their country and total lead time in days (production plus transit)",
     "status": "OK",
-    "seconds": 33,
-    "thread_id": 187,
-    "response_id": 190,
-    "sql": "SELECT\n  \"s\".\"supplier_name\" AS \"supplier_name\",\n  \"s\".\"country\" AS \"country\",\n  \"s\".\"production_lead_time_days\" + \"s\".\"transit_days\" AS \"total_lead_time_days\"\nFROM\n  \"sage_pl_supplier_account\" AS \"s\"",
+    "seconds": 29,
+    "thread_id": 239,
+    "response_id": 242,
+    "sql": "SELECT\n  \"s\".\"supplier_name\" AS \"supplier_name\",\n  \"s\".\"country\" AS \"country\",\n  \"s\".\"production_lead_time_days\" AS \"production_lead_time_days\",\n  \"s\".\"transit_days\" AS \"transit_days\",\n  \"s\".\"production_lead_time_days\" + \"s\".\"transit_days\" AS \"total_lead_time_days\"\nFROM\n  \"sage_pl_supplier_account\" AS \"s\"",
     "answer": "| Supplier | Country | Total lead time |\n|---|---|---:|\n| Ningbo Hengda Plastics Co. | China | 60 days |\n| Ningbo Silverline Housewares | China | 65 days |\n| Shenzhen Everbright Electrical | China | 68 days |\n| Shenzhen Lumina Lighting Ltd | China | 63 days |\n| Guangzhou Homecraft Industrial | China | 59 days |\n| Shanghai Meridian Metalware | China | 69 days |\n| Yiwu Festive Decorations Co. | China | 58 days |\n| Xiamen Tidewater Textiles | China | 62 days |\n| Zhejiang Apex Appliances | China | 72 days |\n| Dongguan Pinnacle Plastics | China | 56 days |\n| Saigon Harmony Manufacturing | Vietnam | 57 days |\n| Haiphong Bamboo & Home JSC | Vietnam | 63 days |\n| Mekong Electric Components | Vietnam | 65 days |\n| Moradabad Crafted Metals Pvt | India | 73 days |\n| Coimbatore Cotton Mills Pvt | India | 69 days |\n| Monterrey Plasticos del Norte S.A. de C.V. | Mexico | 25 days |\n| Textiles Puebla Hogar S.A. | Mexico | 28 days |\n| Saltillo Metal Works S.A. de C.V. | Mexico | 22 days |\n| Vidrio Artesanal de Jalisco | Mexico | 27 days |\n| Ningbo Xinhe Christmas Products | China | 60 days |\n| Shenzhen Greenleaf Garden Tech | China | 60 days |\n| Tianjin Steelhome Products | China | 69 days |",
     "columns": [
       "supplier_name",
       "country",
+      "production_lead_time_days",
+      "transit_days",
       "total_lead_time_days"
     ],
     "rows": [
       [
         "Ningbo Hengda Plastics Co.",
         "China",
+        30,
+        30,
         60
       ],
       [
         "Ningbo Silverline Housewares",
         "China",
+        35,
+        30,
         65
       ],
       [
         "Shenzhen Everbright Electrical",
         "China",
+        40,
+        28,
         68
       ],
       [
         "Shenzhen Lumina Lighting Ltd",
         "China",
+        35,
+        28,
         63
       ],
       [
         "Guangzhou Homecraft Industrial",
         "China",
+        30,
+        29,
         59
       ]
     ],
@@ -144,10 +156,10 @@
     "question": "Which 10 customers have the most overdue receivables right now?",
     "status": "OK",
     "seconds": 33,
-    "thread_id": 188,
-    "response_id": 191,
-    "sql": "WITH\n  \"overdue_by_customer\" AS (\n    SELECT\n      \"customer_id\" AS \"customer_id\",\n      \"c\".\"customer_name\" AS \"customer_name\",\n      SUM(\"t\".\"outstanding_usd\") AS \"overdue_receivables_usd\"\n    FROM\n      \"sage_sl_transaction\" AS \"t\"\n      JOIN \"sage_sl_customer_account\" AS \"c\" USING (\"customer_id\")\n    WHERE\n      \"t\".\"transaction_type\" = 'Invoice'\n      AND \"t\".\"outstanding_usd\" > 0\n      AND \"t\".\"due_date\" < CURRENT_DATE\n    GROUP BY\n      1,\n      \"c\".\"customer_name\"\n  ),\n  \"ranked_customers\" AS (\n    SELECT\n      \"customer_name\",\n      \"overdue_receivables_usd\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"overdue_receivables_usd\" DESC NULLS FIRST\n      ) AS \"rank\"\n    FROM\n      \"overdue_by_customer\"\n  )\nSELECT\n  \"customer_name\",\n  \"overdue_receivables_usd\",\n  \"rank\"\nFROM\n  \"ranked_customers\"\nWHERE\n  \"rank\" <= 10\nORDER BY\n  \"overdue_receivables_usd\" DESC NULLS FIRST",
-    "answer": "The 10 customers with the most overdue receivables are:\n\n| Rank | Customer | Overdue amount |\n|---:|---|---:|\n| 1 | ValueCorner Retail Group | $365,230.54 |\n| 2 | ShopRiver Online | $68,974.58 |\n| 3 | ParcelPal Marketplace | $42,922.78 |\n| 4 | Midwest Cash & Carry | $38,981.56 |\n| 5 | FreshFields Markets | $38,370.38 |\n| 6 | TradeLine Wholesale Club | $34,195.80 |\n| 7 | BrightBuy Bargains | $29,110.55 |\n| 8 | Homestead Home & Garden | $28,693.40 |\n| 9 | HomeSaver Outlets | $28,422.17 |\n| 10 | Greenway Grocers | $21,905.84 |",
+    "thread_id": 240,
+    "response_id": 243,
+    "sql": "WITH\n  \"overdue_by_customer\" AS (\n    SELECT\n      \"c\".\"customer_name\" AS \"customer_name\",\n      SUM(\"t\".\"outstanding_usd\") AS \"overdue_receivables_usd\"\n    FROM\n      \"sage_sl_transaction\" AS \"t\"\n      JOIN \"sage_sl_customer_account\" AS \"c\" USING (\"customer_id\")\n    WHERE\n      \"t\".\"transaction_type\" = 'Invoice'\n      AND \"t\".\"outstanding_usd\" > 0\n      AND \"t\".\"due_date\" < CURRENT_DATE\n    GROUP BY\n      \"customer_id\",\n      \"c\".\"customer_name\"\n  ),\n  \"ranked_customers\" AS (\n    SELECT\n      \"customer_name\",\n      \"overdue_receivables_usd\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"overdue_receivables_usd\" DESC NULLS FIRST\n      ) AS \"rank\"\n    FROM\n      \"overdue_by_customer\"\n  )\nSELECT\n  \"customer_name\",\n  \"overdue_receivables_usd\",\n  \"rank\"\nFROM\n  \"ranked_customers\"\nWHERE\n  \"rank\" <= 10\nORDER BY\n  \"overdue_receivables_usd\" DESC NULLS FIRST",
+    "answer": "The 10 customers with the most overdue receivables are:\n\n| Rank | Customer | Overdue amount |\n|---:|---|---:|\n| 1 | ValueCorner Retail Group | $365,230.54 |\n| 2 | ShopRiver Online | $68,974.58 |\n| 3 | ParcelPal Marketplace | $42,922.78 |\n| 4 | Midwest Cash & Carry | $38,981.56 |\n| 5 | FreshFields Markets | $38,370.38 |\n| 6 | TradeLine Wholesale Club | $34,195.80 |\n| 7 | BrightBuy Bargains | $29,110.55 |\n| 8 | Homestead Home & Garden | $28,693.40 |\n| 9 | HomeSaver Outlets | $28,422.17 |\n| 10 | Greenway Grocers | $21,905.84 |\n\nThese are unpaid invoice balances past their due dates.",
     "columns": [
       "customer_name",
       "overdue_receivables_usd",
@@ -192,11 +204,11 @@
   {
     "question": "What are the on-time delivery rate and the reject rate for each supplier over the last 12 months?",
     "status": "OK",
-    "seconds": 34,
-    "thread_id": 189,
-    "response_id": 192,
-    "sql": "SELECT\n  \"s\".\"supplier_name\",\n  \"s\".\"on_time_pct_12m\",\n  \"s\".\"reject_rate_pct_12m\"\nFROM\n  \"kdapt_plan_supplier_scorecard\" AS \"s\"",
-    "answer": "### Supplier delivery and reject rates (last 12 months)\n\n| Supplier | On-time delivery | Reject rate |\n|---|---:|---:|\n| Ningbo Hengda Plastics Co. | 82.1% | 1.71% |\n| Ningbo Silverline Housewares | 89.3% | 1.20% |\n| Shenzhen Everbright Electrical | 95.3% | 1.82% |\n| Shenzhen Lumina Lighting Ltd | 89.5% | 1.45% |\n| Guangzhou Homecraft Industrial | 85.2% | 1.15% |\n| Shanghai Meridian Metalware | 93.8% | 0.76% |\n| Yiwu Festive Decorations Co. | 68.4% | 2.00% |\n| Xiamen Tidewater Textiles | 89.7% | 1.44% |\n| Zhejiang Apex Appliances | 87.7% | 1.23% |\n| Dongguan Pinnacle Plastics | 89.9% | 1.57% |\n| Saigon Harmony Manufacturing | 97.0% | 0.90% |\n| Haiphong Bamboo & Home JSC | 92.2% | 0.96% |\n| Mekong Electric Components | 92.8% | 1.29% |\n| Moradabad Crafted Metals Pvt | 75.9% | 1.76% |\n| Coimbatore Cotton Mills Pvt | 92.0% | 1.46% |\n| Monterrey Plasticos del Norte S.A. de C.V. | 97.9% | 1.00% |\n| Textiles Puebla Hogar S.A. | 89.7% | 1.12% |\n| Saltillo Metal Works S.A. de C.V. | 95.1% | 0.67% |\n| Vidrio Artesanal de Jalisco | 100.0% | 0.84% |\n| Ningbo Xinhe Christmas Products | 95.2% | 1.21% |\n| Shenzhen Greenleaf Garden Tech | 81.3% | 1.47% |\n| Tianjin Steelhome Products | 92.9% | 1.23% |",
+    "seconds": 35,
+    "thread_id": 241,
+    "response_id": 244,
+    "sql": "SELECT\n  \"s\".\"supplier_name\" AS \"supplier_name\",\n  \"s\".\"on_time_pct_12m\" AS \"on_time_pct_12m\",\n  \"s\".\"reject_rate_pct_12m\" AS \"reject_rate_pct_12m\"\nFROM\n  \"kdapt_plan_supplier_scorecard\" AS \"s\"\nORDER BY\n  \"s\".\"supplier_name\"",
+    "answer": "| Supplier | On-time delivery | Reject rate |\n|---|---:|---:|\n| Coimbatore Cotton Mills Pvt | 92% | 1.46% |\n| Dongguan Pinnacle Plastics | 89.9% | 1.57% |\n| Guangzhou Homecraft Industrial | 85.2% | 1.15% |\n| Haiphong Bamboo & Home JSC | 92.2% | 0.96% |\n| Mekong Electric Components | 92.8% | 1.29% |\n| Monterrey Plasticos del Norte S.A. de C.V. | 97.9% | 1% |\n| Moradabad Crafted Metals Pvt | 75.9% | 1.76% |\n| Ningbo Hengda Plastics Co. | 82.1% | 1.71% |\n| Ningbo Silverline Housewares | 89.3% | 1.2% |\n| Ningbo Xinhe Christmas Products | 95.2% | 1.21% |\n| Saigon Harmony Manufacturing | 97% | 0.9% |\n| Saltillo Metal Works S.A. de C.V. | 95.1% | 0.67% |\n| Shanghai Meridian Metalware | 93.8% | 0.76% |\n| Shenzhen Everbright Electrical | 95.3% | 1.82% |\n| Shenzhen Greenleaf Garden Tech | 81.3% | 1.47% |\n| Shenzhen Lumina Lighting Ltd | 89.5% | 1.45% |\n| Textiles Puebla Hogar S.A. | 89.7% | 1.12% |\n| Tianjin Steelhome Products | 92.9% | 1.23% |\n| Vidrio Artesanal de Jalisco | 100% | 0.84% |\n| Xiamen Tidewater Textiles | 89.7% | 1.44% |\n| Yiwu Festive Decorations Co. | 68.4% | 2% |\n| Zhejiang Apex Appliances | 87.7% | 1.23% |\n\nRates are for the last 12 months.",
     "columns": [
       "supplier_name",
       "on_time_pct_12m",
@@ -204,29 +216,29 @@
     ],
     "rows": [
       [
-        "Ningbo Hengda Plastics Co.",
-        82.1,
-        1.71
+        "Coimbatore Cotton Mills Pvt",
+        92,
+        1.46
       ],
       [
-        "Ningbo Silverline Housewares",
-        89.3,
-        1.2
-      ],
-      [
-        "Shenzhen Everbright Electrical",
-        95.3,
-        1.82
-      ],
-      [
-        "Shenzhen Lumina Lighting Ltd",
-        89.5,
-        1.45
+        "Dongguan Pinnacle Plastics",
+        89.9,
+        1.57
       ],
       [
         "Guangzhou Homecraft Industrial",
         85.2,
         1.15
+      ],
+      [
+        "Haiphong Bamboo & Home JSC",
+        92.2,
+        0.96
+      ],
+      [
+        "Mekong Electric Components",
+        92.8,
+        1.29
       ]
     ],
     "row_count": 22,
@@ -241,47 +253,41 @@
   {
     "question": "Which shipments are at sea or in transit with a delay, and how many days late is each one?",
     "status": "OK",
-    "seconds": 29,
-    "thread_id": 190,
-    "response_id": 193,
-    "sql": "SELECT\n  \"s\".\"shipment_id\" AS \"shipment_id\",\n  \"s\".\"container_number\" AS \"container_number\",\n  \"s\".\"shipment_status\" AS \"shipment_status\",\n  \"s\".\"delay_days\" AS \"days_late\"\nFROM\n  \"sage_pop_shipment\" AS \"s\"\nWHERE\n  LOWER(\"s\".\"shipment_status\") IN ('at sea', 'in transit')\n  AND \"s\".\"delay_days\" > 0",
-    "answer": "These shipments are **at sea or in transit and delayed**:\n\n| Shipment ID | Container number | Status | Days late |\n|---:|---|---|---:|\n| 3404 | KDPU3123828 | At Sea | 13 |\n| 3420 | KDPU3123940 | At Sea | 15 |\n| 3439 | KDPU3124073 | At Sea | 15 |\n| 3444 | KDPU3124108 | At Sea | 16 |\n| 3445 | KDPU3124115 | At Sea | 16 |\n| 3460 | KDPU3124220 | At Sea | 18 |\n| 3461 | KDPU3124227 | At Sea | 17 |\n| 3462 | KDPU3124234 | At Sea | 18 |\n| 3463 | KDPU3124241 | At Sea | 13 |\n| 3465 | KDPU3124255 | At Sea | 13 |\n| 3466 | KDPU3124262 | In Transit | 18 |\n| 3470 | KDPU3124290 | At Sea | 19 |",
+    "seconds": 28,
+    "thread_id": 242,
+    "response_id": 245,
+    "sql": "SELECT\n  \"s\".\"container_number\" AS \"container_number\",\n  \"s\".\"delay_days\" AS \"days_late\",\n  \"s\".\"shipment_status\" AS \"shipment_status\"\nFROM\n  \"sage_pop_shipment\" AS \"s\"\nWHERE\n  LOWER(\"s\".\"shipment_status\") IN (LOWER('At Sea'), LOWER('In Transit'))\n  AND \"s\".\"delay_days\" > 0",
+    "answer": "The delayed shipments currently **at sea or in transit** are:\n\n| Container | Status | Days late |\n|---|---|---:|\n| KDPU3123828 | At Sea | 13 |\n| KDPU3123940 | At Sea | 15 |\n| KDPU3124073 | At Sea | 15 |\n| KDPU3124108 | At Sea | 16 |\n| KDPU3124115 | At Sea | 16 |\n| KDPU3124220 | At Sea | 18 |\n| KDPU3124227 | At Sea | 17 |\n| KDPU3124234 | At Sea | 18 |\n| KDPU3124241 | At Sea | 13 |\n| KDPU3124255 | At Sea | 13 |\n| KDPU3124262 | In Transit | 18 |\n| KDPU3124290 | At Sea | 19 |",
     "columns": [
-      "shipment_id",
       "container_number",
-      "shipment_status",
-      "days_late"
+      "days_late",
+      "shipment_status"
     ],
     "rows": [
       [
-        3404,
         "KDPU3123828",
-        "At Sea",
-        13
+        13,
+        "At Sea"
       ],
       [
-        3420,
         "KDPU3123940",
-        "At Sea",
-        15
+        15,
+        "At Sea"
       ],
       [
-        3439,
         "KDPU3124073",
-        "At Sea",
-        15
+        15,
+        "At Sea"
       ],
       [
-        3444,
         "KDPU3124108",
-        "At Sea",
-        16
+        16,
+        "At Sea"
       ],
       [
-        3445,
         "KDPU3124115",
-        "At Sea",
-        16
+        16,
+        "At Sea"
       ]
     ],
     "row_count": 12,
@@ -296,15 +302,16 @@
   {
     "question": "What is the total value at risk of the red flags by severity and flag type?",
     "status": "OK",
-    "seconds": 33,
-    "thread_id": 191,
-    "response_id": 194,
-    "sql": "SELECT\n  \"f\".\"severity\" AS \"severity\",\n  \"f\".\"flag_type\" AS \"flag_type\",\n  SUM(\"f\".\"value_at_risk_usd\") AS \"total_value_at_risk_usd\"\nFROM\n  \"kdapt_plan_risk_flag\" AS \"f\"\nGROUP BY\n  \"f\".\"severity\",\n  \"f\".\"flag_type\"\nORDER BY\n  CASE \"f\".\"severity\"\n    WHEN 'High' THEN 1\n    WHEN 'Medium' THEN 2\n    WHEN 'Low' THEN 3\n    ELSE 4\n  END,\n  SUM(\"f\".\"value_at_risk_usd\") DESC",
-    "answer": "### Total value at risk by severity and flag type\n\n**High**\n- Stockout risk: **$1,185,742.38**\n- Reorder overdue: **$765,539.18**\n- Supplier on-time decline: **$562,360.56**\n- Supplier material shortage: **$477,307.54**\n- Shipment delayed: **$93,892.90**\n\n**Medium**\n- Material price rise: **$1,447,301.17**\n- Supplier material shortage: **$767,684.32**\n- Discontinued on order: **$20,232.80**\n- Sage reorder missed and single source: **No value reported**\n\n**Low**\n- Excess stock: **$154,197.89**",
+    "seconds": 38,
+    "thread_id": 243,
+    "response_id": 246,
+    "sql": "SELECT\n  \"r\".\"severity\" AS \"severity\",\n  \"r\".\"flag_type\" AS \"flag_type\",\n  SUM(\"r\".\"value_at_risk_usd\") AS \"total_value_at_risk_usd\",\n  ARRAY_JOIN (ARRAY_AGG (DISTINCT \"r\".\"message\"), ' ') AS \"messages\"\nFROM\n  \"kdapt_plan_risk_flag\" AS \"r\"\nGROUP BY\n  \"r\".\"severity\",\n  \"r\".\"flag_type\"\nORDER BY\n  CASE \"r\".\"severity\"\n    WHEN 'High' THEN 1\n    WHEN 'Medium' THEN 2\n    WHEN 'Low' THEN 3\n    ELSE 4\n  END,\n  SUM(\"r\".\"value_at_risk_usd\") DESC",
+    "answer": "| Severity | Flag type | Total value at risk |\n|---|---|---:|\n| High | Stockout risk | $1,185,742.38 |\n| High | Reorder overdue | $765,539.18 |\n| High | Supplier on-time decline | $562,360.56 |\n| High | Supplier material shortage | $477,307.54 |\n| High | Shipment delayed | $93,892.90 |\n| Medium | Material price rise | $1,447,301.17 |\n| Medium | Supplier material shortage | $767,684.32 |\n| Medium | Discontinued on order | $20,232.80 |\n| Medium | Sage reorder missed | Not provided |\n| Medium | Single source | Not provided |\n| Low | Excess stock | $154,197.89 |\n\nThe quantified flags total **$5,474,258.74**. Two medium-severity flag types did not have a value-at-risk figure.",
     "columns": [
       "severity",
       "flag_type",
       "total_value_at_risk_usd",
+      "messages",
       "sum"
     ],
     "rows": [
@@ -312,30 +319,35 @@
         "High",
         "STOCKOUT_RISK",
         1185742.38,
+        "BTH-0007 Shower Caddy Navy 2 Pack is projected to run out in the week of 28 Dec, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 2,597 units. BTH-0024 Shower Curtain Blush Pink is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 1,186 units. BTH-0051 Cotton Bath Towel 3 Pack is projected to run out in the week of 04 Jan, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 683 units. BTH-0070 Bathroom Trash Can 60 qt is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 681 units. CLN-0017 Dustpan and Brush 10 qt is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 3,496 units. CLN-0053 Window Squeegee 6 Pack is projected to run out in the week of 21 Dec, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 1,021 units. CLN-0079 Scrub Brush Sage Green is projected to run out in the week of 28 Dec, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 842 units. CLN-0091 Spin Mop and Bucket Copper 14 in is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 536 units. DEC-0006 Scented Candle Set Silver Single is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 383 units. DEC-0025 Ceramic Vase 14 in is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 228 units. DEC-0044 Ceramic Vase Cream is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 220 units. DEC-0060 Throw Pillow Charcoal 4 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 11 weeks). Shortfall up to 1,219 units. ELE-0015 Power Strip Silver 60 qt is projected to run out in the week of 28 Dec, before any new order could arrive (fastest lead time 11 weeks). Shortfall up to 173 units. ELE-0030 Electric Kettle 3 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 797 units. ELE-0031 Cordless Handheld Vacuum Cream is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 32 units. ELE-0044 Power Strip Charcoal 8 in is projected to run out in the week of 11 Jan, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 887 units. ELE-0077 Panini Press 3 Pack XL is projected to run out in the week of 23 Nov, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 986 units. ELE-0078 Power Strip 6 Pack is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 504 units. ELE-0079 Air Fryer Gray is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 313 units. GDN-0007 Garden Hose Reel Copper 4 Pack is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 4 weeks). Shortfall up to 92 units. GDN-0026 Planter Set Gray 4 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 380 units. GDN-0058 Planter Set Silver Small is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 1,452 units. GDN-0066 Bird Feeder 8 in is projected to run out in the week of 04 Jan, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 884 units. HTG-0001 Hot Water Bottle Single Large is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 7,405 units. HTG-0012 Space Heater Cream 8 in is projected to run out in the week of 11 Jan, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 357 units. HTG-0022 Hot Water Bottle Copper 6 Pack is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 5 weeks). Shortfall up to 883 units. KIT-0038 Glass Food Storage Container Cream 2 Pack is projected to run out in the week of 07 Dec, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 1,639 units. KIT-0046 Cutting Board 2 Pack Small is projected to run out in the week of 18 Jan, before any new order could arrive (fastest lead time 11 weeks). Shortfall up to 6,690 units. KIT-0059 Salad Spinner 3 Pack is projected to run out in the week of 18 Jan, before any new order could arrive (fastest lead time 11 weeks). Shortfall up to 233 units. KIT-0078 Colander 60 qt is projected to run out in the week of 11 Jan, before any new order could arrive (fastest lead time 11 weeks). Shortfall up to 1,884 units. KIT-0093 Knife Block Set Copper 4 Pack is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 1,555 units. KIT-0097 Stainless Steel Mixing Bowl Black 2 Pack is projected to run out in the week of 28 Dec, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 642 units. KIT-0099 Measuring Cup Set Small is projected to run out in the week of 11 Jan, before any new order could arrive (fastest lead time 11 weeks). Shortfall up to 771 units. KIT-0114 Baking Sheet Black 10 Pack is projected to run out in the week of 04 Jan, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 337 units. KIT-0170 Cutting Board Cream 12 in is projected to run out in the week of 14 Dec, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 335 units. LAU-0002 Outdoor Clothesline Small is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 2,115 units. LAU-0004 Heated Drying Rack 6 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 3 weeks). Shortfall up to 388 units. LAU-0006 Heated Drying Rack 45 qt is projected to run out in the week of 11 Jan, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 259 units. LAU-0051 Pop-Up Laundry Hamper 14 in is projected to run out in the week of 04 Jan, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 3,026 units. LAU-0052 Heated Drying Rack White XL is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 4 weeks). Shortfall up to 3,282 units. LAU-0072 Ironing Board Silver Single is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 928 units. STO-0027 Fabric Storage Cube 3 Pack is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 3 weeks). Shortfall up to 1,022 units. STO-0076 Stacking Drawer Unit Single is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 4 weeks). Shortfall up to 1,142 units. STO-0083 Clear Storage Bin Copper is projected to run out in the week of 28 Dec, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 1,118 units. STO-0084 Stacking Drawer Unit Copper is projected to run out in the week of 04 Jan, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 573 units. STO-0093 Under-Bed Storage Bin Black is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 1,474 units. STO-0102 Rolling Storage Cart Copper 45 qt is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 30 units. STO-0110 Plastic Storage Basket 32 qt is projected to run out in the week of 28 Dec, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 954 units. STO-0112 Under-Bed Storage Bin Black 60 qt is projected to run out in the week of 28 Dec, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 942 units. XMS-0011 Christmas Tree Skirt Small is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 578 units. XMS-0013 Gift Wrap Organizer 2 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 110 units. XMS-0015 Light-Up Reindeer Navy Large is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 15 units. XMS-0018 LED String Lights Sage Green 4 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 1,335 units. XMS-0020 Advent Calendar Box Sage Green 3 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 171 units. XMS-0026 Window Light Silhouette Cream is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 366 units. XMS-0028 Light-Up Reindeer 12 in is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 63 units. XMS-0029 LED String Lights Gray 12 in is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 4 weeks). Shortfall up to 1,456 units. XMS-0034 Christmas Tree Skirt 4 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 757 units. XMS-0042 Artificial Christmas Tree 6 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 824 units. XMS-0045 Christmas Ornaments XL is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 1,292 units. XMS-0047 Christmas Tree Skirt Silver 14 in is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 123 units. XMS-0050 Christmas Wreath White 10 in is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 72 units. XMS-0051 Artificial Christmas Tree Single XL is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 161 units. XMS-0052 LED String Lights White 20 qt is projected to run out in the week of 30 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 592 units. XMS-0053 Artificial Christmas Tree 3 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 124 units. XMS-0054 Christmas Wreath 2 Pack 12 in is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 108 units. XMS-0055 Christmas Tree Skirt Gray 10 Pack is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 12 units. XMS-0058 Christmas Tree Skirt Single is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 955 units. XMS-0060 Artificial Christmas Tree 3 Pack 32 qt is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 26 units. XMS-0062 Christmas Ornaments Black is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 399 units. XMS-0064 LED String Lights 32 qt is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 1,803 units. XMS-0067 Christmas Wreath Navy Small is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 175 units. XMS-0068 Christmas Tree Skirt White 8 in is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 290 units. XMS-0072 Window Light Silhouette 4 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 25 units. XMS-0074 Tinsel Garland Black is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 15 units. XMS-0075 Tinsel Garland 4 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 217 units. XMS-0077 Christmas Wreath 6 Pack 10 in is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 104 units. XMS-0080 Window Light Silhouette Blush Pink 4 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 24 units. XMS-0082 Gift Wrap Organizer Silver 2 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 4 weeks). Shortfall up to 110 units. XMS-0087 Christmas Wreath 2 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 291 units. XMS-0097 Advent Calendar Box 8 in is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 198 units. XMS-0101 Light-Up Reindeer Sage Green 3 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 20 units. XMS-0103 Tinsel Garland 6 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 510 units. XMS-0105 Christmas Ornaments Navy XL is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 375 units. XMS-0108 LED String Lights 2 Pack Medium is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 270 units. XMS-0109 Christmas Wreath 6 Pack 10 qt is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 8 weeks). Shortfall up to 23 units. XMS-0112 LED String Lights 14 in is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 9 weeks). Shortfall up to 861 units. XMS-0113 Christmas Wreath Navy 4 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 3 weeks). Shortfall up to 119 units. XMS-0115 Advent Calendar Box 3 Pack is projected to run out in the week of 09 Nov, before any new order could arrive (fastest lead time 10 weeks). Shortfall up to 100 units. XMS-0119 Light-Up Reindeer Silver 2 Pack is projected to run out in the week of 16 Nov, before any new order could arrive (fastest lead time 4 weeks). Shortfall up to 24 units.",
         1185742.38
       ],
       [
         "High",
         "REORDER_OVERDUE",
         765539.18,
+        "BTH-0007 Shower Caddy Navy 2 Pack: the order should have been placed by 20 Oct to arrive by 14 Dec. Recommended: 1,180 units from Saigon Harmony Manufacturing. BTH-0013 Shower Curtain 6 Pack 20 qt: the order should have been placed by 06 Sep to arrive by 09 Nov. Recommended: 324 units from Saigon Harmony Manufacturing. BTH-0020 Cotton Bath Towel 6 Pack: the order should have been placed by 16 Oct to arrive by 07 Dec. Recommended: 256 units from Saigon Harmony Manufacturing. BTH-0024 Shower Curtain Blush Pink: the order should have been placed by 08 Sep to arrive by 09 Nov. Recommended: 648 units from Saigon Harmony Manufacturing. BTH-0032 Soap Dispenser 6 Pack: the order should have been placed by 12 Oct to arrive by 16 Nov. Recommended: 222 units from Textiles Puebla Hogar S.A.. BTH-0046 Shower Caddy 14 in: the order should have been placed by 27 Oct to arrive by 21 Dec. Recommended: 1,536 units from Guangzhou Homecraft Industrial. BTH-0047 Shower Curtain Cream 2 Pack: the order should have been placed by 16 Oct to arrive by 16 Nov. Recommended: 240 units from Textiles Puebla Hogar S.A.. BTH-0051 Cotton Bath Towel 3 Pack: the order should have been placed by 23 Oct to arrive by 21 Dec. Recommended: 480 units from Haiphong Bamboo & Home JSC. BTH-0053 Shower Curtain 6 Pack: the order should have been placed by 12 Oct to arrive by 07 Dec. Recommended: 952 units from Saigon Harmony Manufacturing. BTH-0070 Bathroom Trash Can 60 qt: the order should have been placed by 16 Sep to arrive by 09 Nov. Recommended: 240 units from Saigon Harmony Manufacturing. BTH-0071 Cotton Bath Towel Navy 45 qt: the order should have been placed by 24 Oct to arrive by 23 Nov. Recommended: 528 units from Textiles Puebla Hogar S.A.. BTH-0072 Cotton Bath Towel White: the order should have been placed by 27 Oct to arrive by 28 Dec. Recommended: 396 units from Haiphong Bamboo & Home JSC. BTH-0076 Bamboo Bath Mat 3 Pack 14 in: the order should have been placed by 17 Sep to arrive by 16 Nov. Recommended: 128 units from Saigon Harmony Manufacturing. CLN-0009 Lint Roller Copper 6 Pack: the order should have been placed by 01 Nov to arrive by 28 Dec. Recommended: 1,536 units from Dongguan Pinnacle Plastics. CLN-0011 Window Squeegee 8 in: the order should have been placed by 05 Nov to arrive by 04 Jan. Recommended: 408 units from Ningbo Hengda Plastics Co.. CLN-0014 Extendable Duster 4 Pack: the order should have been placed by 25 Sep to arrive by 16 Nov. Recommended: 240 units from Dongguan Pinnacle Plastics. CLN-0017 Dustpan and Brush 10 qt: the order should have been placed by 12 Sep to arrive by 09 Nov. Recommended: 1,048 units from Ningbo Hengda Plastics Co.. CLN-0020 Spin Mop and Bucket 60 qt: the order should have been placed by 24 Oct to arrive by 28 Dec. Recommended: 360 units from Ningbo Hengda Plastics Co.. CLN-0027 Microfiber Cloths 14 in: the order should have been placed by 01 Nov to arrive by 28 Dec. Recommended: 240 units from Saigon Harmony Manufacturing. CLN-0046 Microfiber Cloths Copper Small: the order should have been placed by 16 Oct to arrive by 09 Nov. Recommended: 3,128 units from Monterrey Plasticos del Norte S.A. de C.V.. CLN-0050 Rubber Gloves 60 qt: the order should have been placed by 23 Sep to arrive by 23 Nov. Recommended: 540 units from Saigon Harmony Manufacturing. CLN-0053 Window Squeegee 6 Pack: the order should have been placed by 12 Sep to arrive by 09 Nov. Recommended: 540 units from Ningbo Hengda Plastics Co.. CLN-0055 Scrub Brush Gray 32 qt: the order should have been placed by 22 Oct to arrive by 21 Dec. Recommended: 954 units from Saigon Harmony Manufacturing. CLN-0056 Cleaning Caddy 60 qt: the order should have been placed by 29 Oct to arrive by 30 Nov. Recommended: 498 units from Monterrey Plasticos del Norte S.A. de C.V.. CLN-0059 Spin Mop and Bucket Small: the order should have been placed by 14 Oct to arrive by 14 Dec. Recommended: 1,056 units from Saigon Harmony Manufacturing. CLN-0079 Scrub Brush Sage Green: the order should have been placed by 20 Sep to arrive by 16 Nov. Recommended: 228 units from Dongguan Pinnacle Plastics. CLN-0091 Spin Mop and Bucket Copper 14 in: the order should have been placed by 10 Sep to arrive by 09 Nov. Recommended: 228 units from Ningbo Hengda Plastics Co.. DEC-0006 Scented Candle Set Silver Single: the order should have been placed by 11 Sep to arrive by 09 Nov. Recommended: 480 units from Shenzhen Lumina Lighting Ltd. DEC-0014 Picture Frame 2 Pack: the order should have been placed by 03 Nov to arrive by 28 Dec. Recommended: 392 units from Yiwu Festive Decorations Co.. DEC-0017 Table Lamp Black 8 in: the order should have been placed by 29 Sep to arrive by 30 Nov. Recommended: 408 units from Shenzhen Lumina Lighting Ltd. DEC-0020 Throw Pillow 10 qt: the order should have been placed by 23 Oct to arrive by 16 Nov. Recommended: 80 units from Vidrio Artesanal de Jalisco. DEC-0023 Table Lamp Charcoal Small: the order should have been placed by 23 Sep to arrive by 16 Nov. Recommended: 240 units from Guangzhou Homecraft Industrial. DEC-0024 Picture Frame Black 60 qt: the order should have been placed by 05 Nov to arrive by 04 Jan. Recommended: 1,848 units from Haiphong Bamboo & Home JSC. DEC-0025 Ceramic Vase 14 in: the order should have been placed by 11 Sep to arrive by 09 Nov. Recommended: 480 units from Guangzhou Homecraft Industrial. DEC-0031 Faux Plant Single 8 in: the order should have been placed by 25 Oct to arrive by 23 Nov. Recommended: 240 units from Vidrio Artesanal de Jalisco. DEC-0032 Glass Candle Holder 4 Pack 10 qt: the order should have been placed by 23 Oct to arrive by 28 Dec. Recommended: 336 units from Shenzhen Lumina Lighting Ltd. DEC-0033 Faux Plant Blush Pink: the order should have been placed by 21 Oct to arrive by 14 Dec. Recommended: 672 units from Yiwu Festive Decorations Co.. DEC-0036 Scented Candle Set 10 Pack: the order should have been placed by 01 Nov to arrive by 04 Jan. Recommended: 1,460 units from Haiphong Bamboo & Home JSC. DEC-0044 Ceramic Vase Cream: the order should have been placed by 08 Sep to arrive by 09 Nov. Recommended: 128 units from Guangzhou Homecraft Industrial. DEC-0045 Throw Pillow Navy: the order should have been placed by 26 Sep to arrive by 23 Nov. Recommended: 480 units from Guangzhou Homecraft Industrial. DEC-0057 Scented Candle Set Silver: the order should have been placed by 09 Nov to arrive by 18 Jan. Recommended: 120 units from Shenzhen Lumina Lighting Ltd. DEC-0059 Wall Mirror Large: the order should have been placed by 07 Nov to arrive by 07 Dec. Recommended: 256 units from Vidrio Artesanal de Jalisco. DEC-0060 Throw Pillow Charcoal 4 Pack: the order should have been placed by 27 Aug to arrive by 09 Nov. Recommended: 600 units from Moradabad Crafted Metals Pvt. DEC-0065 Ceramic Vase Charcoal 12 in: the order should have been placed by 07 Sep to arrive by 09 Nov. Recommended: 480 units from Haiphong Bamboo & Home JSC. DEC-0069 Wall Mirror 3 Pack Small: the order should have been placed by 25 Oct to arrive by 21 Dec. Recommended: 80 units from Yiwu Festive Decorations Co.. DEC-0073 Wall Mirror Small: the order should have been placed by 29 Oct to arrive by 28 Dec. Recommended: 44 units from Haiphong Bamboo & Home JSC. DEC-0075 Faux Plant Sage Green Small: the order should have been placed by 03 Nov to arrive by 04 Jan. Recommended: 160 units from Guangzhou Homecraft Industrial. ELE-0001 Immersion Blender Black: the order should have been placed by 23 Oct to arrive by 04 Jan. Recommended: 112 units from Shenzhen Everbright Electrical. ELE-0005 Hair Dryer 10 in: the order should have been placed by 02 Nov to arrive by 04 Jan. Recommended: 512 units from Mekong Electric Components. ELE-0010 Electric Kettle Navy: the order should have been placed by 12 Nov to arrive by 18 Jan. Recommended: 120 units from Mekong Electric Components. ELE-0013 Power Strip Small: the order should have been placed by 13 Sep to arrive by 23 Nov. Recommended: 104 units from Shenzhen Everbright Electrical. ELE-0015 Power Strip Silver 60 qt: the order should have been placed by 09 Sep to arrive by 23 Nov. Recommended: 56 units from Zhejiang Apex Appliances. ELE-0016 Digital Kitchen Scale Silver 3 Pack: the order should have been placed by 02 Nov to arrive by 04 Jan. Recommended: 240 units from Shenzhen Everbright Electrical. ELE-0026 Immersion Blender Charcoal 6 Pack: the order should have been placed by 11 Nov to arrive by 18 Jan. Recommended: 80 units from Shenzhen Everbright Electrical. ELE-0030 Electric Kettle 3 Pack: the order should have been placed by 29 Aug to arrive by 09 Nov. Recommended: 360 units from Zhejiang Apex Appliances. ELE-0031 Cordless Handheld Vacuum Cream: the order should have been placed by 30 Aug to arrive by 09 Nov. Recommended: 360 units from Mekong Electric Components. ELE-0043 Panini Press Copper: the order should have been placed by 14 Oct to arrive by 21 Dec. Recommended: 240 units from Zhejiang Apex Appliances. ELE-0044 Power Strip Charcoal 8 in: the order should have been placed by 12 Oct to arrive by 21 Dec. Recommended: 392 units from Shenzhen Everbright Electrical. ELE-0059 Air Fryer Sage Green Small: the order should have been placed by 17 Sep to arrive by 23 Nov. Recommended: 52 units from Shenzhen Everbright Electrical. ELE-0070 2-Slice Toaster Black 2 Pack: the order should have been placed by 25 Aug to arrive by 09 Nov. Recommended: 228 units from Zhejiang Apex Appliances. ELE-0077 Panini Press 3 Pack XL: the order should have been placed by 01 Sep to arrive by 09 Nov. Recommended: 402 units from Shenzhen Everbright Electrical. ELE-0078 Power Strip 6 Pack: the order should have been placed by 02 Sep to arrive by 09 Nov. Recommended: 440 units from Zhejiang Apex Appliances. ELE-0079 Air Fryer Gray: the order should have been placed by 28 Aug to arrive by 09 Nov. Recommended: 120 units from Zhejiang Apex Appliances. ELE-0089 LED Desk Lamp Sage Green 10 Pack: the order should have been placed by 21 Oct to arrive by 28 Dec. Recommended: 316 units from Shenzhen Everbright Electrical. ELE-0090 Immersion Blender 2 Pack: the order should have been placed by 02 Nov to arrive by 04 Jan. Recommended: 240 units from Shenzhen Everbright Electrical. ELE-0096 Digital Kitchen Scale Silver 8 in: the order should have been placed by 12 Nov to arrive by 18 Jan. Recommended: 288 units from Mekong Electric Components. GDN-0001 Garden Kneeler Navy 32 qt: the order should have been placed by 23 Oct to arrive by 21 Dec. Recommended: 120 units from Dongguan Pinnacle Plastics. GDN-0007 Garden Hose Reel Copper 4 Pack: the order should have been placed by 15 Oct to arrive by 09 Nov. Recommended: 480 units from Saltillo Metal Works S.A. de C.V.. GDN-0011 Watering Can Gray 10 qt: the order should have been placed by 12 Nov to arrive by 11 Jan. Recommended: 120 units from Shenzhen Greenleaf Garden Tech. GDN-0026 Planter Set Gray 4 Pack: the order should have been placed by 07 Sep to arrive by 09 Nov. Recommended: 180 units from Shenzhen Greenleaf Garden Tech. GDN-0028 Planter Set Navy: the order should have been placed by 05 Oct to arrive by 07 Dec. Recommended: 480 units from Shenzhen Lumina Lighting Ltd. GDN-0036 Planter Set 10 Pack: the order should have been placed by 03 Nov to arrive by 28 Dec. Recommended: 432 units from Dongguan Pinnacle Plastics. GDN-0042 Planter Set Gray: the order should have been placed by 01 Nov to arrive by 23 Nov. Recommended: 120 units from Saltillo Metal Works S.A. de C.V.. GDN-0043 Garden Hose Reel White 6 Pack: the order should have been placed by 20 Sep to arrive by 23 Nov. Recommended: 60 units from Shenzhen Lumina Lighting Ltd. GDN-0055 Garden Hose Reel Navy: the order should have been placed by 13 Nov to arrive by 18 Jan. Recommended: 1,268 units from Ningbo Hengda Plastics Co.. GDN-0057 Solar Stake Lights 3 Pack 60 qt: the order should have been placed by 21 Sep to arrive by 23 Nov. Recommended: 160 units from Ningbo Hengda Plastics Co.. GDN-0058 Planter Set Silver Small: the order should have been placed by 09 Sep to arrive by 09 Nov. Recommended: 756 units from Shenzhen Lumina Lighting Ltd. GDN-0066 Bird Feeder 8 in: the order should have been placed by 14 Oct to arrive by 14 Dec. Recommended: 228 units from Shenzhen Greenleaf Garden Tech. GDN-0067 Watering Can Silver 10 Pack: the order should have been placed by 06 Sep to arrive by 09 Nov. Recommended: 480 units from Shenzhen Greenleaf Garden Tech. GDN-0070 Bird Feeder Black 10 in: the order should have been placed by 24 Oct to arrive by 16 Nov. Recommended: 548 units from Saltillo Metal Works S.A. de C.V.. GDN-0077 Watering Can Medium: the order should have been placed by 06 Nov to arrive by 28 Dec. Recommended: 102 units from Dongguan Pinnacle Plastics. HTG-0001 Hot Water Bottle Single Large: the order should have been placed by 12 Sep to arrive by 09 Nov. Recommended: 3,312 units from Xiamen Tidewater Textiles. HTG-0002 Oil-Filled Radiator Heater 20 qt: the order should have been placed by 13 Oct to arrive by 21 Dec. Recommended: 576 units from Zhejiang Apex Appliances. HTG-0008 Space Heater 10 Pack XL: the order should have been placed by 22 Oct to arrive by 16 Nov. Recommended: 480 units from Textiles Puebla Hogar S.A.. HTG-0012 Space Heater Cream 8 in: the order should have been placed by 24 Sep to arrive by 30 Nov. Recommended: 234 units from Shenzhen Everbright Electrical. HTG-0017 Door Draft Stopper Copper Medium: the order should have been placed by 05 Oct to arrive by 09 Nov. Recommended: 1,460 units from Textiles Puebla Hogar S.A.. HTG-0022 Hot Water Bottle Copper 6 Pack: the order should have been placed by 07 Oct to arrive by 09 Nov. Recommended: 306 units from Textiles Puebla Hogar S.A.. HTG-0023 Electric Blanket Charcoal: the order should have been placed by 13 Oct to arrive by 14 Dec. Recommended: 1,008 units from Xiamen Tidewater Textiles. HTG-0024 Heated Foot Warmer 2 Pack 32 qt: the order should have been placed by 30 Oct to arrive by 23 Nov. Recommended: 40 units from Textiles Puebla Hogar S.A.. HTG-0027 Electric Heated Throw 2 Pack 14 in: the order should have been placed by 27 Aug to arrive by 09 Nov. Recommended: 360 units from Coimbatore Cotton Mills Pvt. HTG-0028 Electric Blanket Cream: the order should have been placed by 01 Nov to arrive by 04 Jan. Recommended: 56 units from Coimbatore Cotton Mills Pvt. HTG-0040 Door Draft Stopper 4 Pack 10 in: the order should have been placed by 10 Nov to arrive by 18 Jan. Recommended: 648 units from Shenzhen Everbright Electrical. HTG-0042 Electric Blanket Medium: the order should have been placed by 01 Oct to arrive by 30 Nov. Recommended: 280 units from Xiamen Tidewater Textiles. HTG-0045 Electric Blanket Navy Single: the order should have been placed by 29 Oct to arrive by 30 Nov. Recommended: 156 units from Textiles Puebla Hogar S.A.. HTG-0052 Oil-Filled Radiator Heater 32 qt: the order should have been placed by 13 Sep to arrive by 09 Nov. Recommended: 80 units from Xiamen Tidewater Textiles. HTG-0058 Door Draft Stopper Gray: the order should have been placed by 09 Nov to arrive by 11 Jan. Recommended: 480 units from Shenzhen Everbright Electrical. KIT-0017 Flatware Caddy Medium: the order should have been placed by 11 Nov to arrive by 18 Jan. Recommended: 240 units from Tianjin Steelhome Products. KIT-0032 Stainless Steel Mixing Bowl White Large: the order should have been placed by 14 Sep to arrive by 09 Nov. Recommended: 174 units from Ningbo Hengda Plastics Co.. KIT-0037 Saucepan Set Blush Pink 4 Pack: the order should have been placed by 12 Nov to arrive by 11 Jan. Recommended: 120 units from Ningbo Silverline Housewares. KIT-0038 Glass Food Storage Container Cream 2 Pack: the order should have been placed by 11 Sep to arrive by 09 Nov. Recommended: 440 units from Haiphong Bamboo & Home JSC. KIT-0046 Cutting Board 2 Pack Small: the order should have been placed by 22 Oct to arrive by 04 Jan. Recommended: 3,384 units from Tianjin Steelhome Products. KIT-0058 Saucepan Set 32 qt: the order should have been placed by 21 Oct to arrive by 14 Dec. Recommended: 276 units from Guangzhou Homecraft Industrial. KIT-0059 Salad Spinner 3 Pack: the order should have been placed by 22 Aug to arrive by 09 Nov. Recommended: 80 units from Moradabad Crafted Metals Pvt. KIT-0069 Colander 4 Pack Small: the order should have been placed by 03 Nov to arrive by 28 Dec. Recommended: 264 units from Guangzhou Homecraft Industrial. KIT-0072 Knife Block Set 2 Pack 32 qt: the order should have been placed by 12 Sep to arrive by 23 Nov. Recommended: 240 units from Shanghai Meridian Metalware. KIT-0078 Colander 60 qt: the order should have been placed by 13 Sep to arrive by 30 Nov. Recommended: 548 units from Moradabad Crafted Metals Pvt. KIT-0083 Saucepan Set Gray 10 in: the order should have been placed by 12 Sep to arrive by 09 Nov. Recommended: 828 units from Saigon Harmony Manufacturing. KIT-0093 Knife Block Set Copper 4 Pack: the order should have been placed by 05 Sep to arrive by 09 Nov. Recommended: 576 units from Tianjin Steelhome Products. KIT-0096 Glass Food Storage Container Silver: the order should have been placed by 17 Oct to arrive by 09 Nov. Recommended: 264 units from Saltillo Metal Works S.A. de C.V.. KIT-0097 Stainless Steel Mixing Bowl Black 2 Pack: the order should have been placed by 17 Sep to arrive by 16 Nov. Recommended: 108 units from Haiphong Bamboo & Home JSC. KIT-0099 Measuring Cup Set Small: the order should have been placed by 13 Oct to arrive by 28 Dec. Recommended: 404 units from Tianjin Steelhome Products. KIT-0114 Baking Sheet Black 10 Pack: the order should have been placed by 17 Oct to arrive by 14 Dec. Recommended: 120 units from Guangzhou Homecraft Industrial. KIT-0135 Nonstick Frying Pan 6 Pack 10 qt: the order should have been placed by 10 Nov to arrive by 18 Jan. Recommended: 96 units from Moradabad Crafted Metals Pvt. KIT-0143 Colander Large: the order should have been placed by 01 Oct to arrive by 14 Dec. Recommended: 80 units from Tianjin Steelhome Products. KIT-0150 Flatware Caddy 4 Pack 12 in: the order should have been placed by 26 Sep to arrive by 07 Dec. Recommended: 80 units from Tianjin Steelhome Products. KIT-0156 Glass Food Storage Container 10 Pack: the order should have been placed by 27 Oct to arrive by 16 Nov. Recommended: 516 units from Saltillo Metal Works S.A. de C.V.. KIT-0159 Spice Rack Copper 10 Pack: the order should have been placed by 02 Nov to arrive by 11 Jan. Recommended: 240 units from Shanghai Meridian Metalware. KIT-0166 Kitchen Utensil Set Blush Pink XL: the order should have been placed by 30 Sep to arrive by 07 Dec. Recommended: 60 units from Tianjin Steelhome Products. KIT-0170 Cutting Board Cream 12 in: the order should have been placed by 04 Sep to arrive by 16 Nov. Recommended: 120 units from Tianjin Steelhome Products. LAU-0002 Outdoor Clothesline Small: the order should have been placed by 04 Sep to arrive by 09 Nov. Recommended: 672 units from Ningbo Silverline Housewares. LAU-0004 Heated Drying Rack 6 Pack: the order should have been placed by 20 Oct to arrive by 09 Nov. Recommended: 176 units from Monterrey Plasticos del Norte S.A. de C.V.. LAU-0006 Heated Drying Rack 45 qt: the order should have been placed by 20 Oct to arrive by 28 Dec. Recommended: 144 units from Ningbo Silverline Housewares. LAU-0015 Heated Drying Rack Gray 10 Pack: the order should have been placed by 04 Nov to arrive by 11 Jan. Recommended: 40 units from Tianjin Steelhome Products. LAU-0033 Pop-Up Laundry Hamper 10 Pack Large: the order should have been placed by 25 Oct to arrive by 23 Nov. Recommended: 120 units from Monterrey Plasticos del Norte S.A. de C.V.. LAU-0036 Ironing Board 2 Pack: the order should have been placed by 06 Sep to arrive by 09 Nov. Recommended: 80 units from Ningbo Silverline Housewares. LAU-0046 Laundry Basket 10 Pack: the order should have been placed by 23 Oct to arrive by 16 Nov. Recommended: 372 units from Saltillo Metal Works S.A. de C.V.. LAU-0050 Pop-Up Laundry Hamper Cream 8 in: the order should have been placed by 25 Sep to arrive by 07 Dec. Recommended: 120 units from Tianjin Steelhome Products. LAU-0051 Pop-Up Laundry Hamper 14 in: the order should have been placed by 15 Sep to arrive by 23 Nov. Recommended: 492 units from Ningbo Silverline Housewares. LAU-0052 Heated Drying Rack White XL: the order should have been placed by 13 Oct to arrive by 09 Nov. Recommended: 1,104 units from Saltillo Metal Works S.A. de C.V.. LAU-0057 Over-Door Hanger Navy: the order should have been placed by 13 Nov to arrive by 07 Dec. Recommended: 60 units from Saltillo Metal Works S.A. de C.V.. LAU-0067 Ironing Board Sage Green Single: the order should have been placed by 08 Sep to arrive by 16 Nov. Recommended: 360 units from Tianjin Steelhome Products. LAU-0069 Clothespin Bag Gray: the order should have been placed by 04 Nov to arrive by 11 Jan. Recommended: 1,712 units from Tianjin Steelhome Products. LAU-0072 Ironing Board Silver Single: the order should have been placed by 05 Sep to arrive by 09 Nov. Recommended: 360 units from Shanghai Meridian Metalware. LAU-0082 Laundry Basket 3 Pack: the order should have been placed by 26 Oct to arrive by 04 Jan. Recommended: 1,320 units from Shanghai Meridian Metalware. STO-0004 Shoe Organizer White 3 Pack: the order should have been placed by 11 Nov to arrive by 11 Jan. Recommended: 120 units from Saigon Harmony Manufacturing. STO-0017 Stacking Drawer Unit Sage Green 6 Pack: the order should have been placed by 29 Aug to arrive by 09 Nov. Recommended: 80 units from Tianjin Steelhome Products. STO-0027 Fabric Storage Cube 3 Pack: the order should have been placed by 19 Oct to arrive by 09 Nov. Recommended: 200 units from Monterrey Plasticos del Norte S.A. de C.V.. STO-0033 Vacuum Storage Bags 10 Pack 10 qt: the order should have been placed by 06 Sep to arrive by 16 Nov. Recommended: 480 units from Tianjin Steelhome Products. STO-0042 Shoe Organizer Charcoal 2 Pack: the order should have been placed by 12 Sep to arrive by 09 Nov. Recommended: 360 units from Saigon Harmony Manufacturing. STO-0043 Under-Bed Storage Bin Single XL: the order should have been placed by 24 Oct to arrive by 21 Dec. Recommended: 68 units from Dongguan Pinnacle Plastics. STO-0047 Garage Shelving Unit Copper Medium: the order should have been placed by 03 Oct to arrive by 14 Dec. Recommended: 120 units from Tianjin Steelhome Products. STO-0053 Shoe Organizer 10 Pack: the order should have been placed by 04 Nov to arrive by 28 Dec. Recommended: 240 units from Saigon Harmony Manufacturing. STO-0059 Rolling Storage Cart Silver 2 Pack: the order should have been placed by 12 Sep to arrive by 09 Nov. Recommended: 480 units from Saigon Harmony Manufacturing. STO-0076 Stacking Drawer Unit Single: the order should have been placed by 13 Oct to arrive by 09 Nov. Recommended: 408 units from Monterrey Plasticos del Norte S.A. de C.V.. STO-0083 Clear Storage Bin Copper: the order should have been placed by 23 Sep to arrive by 16 Nov. Recommended: 312 units from Dongguan Pinnacle Plastics. STO-0084 Stacking Drawer Unit Copper: the order should have been placed by 07 Sep to arrive by 09 Nov. Recommended: 240 units from Ningbo Silverline Housewares. STO-0093 Under-Bed Storage Bin Black: the order should have been placed by 06 Sep to arrive by 09 Nov. Recommended: 480 units from Saigon Harmony Manufacturing. STO-0098 Under-Bed Storage Bin Sage Green: the order should have been placed by 17 Oct to arrive by 14 Dec. Recommended: 78 units from Dongguan Pinnacle Plastics. STO-0102 Rolling Storage Cart Copper 45 qt: the order should have been placed by 08 Sep to arrive by 09 Nov. Recommended: 360 units from Saigon Harmony Manufacturing. STO-0110 Plastic Storage Basket 32 qt: the order should have been placed by 16 Oct to arrive by 14 Dec. Recommended: 432 units from Saigon Harmony Manufacturing. STO-0112 Under-Bed Storage Bin Black 60 qt: the order should have been placed by 09 Sep to arrive by 09 Nov. Recommended: 360 units from Ningbo Hengda Plastics Co.. STO-0115 Garage Shelving Unit 2 Pack Small: the order should have been placed by 25 Oct to arrive by 16 Nov. Recommended: 480 units from Monterrey Plasticos del Norte S.A. de C.V.. XMS-0006 Gift Wrap Organizer Silver 6 Pack: the order should have been placed by 16 Sep to arrive by 16 Nov. Recommended: 240 units from Ningbo Xinhe Christmas Products. XMS-0007 Christmas Wreath Sage Green Single: the order should have been placed by 11 Sep to arrive by 09 Nov. Recommended: 80 units from Shenzhen Lumina Lighting Ltd. XMS-0008 Tinsel Garland Medium: the order should have been placed by 07 Sep to arrive by 09 Nov. Recommended: 60 units from Yiwu Festive Decorations Co.. XMS-0010 Christmas Tree Skirt Single Large: the order should have been placed by 12 Sep to arrive by 09 Nov. Recommended: 480 units from Shenzhen Greenleaf Garden Tech. XMS-0011 Christmas Tree Skirt Small: the order should have been placed by 14 Sep to arrive by 09 Nov. Recommended: 792 units from Shenzhen Greenleaf Garden Tech. XMS-0013 Gift Wrap Organizer 2 Pack: the order should have been placed by 16 Sep to arrive by 09 Nov. Recommended: 312 units from Yiwu Festive Decorations Co.. XMS-0015 Light-Up Reindeer Navy Large: the order should have been placed by 16 Sep to arrive by 09 Nov. Recommended: 120 units from Yiwu Festive Decorations Co.. XMS-0018 LED String Lights Sage Green 4 Pack: the order should have been placed by 15 Sep to arrive by 09 Nov. Recommended: 1,824 units from Yiwu Festive Decorations Co.. XMS-0020 Advent Calendar Box Sage Green 3 Pack: the order should have been placed by 09 Sep to arrive by 09 Nov. Recommended: 456 units from Mekong Electric Components. XMS-0021 Christmas Wreath Silver 3 Pack: the order should have been placed by 01 Oct to arrive by 30 Nov. Recommended: 60 units from Shenzhen Lumina Lighting Ltd. XMS-0023 Gift Wrap Organizer 4 Pack: the order should have been placed by 15 Sep to arrive by 09 Nov. Recommended: 120 units from Yiwu Festive Decorations Co.. XMS-0026 Window Light Silhouette Cream: the order should have been placed by 09 Sep to arrive by 09 Nov. Recommended: 744 units from Yiwu Festive Decorations Co.. XMS-0027 LED String Lights 10 Pack: the order should have been placed by 26 Sep to arrive by 30 Nov. Recommended: 480 units from Yiwu Festive Decorations Co.. XMS-0028 Light-Up Reindeer 12 in: the order should have been placed by 13 Sep to arrive by 09 Nov. Recommended: 480 units from Yiwu Festive Decorations Co.. XMS-0029 LED String Lights Gray 12 in: the order should have been placed by 15 Oct to arrive by 09 Nov. Recommended: 2,172 units from Vidrio Artesanal de Jalisco. XMS-0030 Christmas Tree Skirt Sage Green 2 Pack: the order should have been placed by 03 Oct to arrive by 07 Dec. Recommended: 120 units from Yiwu Festive Decorations Co.. XMS-0034 Christmas Tree Skirt 4 Pack: the order should have been placed by 28 Aug to arrive by 09 Nov. Recommended: 1,200 units from Shenzhen Everbright Electrical. XMS-0037 Artificial Christmas Tree Cream 10 Pack: the order should have been placed by 06 Oct to arrive by 07 Dec. Recommended: 102 units from Yiwu Festive Decorations Co.. XMS-0038 Gift Wrap Organizer Large: the order should have been placed by 08 Sep to arrive by 09 Nov. Recommended: 360 units from Shenzhen Lumina Lighting Ltd. XMS-0041 Advent Calendar Box 3 Pack 20 qt: the order should have been placed by 02 Sep to arrive by 09 Nov. Recommended: 44 units from Shenzhen Everbright Electrical. XMS-0042 Artificial Christmas Tree 6 Pack: the order should have been placed by 08 Sep to arrive by 09 Nov. Recommended: 1,440 units from Yiwu Festive Decorations Co.. XMS-0044 Christmas Wreath Single: the order should have been placed by 18 Sep to arrive by 16 Nov. Recommended: 40 units from Ningbo Xinhe Christmas Products. XMS-0045 Christmas Ornaments XL: the order should have been placed by 06 Sep to arrive by 09 Nov. Recommended: 1,908 units from Ningbo Xinhe Christmas Products. XMS-0047 Christmas Tree Skirt Silver 14 in: the order should have been placed by 07 Sep to arrive by 09 Nov. Recommended: 306 units from Shenzhen Lumina Lighting Ltd. XMS-0048 Artificial Christmas Tree 2 Pack Small: the order should have been placed by 09 Sep to arrive by 09 Nov. Recommended: 120 units from Shenzhen Greenleaf Garden Tech. XMS-0050 Christmas Wreath White 10 in: the order should have been placed by 09 Sep to arrive by 09 Nov. Recommended: 192 units from Yiwu Festive Decorations Co.. XMS-0051 Artificial Christmas Tree Single XL: the order should have been placed by 02 Sep to arrive by 09 Nov. Recommended: 348 units from Mekong Electric Components. XMS-0052 LED String Lights White 20 qt: the order should have been placed by 17 Sep to arrive by 23 Nov. Recommended: 960 units from Shenzhen Greenleaf Garden Tech. XMS-0053 Artificial Christmas Tree 3 Pack: the order should have been placed by 16 Sep to arrive by 09 Nov. Recommended: 264 units from Yiwu Festive Decorations Co.. XMS-0054 Christmas Wreath 2 Pack 12 in: the order should have been placed by 06 Sep to arrive by 09 Nov. Recommended: 360 units from Yiwu Festive Decorations Co.. XMS-0055 Christmas Tree Skirt Gray 10 Pack: the order should have been placed by 13 Sep to arrive by 09 Nov. Recommended: 120 units from Ningbo Xinhe Christmas Products. XMS-0057 Light-Up Reindeer 10 Pack 10 qt: the order should have been placed by 11 Sep to arrive by 09 Nov. Recommended: 120 units from Yiwu Festive Decorations Co.. XMS-0058 Christmas Tree Skirt Single: the order should have been placed by 08 Sep to arrive by 09 Nov. Recommended: 1,332 units from Yiwu Festive Decorations Co.. XMS-0060 Artificial Christmas Tree 3 Pack 32 qt: the order should have been placed by 04 Sep to arrive by 09 Nov. Recommended: 120 units from Shenzhen Greenleaf Garden Tech. XMS-0061 Light-Up Reindeer Black XL: the order should have been placed by 11 Sep to arrive by 09 Nov. Recommended: 240 units from Ningbo Xinhe Christmas Products. XMS-0062 Christmas Ornaments Black: the order should have been placed by 30 Aug to arrive by 09 Nov. Recommended: 480 units from Shenzhen Everbright Electrical. XMS-0064 LED String Lights 32 qt: the order should have been placed by 14 Sep to arrive by 09 Nov. Recommended: 2,340 units from Shenzhen Greenleaf Garden Tech. XMS-0066 Christmas Wreath Cream XL: the order should have been placed by 31 Oct to arrive by 28 Dec. Recommended: 40 units from Ningbo Xinhe Christmas Products. XMS-0067 Christmas Wreath Navy Small: the order should have been placed by 14 Sep to arrive by 09 Nov. Recommended: 720 units from Yiwu Festive Decorations Co.. XMS-0068 Christmas Tree Skirt White 8 in: the order should have been placed by 03 Sep to arrive by 09 Nov. Recommended: 504 units from Mekong Electric Components. XMS-0070 Christmas Ornaments Charcoal 4 Pack: the order should have been placed by 03 Oct to arrive by 30 Nov. Recommended: 552 units from Yiwu Festive Decorations Co.. XMS-0072 Window Light Silhouette 4 Pack: the order should have been placed by 11 Sep to arrive by 09 Nov. Recommended: 120 units from Shenzhen Lumina Lighting Ltd. XMS-0073 Christmas Ornaments 45 qt: the order should have been placed by 14 Sep to arrive by 09 Nov. Recommended: 152 units from Ningbo Xinhe Christmas Products. XMS-0074 Tinsel Garland Black: the order should have been placed by 12 Sep to arrive by 09 Nov. Recommended: 480 units from Shenzhen Lumina Lighting Ltd. XMS-0075 Tinsel Garland 4 Pack: the order should have been placed by 01 Sep to arrive by 09 Nov. Recommended: 396 units from Shenzhen Lumina Lighting Ltd. XMS-0076 LED String Lights Cream Medium: the order should have been placed by 07 Sep to arrive by 09 Nov. Recommended: 120 units from Ningbo Xinhe Christmas Products. XMS-0077 Christmas Wreath 6 Pack 10 in: the order should have been placed by 03 Sep to arrive by 09 Nov. Recommended: 294 units from Shenzhen Lumina Lighting Ltd. XMS-0079 Window Light Silhouette 2 Pack: the order should have been placed by 13 Oct to arrive by 09 Nov. Recommended: 360 units from Vidrio Artesanal de Jalisco. XMS-0080 Window Light Silhouette Blush Pink 4 Pack: the order should have been placed by 09 Sep to arrive by 09 Nov. Recommended: 360 units from Shenzhen Lumina Lighting Ltd. XMS-0082 Gift Wrap Organizer Silver 2 Pack: the order should have been placed by 09 Oct to arrive by 09 Nov. Recommended: 312 units from Vidrio Artesanal de Jalisco. XMS-0083 Light-Up Reindeer 6 Pack 10 qt: the order should have been placed by 24 Sep to arrive by 23 Nov. Recommended: 120 units from Shenzhen Lumina Lighting Ltd. XMS-0085 Gift Wrap Organizer 45 qt: the order should have been placed by 23 Sep to arrive by 16 Nov. Recommended: 360 units from Yiwu Festive Decorations Co.. XMS-0087 Christmas Wreath 2 Pack: the order should have been placed by 09 Sep to arrive by 09 Nov. Recommended: 528 units from Shenzhen Lumina Lighting Ltd. XMS-0093 Advent Calendar Box Blush Pink Large: the order should have been placed by 09 Oct to arrive by 09 Nov. Recommended: 132 units from Vidrio Artesanal de Jalisco. XMS-0097 Advent Calendar Box 8 in: the order should have been placed by 08 Sep to arrive by 09 Nov. Recommended: 420 units from Ningbo Xinhe Christmas Products. XMS-0098 Window Light Silhouette Medium: the order should have been placed by 20 Sep to arrive by 23 Nov. Recommended: 360 units from Shenzhen Greenleaf Garden Tech. XMS-0101 Light-Up Reindeer Sage Green 3 Pack: the order should have been placed by 06 Sep to arrive by 09 Nov. Recommended: 480 units from Yiwu Festive Decorations Co.. XMS-0103 Tinsel Garland 6 Pack: the order should have been placed by 17 Sep to arrive by 09 Nov. Recommended: 760 units from Yiwu Festive Decorations Co.. XMS-0105 Christmas Ornaments Navy XL: the order should have been placed by 02 Sep to arrive by 09 Nov. Recommended: 624 units from Shenzhen Lumina Lighting Ltd. XMS-0108 LED String Lights 2 Pack Medium: the order should have been placed by 05 Sep to arrive by 09 Nov. Recommended: 444 units from Yiwu Festive Decorations Co.. XMS-0109 Christmas Wreath 6 Pack 10 qt: the order should have been placed by 16 Sep to arrive by 09 Nov. Recommended: 120 units from Yiwu Festive Decorations Co.. XMS-0111 Gift Wrap Organizer Silver Large: the order should have been placed by 25 Sep to arrive by 23 Nov. Recommended: 480 units from Shenzhen Greenleaf Garden Tech. XMS-0112 LED String Lights 14 in: the order should have been placed by 02 Sep to arrive by 09 Nov. Recommended: 1,248 units from Mekong Electric Components. XMS-0113 Christmas Wreath Navy 4 Pack: the order should have been placed by 17 Oct to arrive by 09 Nov. Recommended: 240 units from Vidrio Artesanal de Jalisco. XMS-0115 Advent Calendar Box 3 Pack: the order should have been placed by 03 Sep to arrive by 09 Nov. Recommended: 180 units from Ningbo Xinhe Christmas Products. XMS-0119 Light-Up Reindeer Silver 2 Pack: the order should have been placed by 10 Oct to arrive by 09 Nov. Recommended: 176 units from Vidrio Artesanal de Jalisco.",
         765539.18
       ],
       [
         "High",
         "SUPPLIER_ON_TIME_DECLINE",
         562360.56,
+        "Moradabad Crafted Metals Pvt: on-time delivery fell to 62% in the last 26 weeks (-18 pts vs the prior year). Preferred factory for 35 SKUs. Ningbo Hengda Plastics Co.: on-time delivery fell to 62% in the last 26 weeks (-38 pts vs the prior year). Preferred factory for 191 SKUs.",
         562360.56
       ],
       [
         "High",
         "SUPPLIER_MATERIAL_SHORTAGE",
         477307.54,
+        "Ningbo Hengda Plastics Co. has critical Polypropylene (PP) stock (1.4 weeks of cover); $477,308 of open orders depend on this factory.",
         477307.54
       ],
       [
         "High",
         "SHIPMENT_DELAYED",
         93892.9,
+        "Container KDPU3123828 (MV Ocean Lantern) from Shenzhen Lumina Lighting Ltd is 13 days late (Port congestion at Savannah); new ETA 16 Dec. Carries 8 SKUs, 4 of them now at risk of stockout. Container KDPU3123940 (MV Iron Compass) from Tianjin Steelhome Products is 15 days late (Port congestion at Savannah); new ETA 21 Dec. Carries 11 SKUs, 6 of them now at risk of stockout. Container KDPU3124073 (MV Northern Star) from Shenzhen Greenleaf Garden Tech is 15 days late (Transshipment delay at Singapore); new ETA 08 Dec. Carries 1 SKUs, 1 of them now at risk of stockout. Container KDPU3124108 (MV Jade Horizon) from Yiwu Festive Decorations Co. is 16 days late (Transshipment delay at Singapore); new ETA 28 Nov. Carries 14 SKUs, 14 of them now at risk of stockout. Container KDPU3124115 (MV Coral Meridian) from Yiwu Festive Decorations Co. is 16 days late (Transshipment delay at Singapore); new ETA 05 Dec. Carries 12 SKUs, 12 of them now at risk of stockout. Container KDPU3124220 (MV Atlantic Crest) from Mekong Electric Components is 18 days late (Transshipment delay at Singapore); new ETA 05 Dec. Carries 1 SKUs, 1 of them now at risk of stockout. Container KDPU3124227 (MV Silver Monsoon) from Shenzhen Everbright Electrical is 17 days late (Transshipment delay at Singapore); new ETA 12 Dec. Carries 1 SKUs, 1 of them now at risk of stockout. Container KDPU3124234 (MV Eastern Promise) from Mekong Electric Components is 18 days late (Transshipment delay at Singapore); new ETA 12 Dec. Carries 1 SKUs, 1 of them now at risk of stockout. Container KDPU3124241 (MV Northern Star) from Shenzhen Lumina Lighting Ltd is 13 days late (Transshipment delay at Singapore); new ETA 09 Dec. Carries 2 SKUs, 2 of them now at risk of stockout. Container KDPU3124255 (MV Ocean Lantern) from Shenzhen Lumina Lighting Ltd is 13 days late (Transshipment delay at Singapore); new ETA 02 Dec. Carries 1 SKUs, 1 of them now at risk of stockout. Container KDPU3124262 (Truck) from Vidrio Artesanal de Jalisco is 18 days late (Transshipment delay at Singapore); new ETA 06 Dec. Carries 2 SKUs, 2 of them now at risk of stockout. Container KDPU3124290 (MV Blue Kestrel) from Ningbo Xinhe Christmas Products is 19 days late (Transshipment delay at Singapore); new ETA 11 Dec. Carries 2 SKUs, 2 of them now at risk of stockout.",
         93892.9
       ]
     ],
@@ -351,65 +363,59 @@
   {
     "question": "Which SKUs are projected to run out of stock in 4 weeks or less, and how much should we order of each, from which supplier, and by when?",
     "status": "OK",
-    "seconds": 41,
-    "thread_id": 192,
-    "response_id": 195,
-    "sql": "SELECT\n  \"p\".\"item_code\" AS \"item_code\",\n  \"p\".\"item_name\" AS \"item_name\",\n  \"p\".\"product_group\" AS \"product_group\",\n  \"p\".\"weeks_until_stockout\" AS \"weeks_until_stockout\",\n  \"r\".\"recommended_qty\" AS \"recommended_qty\",\n  \"s\".\"supplier_name\" AS \"recommended_supplier\",\n  \"r\".\"order_by_date\" AS \"order_by_date\"\nFROM\n  \"kdapt_plan_sku_plan\" AS \"p\"\n  JOIN \"kdapt_plan_order_recommendation\" AS \"r\" USING (\"item_id\")\n  JOIN \"sage_pl_supplier_account\" AS \"s\" ON \"r\".\"recommended_supplier_id\" = \"s\".\"supplier_id\"\nWHERE\n  \"p\".\"weeks_until_stockout\" BETWEEN 0 AND 4\nORDER BY\n  \"p\".\"weeks_until_stockout\",\n  \"r\".\"order_by_date\"",
-    "answer": "**70 SKUs** are projected to run out within 4 weeks. The five earliest order-by dates are:\n\n| SKU | Weeks until stockout | Order quantity | Supplier | Order by |\n|---|---:|---:|---|---|\n| DEC-0060 \u2014 Throw Pillow Charcoal 4 Pack | 0 | 600 | Moradabad Crafted Metals Pvt | Aug 27, 2026 |\n| XMS-0034 \u2014 Christmas Tree Skirt 4 Pack | 0 | 1,200 | Shenzhen Everbright Electrical | Aug 28, 2026 |\n| ELE-0079 \u2014 Air Fryer Gray | 1 | 120 | Zhejiang Apex Appliances | Aug 28, 2026 |\n| ELE-0030 \u2014 Electric Kettle 3 Pack | 0 | 360 | Zhejiang Apex Appliances | Aug 29, 2026 |\n| XMS-0062 \u2014 Christmas Ornaments Black | 0 | 480 | Shenzhen Everbright Electrical | Aug 30, 2026 |\n\nThe other **65 SKUs** are omitted. **All recommended order-by dates in the data have passed** (the latest is Oct 27, 2026), so please verify current stock and recommendations before ordering.",
+    "seconds": 59,
+    "thread_id": 244,
+    "response_id": 247,
+    "sql": "WITH\n  \"stockout_recommendations\" AS (\n    SELECT\n      \"si\".\"item_id\" AS \"item_id\",\n      \"si\".\"item_code\" AS \"item_code\",\n      \"si\".\"item_name\" AS \"item_name\",\n      (\n        (\n          \"ps\".\"week_start\" - CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE)\n        ) / 7\n      ) AS \"weeks_until_stockout\",\n      \"r\".\"recommended_qty\" AS \"recommended_qty\",\n      \"s\".\"supplier_name\" AS \"supplier_name\",\n      \"r\".\"order_by_date\" AS \"order_by_date\",\n      ROW_NUMBER() OVER (\n        PARTITION BY\n          \"item_id\"\n        ORDER BY\n          \"ps\".\"week_start\"\n      ) AS \"stockout_rank\"\n    FROM\n      \"sage_stock_item\" AS \"si\"\n      JOIN \"kdapt_plan_projected_stock\" AS \"ps\" USING (\"item_id\")\n      LEFT JOIN \"kdapt_plan_order_recommendation\" AS \"r\" USING (\"item_id\")\n      LEFT JOIN \"sage_pl_supplier_account\" AS \"s\" ON \"s\".\"supplier_id\" = \"r\".\"recommended_supplier_id\"\n    WHERE\n      \"ps\".\"is_stockout\" = TRUE\n      AND \"ps\".\"week_start\" >= CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE)\n      AND \"ps\".\"week_start\" <= CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE) + (4 * INTERVAL '7' DAY)\n  )\nSELECT\n  \"sr\".\"item_code\",\n  \"sr\".\"item_name\",\n  \"sr\".\"weeks_until_stockout\",\n  \"sr\".\"recommended_qty\",\n  \"sr\".\"supplier_name\",\n  \"sr\".\"order_by_date\"\nFROM\n  \"stockout_recommendations\" AS \"sr\"\nWHERE\n  \"sr\".\"stockout_rank\" = 1\nORDER BY\n  \"sr\".\"weeks_until_stockout\",\n  \"sr\".\"item_code\"",
+    "answer": "**71 SKUs** are projected to run out within four weeks: 50 this week, 16 in one week, one in two weeks, three in three weeks, and one in four weeks.\n\nA few examples with their recommended orders:\n\n| SKU | Product | Runout | Order | Supplier | Order by |\n|---|---|---:|---:|---|---|\n| DEC-0060 | Throw Pillow Charcoal 4 Pack | This week | 600 | Moradabad Crafted Metals Pvt | Aug 27, 2026 |\n| XMS-0034 | Christmas Tree Skirt 4 Pack | This week | 1,200 | Shenzhen Everbright Electrical | Aug 28, 2026 |\n| ELE-0079 | Air Fryer Gray | In 1 week | 120 | Zhejiang Apex Appliances | Aug 28, 2026 |\n| XMS-0052 | LED String Lights White 20 qt | In 3 weeks | 960 | Shenzhen Greenleaf Garden Tech | Sep 17, 2026 |\n| KIT-0038 | Glass Food Storage Container Cream 2 Pack | In 4 weeks | 440 | Haiphong Bamboo & Home JSC | Sep 11, 2026 |\n\n**Important:** All listed order-by dates are before today (Nov 15, 2026), so these recommendations appear overdue. Please confirm the dates and current stock before placing orders. More qualifying SKUs are omitted here.",
     "columns": [
       "item_code",
       "item_name",
-      "product_group",
       "weeks_until_stockout",
       "recommended_qty",
-      "recommended_supplier",
+      "supplier_name",
       "order_by_date"
     ],
     "rows": [
       [
+        "BTH-0070",
+        "Bathroom Trash Can 60 qt",
+        0,
+        240,
+        "Saigon Harmony Manufacturing",
+        "2026-09-16"
+      ],
+      [
+        "CLN-0091",
+        "Spin Mop and Bucket Copper 14 in",
+        0,
+        228,
+        "Ningbo Hengda Plastics Co.",
+        "2026-09-10"
+      ],
+      [
+        "DEC-0006",
+        "Scented Candle Set Silver Single",
+        0,
+        480,
+        "Shenzhen Lumina Lighting Ltd",
+        "2026-09-11"
+      ],
+      [
+        "DEC-0025",
+        "Ceramic Vase 14 in",
+        0,
+        480,
+        "Guangzhou Homecraft Industrial",
+        "2026-09-11"
+      ],
+      [
         "DEC-0060",
         "Throw Pillow Charcoal 4 Pack",
-        "Home Decor",
         0,
         600,
         "Moradabad Crafted Metals Pvt",
         "2026-08-27"
-      ],
-      [
-        "XMS-0034",
-        "Christmas Tree Skirt 4 Pack",
-        "Christmas & Holiday",
-        0,
-        1200,
-        "Shenzhen Everbright Electrical",
-        "2026-08-28"
-      ],
-      [
-        "ELE-0030",
-        "Electric Kettle 3 Pack",
-        "Small Appliances",
-        0,
-        360,
-        "Zhejiang Apex Appliances",
-        "2026-08-29"
-      ],
-      [
-        "XMS-0062",
-        "Christmas Ornaments Black",
-        "Christmas & Holiday",
-        0,
-        480,
-        "Shenzhen Everbright Electrical",
-        "2026-08-30"
-      ],
-      [
-        "ELE-0031",
-        "Cordless Handheld Vacuum Cream",
-        "Small Appliances",
-        0,
-        360,
-        "Mekong Electric Components",
-        "2026-08-30"
       ]
     ],
     "row_count": 70,
@@ -424,20 +430,22 @@
   {
     "question": "Compare the demand forecast for the next 13 weeks with actual sales in the same weeks last year, by product group",
     "status": "OK",
-    "seconds": 52,
-    "thread_id": 193,
-    "response_id": 196,
-    "sql": "WITH\n  \"distinct_weeks\" AS (\n    SELECT DISTINCT\n      \"f\".\"week_start\"\n    FROM\n      \"kdapt_plan_demand_forecast\" AS \"f\"\n  ),\n  \"ranked_weeks\" AS (\n    SELECT\n      \"d\".\"week_start\",\n      ROW_NUMBER() OVER (\n        ORDER BY\n          \"d\".\"week_start\"\n      ) AS \"week_number\"\n    FROM\n      \"distinct_weeks\" AS \"d\"\n  ),\n  \"weeks\" AS (\n    SELECT\n      \"r\".\"week_start\"\n    FROM\n      \"ranked_weeks\" AS \"r\"\n    WHERE\n      \"r\".\"week_number\" <= 13\n  ),\n  \"forecast_by_group\" AS (\n    SELECT\n      \"g\".\"product_group_id\",\n      \"g\".\"name\" AS \"product_group_name\",\n      SUM(\"f\".\"forecast_units\") AS \"forecast_units\"\n    FROM\n      \"kdapt_plan_demand_forecast\" AS \"f\"\n      JOIN \"weeks\" AS \"w\" USING (\"week_start\")\n      JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n      JOIN \"sage_product_group\" AS \"g\" USING (\"product_group_id\")\n    GROUP BY\n      \"g\".\"product_group_id\",\n      \"g\".\"name\"\n  ),\n  \"sales_by_group\" AS (\n    SELECT\n      \"g\".\"product_group_id\",\n      \"g\".\"name\" AS \"product_group_name\",\n      SUM(\"s\".\"units\") AS \"last_year_sales_units\"\n    FROM\n      \"kdapt_plan_sales_history_weekly\" AS \"s\"\n      JOIN \"weeks\" AS \"w\" ON \"s\".\"week_start\" = \"w\".\"week_start\" - INTERVAL '364' DAY\n      JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n      JOIN \"sage_product_group\" AS \"g\" USING (\"product_group_id\")\n    GROUP BY\n      \"g\".\"product_group_id\",\n      \"g\".\"name\"\n  ),\n  \"comparison\" AS (\n    SELECT\n      \"f\".\"product_group_id\",\n      \"f\".\"product_group_name\",\n      \"f\".\"forecast_units\",\n      COALESCE(\"s\".\"last_year_sales_units\", 0) AS \"last_year_sales_units\"\n    FROM\n      \"forecast_by_group\" AS \"f\"\n      LEFT JOIN \"sales_by_group\" AS \"s\" USING (\"product_group_id\")\n  )\nSELECT\n  \"c\".\"product_group_name\",\n  \"c\".\"forecast_units\",\n  \"c\".\"last_year_sales_units\",\n  \"c\".\"forecast_units\" - \"c\".\"last_year_sales_units\" AS \"unit_difference\",\n  ROUND(\n    100.0 * (\n      \"c\".\"forecast_units\" - \"c\".\"last_year_sales_units\"\n    ) / NULLIF(\"c\".\"last_year_sales_units\", 0),\n    1\n  ) AS \"change_pct\"\nFROM\n  \"comparison\" AS \"c\"\nORDER BY\n  \"c\".\"product_group_name\"",
-    "answer": "## Forecast vs. last year\u2019s sales\n\nAcross the 10 product groups shown, the forecast totals **546,704.1 units**, about **8,353 units (1.6%) above** sales in the comparable weeks last year.\n\n| Product group | 13-week forecast | Last year\u2019s sales | Difference |\n|---|---:|---:|---:|\n| Bath | 49,765.4 | 45,009 | **+4,756.4 (+10.6%)** |\n| Christmas & Holiday | 71,773.8 | 63,526 | **+8,247.8 (+13.0%)** |\n| Cleaning | 81,458.6 | 71,833 | **+9,625.6 (+13.4%)** |\n| Garden & Patio | 13,836.6 | 13,557 | **+279.6 (+2.1%)** |\n| Heating & Comfort | 62,104.9 | 67,451 | **\u22125,346.1 (\u22127.9%)** |\n| Home Decor | 52,000.8 | 58,530 | **\u22126,529.2 (\u221211.2%)** |\n| Kitchenware | 85,255.8 | 88,283 | **\u22123,027.2 (\u22123.4%)** |\n| Laundry | 51,003.8 | 52,424 | **\u22121,420.2 (\u22122.7%)** |\n| Small Appliances | 39,818.8 | 39,256 | **+562.8 (+1.4%)** |\n| Storage & Organization | 39,685.6 | 38,482 | **+1,203.6 (+3.1%)** |\n\nThe forecast is higher in **6 groups** and lower in **4**. The largest increases are in **Cleaning** and **Christmas & Holiday**; the largest declines are in **Home Decor** and **Heating & Comfort**.",
+    "seconds": 47,
+    "thread_id": 245,
+    "response_id": 248,
+    "sql": "WITH\n  \"weeks\" AS (\n    SELECT DISTINCT\n      \"f\".\"week_start\"\n    FROM\n      \"kdapt_plan_demand_forecast\" AS \"f\"\n    ORDER BY\n      \"f\".\"week_start\"\n    LIMIT\n      13\n  ),\n  \"forecast_by_group\" AS (\n    SELECT\n      \"product_group_id\",\n      \"g\".\"name\" AS \"product_group\",\n      SUM(\"f\".\"forecast_units\") AS \"forecast_units_next_13w\"\n    FROM\n      \"kdapt_plan_demand_forecast\" AS \"f\"\n      JOIN \"weeks\" AS \"w\" USING (\"week_start\")\n      JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n      JOIN \"sage_product_group\" AS \"g\" USING (\"product_group_id\")\n    GROUP BY\n      \"product_group_id\",\n      \"g\".\"name\"\n  ),\n  \"sales_by_group\" AS (\n    SELECT\n      \"product_group_id\",\n      SUM(\"s\".\"units\") AS \"sales_units_same_weeks_last_year\"\n    FROM\n      \"kdapt_plan_sales_history_weekly\" AS \"s\"\n      JOIN \"weeks\" AS \"w\" ON \"s\".\"week_start\" = \"w\".\"week_start\" - INTERVAL '364' DAY\n      JOIN \"sage_stock_item\" AS \"i\" USING (\"item_id\")\n      JOIN \"sage_product_group\" AS \"g\" USING (\"product_group_id\")\n    GROUP BY\n      \"product_group_id\"\n  )\nSELECT\n  \"product_group_id\",\n  \"f\".\"product_group\",\n  \"f\".\"forecast_units_next_13w\",\n  COALESCE(\"s\".\"sales_units_same_weeks_last_year\", 0) AS \"sales_units_same_weeks_last_year\",\n  \"f\".\"forecast_units_next_13w\" - COALESCE(\"s\".\"sales_units_same_weeks_last_year\", 0) AS \"difference_units\",\n  ROUND(\n    100.0 * (\n      \"f\".\"forecast_units_next_13w\" - \"s\".\"sales_units_same_weeks_last_year\"\n    ) / NULLIF(\"s\".\"sales_units_same_weeks_last_year\", 0),\n    1\n  ) AS \"change_pct\"\nFROM\n  \"forecast_by_group\" AS \"f\"\n  LEFT JOIN \"sales_by_group\" AS \"s\" USING (\"product_group_id\")\nORDER BY\n  \"f\".\"product_group\"",
+    "answer": "### Next 13 weeks vs. the same weeks last year\n\n| Product group | Forecast | Last year\u2019s sales | Difference | Change |\n|---|---:|---:|---:|---:|\n| Bath | 49,765 | 45,009 | +4,756 | +10.6% |\n| Christmas & Holiday | 71,774 | 63,526 | +8,248 | +13.0% |\n| Cleaning | 81,459 | 71,833 | +9,626 | +13.4% |\n| Garden & Patio | 13,837 | 13,557 | +280 | +2.1% |\n| Heating & Comfort | 62,105 | 67,451 | \u22125,346 | \u22127.9% |\n| Home Decor | 52,001 | 58,530 | \u22126,529 | \u221211.2% |\n| Kitchenware | 85,256 | 88,283 | \u22123,027 | \u22123.4% |\n| Laundry | 51,004 | 52,424 | \u22121,420 | \u22122.7% |\n| Small Appliances | 39,819 | 39,256 | +563 | +1.4% |\n| Storage & Organization | 39,686 | 38,482 | +1,204 | +3.1% |\n\nForecasts are higher than last year\u2019s sales in **6 of 10 groups**. The largest increases are in **Cleaning (+13.4%)** and **Christmas & Holiday (+13.0%)**; the largest decline is in **Home Decor (\u221211.2%)**.",
     "columns": [
-      "product_group_name",
-      "forecast_units",
-      "last_year_sales_units",
-      "unit_difference",
+      "product_group_id",
+      "product_group",
+      "forecast_units_next_13w",
+      "sales_units_same_weeks_last_year",
+      "difference_units",
       "change_pct"
     ],
     "rows": [
       [
+        9,
         "Bath",
         49765.4,
         45009,
@@ -445,6 +453,7 @@
         10.6
       ],
       [
+        7,
         "Christmas & Holiday",
         71773.8,
         63526,
@@ -452,6 +461,7 @@
         13
       ],
       [
+        4,
         "Cleaning",
         81458.6,
         71833,
@@ -459,6 +469,7 @@
         13.4
       ],
       [
+        8,
         "Garden & Patio",
         13836.6,
         13557,
@@ -466,6 +477,7 @@
         2.1
       ],
       [
+        6,
         "Heating & Comfort",
         62104.9,
         67451,
@@ -485,15 +497,15 @@
   {
     "question": "Which customers on credit hold have open sales order lines, and what are the value of those open lines and their overdue receivables?",
     "status": "OK",
-    "seconds": 37,
-    "thread_id": 194,
-    "response_id": 197,
-    "sql": "WITH\n  \"open_lines\" AS (\n    SELECT\n      \"customer_id\",\n      \"c\".\"customer_name\" AS \"customer_name\",\n      SUM(\"l\".\"line_total_usd\") AS \"open_line_value_usd\"\n    FROM\n      \"sage_sl_customer_account\" AS \"c\"\n      JOIN \"sage_sop_order\" AS \"o\" USING (\"customer_id\")\n      JOIN \"sage_sop_order_line\" AS \"l\" USING (\"sop_order_id\")\n    WHERE\n      \"c\".\"account_on_hold\" = TRUE\n      AND \"l\".\"line_status\" = 'Open'\n    GROUP BY\n      \"customer_id\",\n      \"c\".\"customer_name\"\n  ),\n  \"overdue_receivables\" AS (\n    SELECT\n      \"t\".\"customer_id\" AS \"customer_id\",\n      SUM(\"t\".\"outstanding_usd\") AS \"overdue_receivables_usd\"\n    FROM\n      \"sage_sl_transaction\" AS \"t\"\n    WHERE\n      \"t\".\"transaction_type\" = 'Invoice'\n      AND \"t\".\"outstanding_usd\" > 0\n      AND \"t\".\"due_date\" < CURRENT_DATE\n    GROUP BY\n      \"t\".\"customer_id\"\n  )\nSELECT\n  \"customer_id\",\n  \"ol\".\"customer_name\" AS \"customer_name\",\n  \"ol\".\"open_line_value_usd\" AS \"open_line_value_usd\",\n  COALESCE(\"r\".\"overdue_receivables_usd\", 0) AS \"overdue_receivables_usd\"\nFROM\n  \"open_lines\" AS \"ol\"\n  LEFT JOIN \"overdue_receivables\" AS \"r\" USING (\"customer_id\")",
+    "seconds": 41,
+    "thread_id": 246,
+    "response_id": 249,
+    "sql": "WITH\n  \"open_order_totals\" AS (\n    SELECT\n      \"customer_id\",\n      \"c\".\"customer_name\" AS \"customer_name\",\n      SUM(\"l\".\"line_total_usd\") AS \"open_order_line_value_usd\"\n    FROM\n      \"sage_sl_customer_account\" AS \"c\"\n      JOIN \"sage_sop_order\" AS \"o\" USING (\"customer_id\")\n      JOIN \"sage_sop_order_line\" AS \"l\" USING (\"sop_order_id\")\n    WHERE\n      \"c\".\"account_on_hold\" = TRUE\n      AND \"l\".\"line_status\" = 'Open'\n    GROUP BY\n      \"customer_id\",\n      \"c\".\"customer_name\"\n  ),\n  \"overdue_receivables\" AS (\n    SELECT\n      \"t\".\"customer_id\" AS \"customer_id\",\n      SUM(\"t\".\"outstanding_usd\") AS \"overdue_receivables_usd\"\n    FROM\n      \"sage_sl_transaction\" AS \"t\"\n    WHERE\n      \"t\".\"transaction_type\" = 'Invoice'\n      AND \"t\".\"outstanding_usd\" > 0\n      AND \"t\".\"due_date\" < CURRENT_DATE\n    GROUP BY\n      \"t\".\"customer_id\"\n  )\nSELECT\n  \"customer_id\",\n  \"o\".\"customer_name\" AS \"customer_name\",\n  \"o\".\"open_order_line_value_usd\" AS \"open_order_line_value_usd\",\n  COALESCE(\"r\".\"overdue_receivables_usd\", 0) AS \"overdue_receivables_usd\"\nFROM\n  \"open_order_totals\" AS \"o\"\n  LEFT JOIN \"overdue_receivables\" AS \"r\" USING (\"customer_id\")\nORDER BY\n  \"o\".\"open_order_line_value_usd\" DESC NULLS FIRST",
     "answer": "| Customer on credit hold | Open sales order lines | Overdue receivables |\n|---|---:|---:|\n| ValueCorner Retail Group | $61,095.41 | $365,230.54 |",
     "columns": [
       "customer_id",
       "customer_name",
-      "open_line_value_usd",
+      "open_order_line_value_usd",
       "overdue_receivables_usd"
     ],
     "rows": [
@@ -516,11 +528,11 @@
   {
     "question": "Show total units sold per week from the weekly sales history, for all complete weeks",
     "status": "OK",
-    "seconds": 43,
-    "thread_id": 195,
-    "response_id": 198,
-    "sql": "SELECT\n  \"s\".\"week_start\" AS \"week_start\",\n  SUM(\"s\".\"units\") AS \"total_units_sold\"\nFROM\n  \"kdapt_plan_sales_history_weekly\" AS \"s\"\nWHERE\n  \"s\".\"week_start\" < CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE)\nGROUP BY\n  \"s\".\"week_start\"\nORDER BY\n  \"s\".\"week_start\"",
-    "answer": "Total units sold for each complete week, by week start date:\n\n| Week starting | Units sold |\n|---|---:|\n| 2023-10-02 | 35,187 |\n| 2023-10-09 | 40,530 |\n| 2023-10-16 | 48,857 |\n| 2023-10-23 | 49,352 |\n| 2023-10-30 | 53,756 |\n| 2023-11-06 | 54,291 |\n| 2023-11-13 | 52,384 |\n| 2023-11-20 | 52,603 |\n| 2023-11-27 | 51,662 |\n| 2023-12-04 | 43,788 |\n| 2023-12-11 | 41,820 |\n| 2023-12-18 | 38,624 |\n| 2023-12-25 | 36,695 |\n| 2024-01-01 | 34,588 |\n| 2024-01-08 | 34,544 |\n| 2024-01-15 | 33,620 |\n| 2024-01-22 | 34,655 |\n| 2024-01-29 | 33,699 |\n| 2024-02-05 | 33,011 |\n| 2024-02-12 | 33,522 |\n| 2024-02-19 | 31,721 |\n| 2024-02-26 | 31,587 |\n| 2024-03-04 | 30,513 |\n| 2024-03-11 | 31,252 |\n| 2024-03-18 | 32,332 |\n| 2024-03-25 | 31,677 |\n| 2024-04-01 | 28,776 |\n| 2024-04-08 | 29,060 |\n| 2024-04-15 | 28,207 |\n| 2024-04-22 | 30,599 |\n| 2024-04-29 | 30,826 |\n| 2024-05-06 | 32,259 |\n| 2024-05-13 | 34,102 |\n| 2024-05-20 | 32,600 |\n| 2024-05-27 | 32,425 |\n| 2024-06-03 | 32,884 |\n| 2024-06-10 | 32,418 |\n| 2024-06-17 | 34,129 |\n| 2024-06-24 | 32,254 |\n| 2024-07-01 | 31,674 |\n| 2024-07-08 | 30,583 |\n| 2024-07-15 | 29,360 |\n| 2024-07-22 | 28,709 |\n| 2024-07-29 | 29,287 |\n| 2024-08-05 | 31,674 |\n| 2024-08-12 | 30,118 |\n| 2024-08-19 | 28,212 |\n| 2024-08-26 | 29,761 |\n| 2024-09-02 | 30,249 |\n| 2024-09-09 | 29,185 |\n| 2024-09-16 | 31,839 |\n| 2024-09-23 | 34,669 |\n| 2024-09-30 | 36,483 |\n| 2024-10-07 | 40,915 |\n| 2024-10-14 | 46,769 |\n| 2024-10-21 | 52,250 |\n| 2024-10-28 | 60,934 |\n| 2024-11-04 | 53,141 |\n| 2024-11-11 | 57,739 |\n| 2024-11-18 | 53,055 |\n| 2024-11-25 | 47,253 |\n| 2024-12-02 | 48,438 |\n| 2024-12-09 | 43,219 |\n| 2024-12-16 | 40,507 |\n| 2024-12-23 | 34,417 |\n| 2024-12-30 | 36,304 |\n| 2025-01-06 | 36,713 |\n| 2025-01-13 | 36,052 |\n| 2025-01-20 | 34,153 |\n| 2025-01-27 | 33,510 |\n| 2025-02-03 | 32,952 |\n| 2025-02-10 | 31,409 |\n| 2025-02-17 | 32,865 |\n| 2025-02-24 | 32,818 |\n| 2025-03-03 | 33,210 |\n| 2025-03-10 | 29,941 |\n| 2025-03-17 | 29,780 |\n| 2025-03-24 | 31,535 |\n| 2025-03-31 | 29,480 |\n| 2025-04-07 | 28,250 |\n| 2025-04-14 | 31,185 |\n| 2025-04-21 | 29,318 |\n| 2025-04-28 | 30,779 |\n| 2025-05-05 | 30,579 |\n| 2025-05-12 | 31,645 |\n| 2025-05-19 | 30,623 |\n| 2025-05-26 | 34,413 |\n| 2025-06-02 | 31,644 |\n| 2025-06-09 | 32,468 |\n| 2025-06-16 | 35,068 |\n| 2025-06-23 | 30,528 |\n| 2025-06-30 | 30,752 |\n| 2025-07-07 | 30,354 |\n| 2025-07-14 | 28,078 |\n| 2025-07-21 | 28,481 |\n| 2025-07-28 | 26,770 |\n| 2025-08-04 | 28,549 |\n| 2025-08-11 | 28,039 |\n| 2025-08-18 | 29,478 |\n| 2025-08-25 | 29,171 |\n| 2025-09-01 | 30,616 |\n| 2025-09-08 | 31,063 |\n| 2025-09-15 | 31,920 |\n| 2025-09-22 | 35,594 |\n| 2025-09-29 | 37,598 |\n| 2025-10-06 | 43,065 |\n| 2025-10-13 | 45,976 |\n| 2025-10-20 | 48,525 |\n| 2025-10-27 | 52,711 |\n| 2025-11-03 | 54,210 |\n| 2025-11-10 | 56,657 |\n| 2025-11-17 | 55,317 |\n| 2025-11-24 | 48,041 |\n| 2025-12-01 | 44,558 |\n| 2025-12-08 | 42,667 |\n| 2025-12-15 | 37,880 |\n| 2025-12-22 | 38,544 |\n| 2025-12-29 | 36,656 |\n| 2026-01-05 | 37,676 |\n| 2026-01-12 | 37,300 |\n| 2026-01-19 | 35,226 |\n| 2026-01-26 | 34,154 |\n| 2026-02-02 | 33,675 |\n| 2026-02-09 | 32,230 |\n| 2026-02-16 | 33,057 |\n| 2026-02-23 | 33,188 |\n| 2026-03-02 | 31,431 |\n| 2026-03-09 | 32,999 |\n| 2026-03-16 | 29,660 |\n| 2026-03-23 | 29,707 |\n| 2026-03-30 | 31,232 |\n| 2026-04-06 | 28,637 |\n| 2026-04-13 | 29,889 |\n| 2026-04-20 | 31,576 |\n| 2026-04-27 | 32,407 |\n| 2026-05-04 | 32,393 |\n| 2026-05-11 | 31,686 |\n| 2026-05-18 | 33,725 |\n| 2026-05-25 | 32,706 |\n| 2026-06-01 | 32,731 |\n| 2026-06-08 | 33,845 |\n| 2026-06-15 | 33,033 |\n| 2026-06-22 | 32,398 |\n| 2026-06-29 | 29,810 |\n| 2026-07-06 | 30,319 |\n| 2026-07-13 | 31,154 |\n| 2026-07-20 | 30,430 |\n| 2026-07-27 | 28,059 |\n| 2026-08-03 | 29,404 |\n| 2026-08-10 | 30,479 |\n| 2026-08-17 | 27,510 |\n| 2026-08-24 | 31,737 |\n| 2026-08-31 | 31,599 |\n| 2026-09-07 | 32,594 |\n| 2026-09-14 | 31,099 |\n| 2026-09-21 | 36,117 |\n| 2026-09-28 | 38,510 |\n| 2026-10-05 | 43,131 |\n| 2026-10-12 | 48,202 |\n| 2026-10-19 | 53,788 |\n| 2026-10-26 | 58,910 |\n| 2026-11-02 | 61,021 |",
+    "seconds": 36,
+    "thread_id": 247,
+    "response_id": 250,
+    "sql": "SELECT\n  \"s\".\"week_start\",\n  SUM(\"s\".\"units\") AS \"total_units_sold\"\nFROM\n  \"kdapt_plan_sales_history_weekly\" AS \"s\"\nWHERE\n  \"s\".\"week_start\" < CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE)\nGROUP BY\n  \"s\".\"week_start\"\nORDER BY\n  \"s\".\"week_start\"",
+    "answer": "There are **162 complete weeks** in the history, from October 2, 2023 through November 2, 2026. Here are the five most recent:\n\n| Week starting | Units sold |\n|---|---:|\n| October 5, 2026 | 43,131 |\n| October 12, 2026 | 48,202 |\n| October 19, 2026 | 53,788 |\n| October 26, 2026 | 58,910 |\n| November 2, 2026 | 61,021 |\n\nEarlier weeks are omitted here.",
     "columns": [
       "week_start",
       "total_units_sold"
@@ -585,41 +597,35 @@
   {
     "question": "Show despatched sales revenue for each complete month over the last 3 years, excluding the current month",
     "status": "OK",
-    "seconds": 34,
-    "thread_id": 196,
-    "response_id": 199,
-    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\") AS \"month\",\n  SUM(\"l\".\"line_total_usd\") AS \"revenue_usd\"\nFROM\n  \"sage_sop_order_line\" AS \"l\"\nWHERE\n  LOWER(\"l\".\"line_status\") = LOWER('Despatched')\n  AND \"l\".\"despatch_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE - INTERVAL '3' YEAR)\n  AND \"l\".\"despatch_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\")\nORDER BY\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\")",
-    "answer": "### Despatched sales revenue by month\n\n| Month | Revenue (USD) |\n|---|---:|\n| Nov 2023 | $3,009,694.99 |\n| Dec 2023 | $2,459,512.31 |\n| Jan 2024 | $1,758,360.08 |\n| Feb 2024 | $1,595,876.58 |\n| Mar 2024 | $1,650,471.22 |\n| Apr 2024 | $1,467,173.19 |\n| May 2024 | $1,698,142.00 |\n| Jun 2024 | $1,794,484.76 |\n| Jul 2024 | $1,558,194.09 |\n| Aug 2024 | $1,533,311.30 |\n| Sep 2024 | $1,533,251.12 |\n| Oct 2024 | $2,429,651.74 |\n| Nov 2024 | $3,121,291.66 |\n| Dec 2024 | $2,310,799.18 |\n| Jan 2025 | $1,845,773.89 |\n| Feb 2025 | $1,530,331.80 |\n| Mar 2025 | $1,576,554.32 |\n| Apr 2025 | $1,458,160.62 |\n| May 2025 | $1,734,537.33 |\n| Jun 2025 | $1,656,590.09 |\n| Jul 2025 | $1,513,727.76 |\n| Aug 2025 | $1,496,394.18 |\n| Sep 2025 | $1,578,031.54 |\n| Oct 2025 | $2,546,214.08 |\n| Nov 2025 | $3,095,153.78 |\n| Dec 2025 | $2,127,031.37 |\n| Jan 2026 | $1,929,235.25 |\n| Feb 2026 | $1,553,061.29 |\n| Mar 2026 | $1,596,285.86 |\n| Apr 2026 | $1,534,349.73 |\n| May 2026 | $1,790,387.80 |\n| Jun 2026 | $1,707,215.71 |\n| Jul 2026 | $1,589,411.19 |\n| Aug 2026 | $1,604,383.79 |\n| Sep 2026 | $1,655,831.08 |\n| Oct 2026 | $2,770,881.08 |",
+    "seconds": 36,
+    "thread_id": 248,
+    "response_id": 251,
+    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\") AS \"month\",\n  SUM(\"l\".\"line_total_usd\") AS \"revenue_usd\"\nFROM\n  \"sage_sop_order_line\" AS \"l\"\nWHERE\n  LOWER(\"l\".\"line_status\") = LOWER('Despatched')\n  AND \"l\".\"despatch_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '3' YEAR\n  AND \"l\".\"despatch_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('MONTH', \"l\".\"despatch_date\")\nORDER BY\n  \"month\"",
+    "answer": "### Despatched sales revenue by month\n\n| Month | Revenue (USD) |\n|---|---:|\n| Nov 2023 | $3,009,694.99 |\n| Dec 2023 | $2,459,512.31 |\n| Jan 2024 | $1,758,360.08 |\n| Feb 2024 | $1,595,876.58 |\n| Mar 2024 | $1,650,471.22 |\n| Apr 2024 | $1,467,173.19 |\n| May 2024 | $1,698,142.00 |\n| Jun 2024 | $1,794,484.76 |\n| Jul 2024 | $1,558,194.09 |\n| Aug 2024 | $1,533,311.30 |\n| Sep 2024 | $1,533,251.12 |\n| Oct 2024 | $2,429,651.74 |\n| Nov 2024 | $3,121,291.66 |\n| Dec 2024 | $2,310,799.18 |\n| Jan 2025 | $1,845,773.89 |\n| Feb 2025 | $1,530,331.80 |\n| Mar 2025 | $1,576,554.32 |\n| Apr 2025 | $1,458,160.62 |\n| May 2025 | $1,734,537.33 |\n| Jun 2025 | $1,656,590.09 |\n| Jul 2025 | $1,513,727.76 |\n| Aug 2025 | $1,496,394.18 |\n| Sep 2025 | $1,578,031.54 |\n| Oct 2025 | $2,546,214.08 |\n| Nov 2025 | $3,095,153.78 |\n| Dec 2025 | $2,127,031.37 |\n| Jan 2026 | $1,929,235.25 |\n| Feb 2026 | $1,553,061.29 |\n| Mar 2026 | $1,596,285.86 |\n| Apr 2026 | $1,534,349.73 |\n| May 2026 | $1,790,387.80 |\n| Jun 2026 | $1,707,215.71 |\n| Jul 2026 | $1,589,411.19 |\n| Aug 2026 | $1,604,383.79 |\n| Sep 2026 | $1,655,831.08 |\n| Oct 2026 | $2,770,881.08 |\n\nThis covers complete months from November 2023 through October 2026; November 2026 is excluded.",
     "columns": [
       "month",
-      "revenue_usd",
-      "date_trunc"
+      "revenue_usd"
     ],
     "rows": [
       [
         "2023-11-01 00:00:00.000000",
-        3009694.99,
-        "2023-11-01 00:00:00.000000"
+        3009694.99
       ],
       [
         "2023-12-01 00:00:00.000000",
-        2459512.31,
-        "2023-12-01 00:00:00.000000"
+        2459512.31
       ],
       [
         "2024-01-01 00:00:00.000000",
-        1758360.08,
-        "2024-01-01 00:00:00.000000"
+        1758360.08
       ],
       [
         "2024-02-01 00:00:00.000000",
-        1595876.58,
-        "2024-02-01 00:00:00.000000"
+        1595876.58
       ],
       [
         "2024-03-01 00:00:00.000000",
-        1650471.22,
-        "2024-03-01 00:00:00.000000"
+        1650471.22
       ]
     ],
     "row_count": 36,

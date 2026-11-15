@@ -249,19 +249,17 @@ SELECT b.itmsgrpnam, 100.0 * SUM(COALESCE(r.qty, 0)) / SUM(s.quantity) AS return
 FROM s LEFT JOIN r ON r.baseentry = s.docentry AND r.baseline = s.linenum
 JOIN sapb1_retail.oitb b ON b.itmsgrpcod = s.itmsgrpcod GROUP BY b.itmsgrpnam""",
          keys=[("itmsgrpnam",)]),
-    # A week-by-week version made the AI generate week lists with sequence(),
-    # which the engine rejects; two 13-week totals answer the same story.
-    dict(level="complex", q="Compare the Austin store's (ATX01) net sales, transactions and average basket over the last 13 weeks with the same 13 weeks last year (364 days earlier)",
-         ref="""SELECT
-  SUM(l.linetotal) FILTER (WHERE o.docdate >= CURRENT_DATE - 91) AS sales_this_year,
-  SUM(l.linetotal) FILTER (WHERE o.docdate < CURRENT_DATE - 364) AS sales_last_year,
-  COUNT(DISTINCT o.docentry) FILTER (WHERE o.docdate >= CURRENT_DATE - 91) AS trans_this_year,
-  COUNT(DISTINCT o.docentry) FILTER (WHERE o.docdate < CURRENT_DATE - 364) AS trans_last_year
-FROM sapb1_retail.oinv o JOIN sapb1_retail.inv1 l ON l.docentry = o.docentry
-WHERE o.u_whscode = 'ATX01'
-  AND ((o.docdate >= CURRENT_DATE - 91 AND o.docdate < CURRENT_DATE)
-    OR (o.docdate >= CURRENT_DATE - 91 - 364 AND o.docdate < CURRENT_DATE - 364))""",
-         keys=[]),
+    dict(level="complex", q="Compare the Austin store's (ATX01) net sales for each of the last 13 complete weeks with the same week last year",
+         ref="""WITH wk AS (SELECT DATE_TRUNC('week', o.docdate)::date AS week_start, SUM(l.linetotal) AS sales
+  FROM sapb1_retail.oinv o JOIN sapb1_retail.inv1 l ON l.docentry = o.docentry
+  WHERE o.u_whscode = 'ATX01'
+    AND o.docdate >= DATE_TRUNC('week', CURRENT_DATE)::date - 91 - 364
+    AND o.docdate < DATE_TRUNC('week', CURRENT_DATE)::date
+  GROUP BY 1)
+SELECT ty.week_start, ty.sales AS sales_this_year, ly.sales AS sales_last_year
+FROM wk ty LEFT JOIN wk ly ON ly.week_start = ty.week_start - 364
+WHERE ty.week_start >= DATE_TRUNC('week', CURRENT_DATE)::date - 91""",
+         keys=[("week_start",)]),
     dict(level="complex", q="Which 10 styles sold online in the last 180 days have the highest return rate, counting only styles with at least 100 units sold online in that period?",
          ref="""WITH s AS (SELECT l.docentry, l.linenum, l.quantity, i.u_style
   FROM sapb1_retail.inv1 l JOIN sapb1_retail.oinv o ON o.docentry = l.docentry
@@ -294,7 +292,7 @@ FROM sapb1_retail.inv1 l JOIN sapb1_retail.oinv o ON o.docentry = l.docentry
 JOIN sapb1_retail.oitm i ON i.itemcode = l.itemcode JOIN sapb1_retail.oitb b ON b.itmsgrpcod = i.itmsgrpcod
 WHERE o.docdate >= CURRENT_DATE - 91 GROUP BY b.itmsgrpnam""",
          keys=[("itmsgrpnam",)]),
-    dict(level="complex", spare=True, q="What share of net sales came from loyalty members in each month this year?",
+    dict(level="complex", q="What share of net sales came from loyalty members in each month this year?",
          ref="""SELECT DATE_TRUNC('month', docdate)::date AS month,
        100 * SUM(doctotal) FILTER (WHERE cardcode LIKE 'M%') / SUM(doctotal) AS loyalty_share_pct
 FROM sapb1_retail.oinv WHERE docdate >= DATE_TRUNC('year', CURRENT_DATE) GROUP BY 1""",

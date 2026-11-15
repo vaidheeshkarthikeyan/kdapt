@@ -243,19 +243,18 @@ GROUP BY cp.company_name ORDER BY room_revenue DESC LIMIT 10""",
          ref="""SELECT rvc_number, outlet, month::date AS month, food_cost_pct FROM sapb1_hotel.v_outlet_food_cost_monthly
 WHERE month >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months' AND month < DATE_TRUNC('month', CURRENT_DATE)""",
          keys=[("rvc_number", "outlet"), ("month",)]),
-    # Asked as a plain comparison the AI answered week by week; asking for one
-    # figure per period gives the two numbers the story needs.
-    dict(level="complex", q="What was Seattle's overall midweek (Monday to Wednesday night) occupancy percentage over the last 13 weeks, and what was it over the same 13 weeks last year? Give one figure for each period",
-         ref="""SELECT
-  100.0 * SUM(rooms_sold) FILTER (WHERE business_date >= CURRENT_DATE - 91)
-        / SUM(rooms_available) FILTER (WHERE business_date >= CURRENT_DATE - 91) AS this_year_pct,
-  100.0 * SUM(rooms_sold) FILTER (WHERE business_date < CURRENT_DATE - 364 + 0)
-        / SUM(rooms_available) FILTER (WHERE business_date < CURRENT_DATE - 364 + 0) AS last_year_pct
-FROM opera.room_inventory_daily
-WHERE property_code = 'SEA' AND EXTRACT(ISODOW FROM business_date) IN (1, 2, 3)
-  AND ((business_date >= CURRENT_DATE - 91 AND business_date < CURRENT_DATE)
-    OR (business_date >= CURRENT_DATE - 91 - 364 AND business_date < CURRENT_DATE - 364))""",
-         keys=[]),
+    dict(level="complex", q="Compare Seattle's midweek (Monday to Wednesday night) occupancy percentage for each of the last 13 complete weeks with the same week last year",
+         ref="""WITH wk AS (SELECT DATE_TRUNC('week', business_date)::date AS week_start,
+         100.0 * SUM(rooms_sold) / NULLIF(SUM(rooms_available), 0) AS occ_pct
+  FROM opera.room_inventory_daily
+  WHERE property_code = 'SEA' AND EXTRACT(ISODOW FROM business_date) IN (1, 2, 3)
+    AND business_date >= DATE_TRUNC('week', CURRENT_DATE)::date - 91 - 364
+    AND business_date < DATE_TRUNC('week', CURRENT_DATE)::date
+  GROUP BY 1)
+SELECT ty.week_start, ty.occ_pct AS this_year_pct, ly.occ_pct AS last_year_pct
+FROM wk ty LEFT JOIN wk ly ON ly.week_start = ty.week_start - 364
+WHERE ty.week_start >= DATE_TRUNC('week', CURRENT_DATE)::date - 91""",
+         keys=[("week_start",)]),
     dict(level="complex", q="What is the labor cost per cover by outlet over the last 4 weeks?",
          ref="""WITH lab AS (SELECT rvc_number, SUM(labor_cost) AS labor FROM simphony.time_card
   WHERE business_date >= CURRENT_DATE - 28 GROUP BY rvc_number),
@@ -282,7 +281,7 @@ cov AS (SELECT rvc_number, SUM(covers) AS covers FROM simphony.guest_check WHERE
 SELECT rc.rvc_number, rc.rvc_name, rev.rev / NULLIF(cov.covers, 0) AS avg_check_per_cover
 FROM simphony.revenue_center rc JOIN rev USING (rvc_number) JOIN cov USING (rvc_number)""",
          keys=[("rvc_number", "rvc_name")]),
-    dict(level="complex", spare=True, q="How did each property's actual RevPAR compare with its budgeted RevPAR last month?",
+    dict(level="complex", q="How did each property's actual RevPAR compare with its budgeted RevPAR last month?",
          ref="""WITH rev AS (SELECT property_code, SUM(room_revenue) AS rev FROM opera.reservation_daily
   WHERE stay_date >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '1 month' AND stay_date < DATE_TRUNC('month', CURRENT_DATE) GROUP BY 1),
 inv AS (SELECT property_code, SUM(rooms_available) AS avail FROM opera.room_inventory_daily

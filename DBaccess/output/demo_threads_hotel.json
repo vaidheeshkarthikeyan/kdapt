@@ -3,10 +3,10 @@
     "question": "What was the occupancy percentage for each property last month?",
     "status": "OK",
     "seconds": 29,
-    "thread_id": 209,
-    "response_id": 212,
-    "sql": "SELECT\n  \"p\".\"property_name\" AS \"property_name\",\n  ROUND(\n    100.0 * SUM(\"i\".\"rooms_sold\") / NULLIF(SUM(\"i\".\"rooms_available\"), 0),\n    1\n  ) AS \"occupancy_pct\"\nFROM\n  \"opera_room_inventory_daily\" AS \"i\"\n  JOIN \"opera_property\" AS \"p\" USING (\"property_code\")\nWHERE\n  \"i\".\"business_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n  AND \"i\".\"business_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  \"property_code\",\n  \"p\".\"property_name\"\nORDER BY\n  \"p\".\"property_name\"",
-    "answer": "Last month (October 2026), occupancy was:\n\n- Cascade Denver Airport: **81.8%**\n- Cascade Portland Pearl: **86.9%**\n- Cascade Scottsdale Resort & Spa: **70.8%**\n- Cascade Seattle Downtown: **74.7%**",
+    "thread_id": 262,
+    "response_id": 265,
+    "sql": "SELECT\n  \"p\".\"property_name\" AS \"property_name\",\n  ROUND(\n    100.0 * SUM(\"i\".\"rooms_sold\") / NULLIF(SUM(\"i\".\"rooms_available\"), 0),\n    1\n  ) AS \"occupancy_pct\"\nFROM\n  \"opera_room_inventory_daily\" AS \"i\"\n  JOIN \"opera_property\" AS \"p\" USING (\"property_code\")\nWHERE\n  \"i\".\"business_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n  AND \"i\".\"business_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  \"p\".\"property_code\",\n  \"p\".\"property_name\"\nORDER BY\n  \"p\".\"property_name\"",
+    "answer": "Occupancy last month (October 2026):\n\n- Cascade Denver Airport: **81.8%**\n- Cascade Portland Pearl: **86.9%**\n- Cascade Scottsdale Resort & Spa: **70.8%**\n- Cascade Seattle Downtown: **74.7%**",
     "columns": [
       "property_name",
       "occupancy_pct"
@@ -42,10 +42,10 @@
     "question": "How many reservations were booked through each booking channel this year?",
     "status": "OK",
     "seconds": 29,
-    "thread_id": 210,
-    "response_id": 213,
-    "sql": "SELECT\n  \"ch\".\"channel_name\" AS \"channel_name\",\n  COUNT(DISTINCT \"r\".\"reservation_id\") AS \"reservation_count\"\nFROM\n  \"opera_reservation\" AS \"r\"\n  JOIN \"opera_booking_channel\" AS \"ch\" USING (\"channel_code\")\nWHERE\n  \"r\".\"booking_date\" >= CAST(DATE_TRUNC ('YEAR', CURRENT_DATE) AS DATE)\n  AND \"r\".\"booking_date\" <= CURRENT_DATE\nGROUP BY\n  \"channel_code\",\n  \"ch\".\"channel_name\"\nORDER BY\n  \"reservation_count\" DESC NULLS FIRST",
-    "answer": "From January 1 through November 15, 2026, reservations were booked through these channels:\n\n- Call center / phone: **41,356**\n- Brand website: **39,086**\n- GDS / travel agent: **31,270**\n- Group sales: **21,633**\n- OTA \u2013 TripNest: **13,705**\n- OTA \u2013 StayFinder: **6,782**\n- Walk-in: **1,711**",
+    "thread_id": 263,
+    "response_id": 266,
+    "sql": "SELECT\n  \"ch\".\"channel_name\" AS \"channel_name\",\n  COUNT(DISTINCT \"r\".\"reservation_id\") AS \"reservation_count\"\nFROM\n  \"opera_reservation\" AS \"r\"\n  JOIN \"opera_booking_channel\" AS \"ch\" USING (\"channel_code\")\nWHERE\n  \"r\".\"booking_date\" >= DATE_TRUNC ('YEAR', CURRENT_DATE)\n  AND \"r\".\"booking_date\" < CURRENT_DATE + INTERVAL '1' DAY\nGROUP BY\n  \"channel_code\",\n  \"ch\".\"channel_name\"\nORDER BY\n  \"reservation_count\" DESC NULLS FIRST",
+    "answer": "Reservations booked **this year so far** by channel:\n\n- Call center / phone: **41,356**\n- Brand website: **39,086**\n- GDS / travel agent: **31,270**\n- Group sales: **21,633**\n- OTA \u2013 TripNest: **13,705**\n- OTA \u2013 StayFinder: **6,782**\n- Walk-in: **1,711**",
     "columns": [
       "channel_name",
       "reservation_count"
@@ -85,34 +85,34 @@
     "question": "What was the total food and beverage revenue by outlet last month?",
     "status": "OK",
     "seconds": 29,
-    "thread_id": 211,
-    "response_id": 214,
-    "sql": "SELECT\n  \"t\".\"outlet\" AS \"outlet\",\n  SUM(\"t\".\"food_revenue\" + \"t\".\"beverage_revenue\") AS \"total_food_and_beverage_revenue\"\nFROM\n  \"sapb1_hotel_v_outlet_food_cost_monthly\" AS \"t\"\nWHERE\n  \"t\".\"month\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n  AND \"t\".\"month\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  \"t\".\"outlet\"\nORDER BY\n  \"t\".\"outlet\"",
-    "answer": "In **October 2026**, food and beverage revenue was highest at:\n\n- **Saguaro Grill:** 250,303.90\n- **Pike & Pine Steakhouse:** 237,545\n- **Pearl Bistro:** 178,193\n- **Runway Cafe:** 119,315\n- **Lobby Bar Seattle:** 112,727\n\nThe other three outlets are omitted.",
+    "thread_id": 264,
+    "response_id": 267,
+    "sql": "SELECT\n  \"t\".\"outlet\" AS \"outlet\",\n  SUM(\n    COALESCE(\"t\".\"food_revenue\", 0) + COALESCE(\"t\".\"beverage_revenue\", 0)\n  ) AS \"total_food_and_beverage_revenue\"\nFROM\n  \"sapb1_hotel_v_outlet_food_cost_monthly\" AS \"t\"\nWHERE\n  \"t\".\"month\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n  AND \"t\".\"month\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  \"t\".\"outlet\"\nORDER BY\n  \"total_food_and_beverage_revenue\" DESC NULLS FIRST",
+    "answer": "Food and beverage revenue by outlet for **October 2026**:\n\n| Outlet | Revenue |\n|---|---:|\n| Saguaro Grill | $250,303.90 |\n| Pike & Pine Steakhouse | $237,545.00 |\n| Pearl Bistro | $178,193.00 |\n| Runway Cafe | $119,315.00 |\n| Lobby Bar Seattle | $112,727.00 |\n| Oasis Pool Bar | $99,309.00 |\n| Altitude Bar | $86,749.00 |\n| In-Room Dining Scottsdale | $73,321.60 |",
     "columns": [
       "outlet",
       "total_food_and_beverage_revenue"
     ],
     "rows": [
       [
-        "Altitude Bar",
-        86749
+        "Saguaro Grill",
+        250303.9
       ],
       [
-        "In-Room Dining Scottsdale",
-        73321.6
-      ],
-      [
-        "Lobby Bar Seattle",
-        112727
-      ],
-      [
-        "Oasis Pool Bar",
-        99309
+        "Pike & Pine Steakhouse",
+        237545
       ],
       [
         "Pearl Bistro",
         178193
+      ],
+      [
+        "Runway Cafe",
+        119315
+      ],
+      [
+        "Lobby Bar Seattle",
+        112727
       ]
     ],
     "row_count": 8,
@@ -128,10 +128,10 @@
     "question": "What were the ADR and RevPAR for each property last month?",
     "status": "OK",
     "seconds": 37,
-    "thread_id": 212,
-    "response_id": 215,
-    "sql": "WITH\n  \"room_revenue\" AS (\n    SELECT\n      \"n\".\"property_code\",\n      SUM(\"n\".\"room_revenue\") AS \"room_revenue\",\n      COUNT(*) AS \"room_nights\"\n    FROM\n      \"opera_reservation_daily\" AS \"n\"\n    WHERE\n      \"n\".\"stay_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n      AND \"n\".\"stay_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\n    GROUP BY\n      \"n\".\"property_code\"\n  ),\n  \"inventory\" AS (\n    SELECT\n      \"i\".\"property_code\",\n      SUM(\"i\".\"rooms_available\") AS \"rooms_available\"\n    FROM\n      \"opera_room_inventory_daily\" AS \"i\"\n    WHERE\n      \"i\".\"business_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n      AND \"i\".\"business_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\n    GROUP BY\n      \"i\".\"property_code\"\n  ),\n  \"property_metrics\" AS (\n    SELECT\n      \"p\".\"property_name\",\n      \"r\".\"room_revenue\",\n      \"r\".\"room_nights\",\n      \"i\".\"rooms_available\"\n    FROM\n      \"opera_property\" AS \"p\"\n      LEFT JOIN \"room_revenue\" AS \"r\" USING (\"property_code\")\n      LEFT JOIN \"inventory\" AS \"i\" USING (\"property_code\")\n  )\nSELECT\n  \"property_name\",\n  ROUND(\"room_revenue\" / NULLIF(\"room_nights\", 0), 2) AS \"adr\",\n  ROUND(\"room_revenue\" / NULLIF(\"rooms_available\", 0), 2) AS \"revpar\"\nFROM\n  \"property_metrics\"",
-    "answer": "For **October 2026**, the ADR and RevPAR were:\n\n| Property | ADR | RevPAR |\n|---|---:|---:|\n| Cascade Denver Airport | 151.12 | 123.69 |\n| Cascade Portland Pearl | 222.61 | 193.45 |\n| Cascade Scottsdale Resort & Spa | 268.16 | 189.87 |\n| Cascade Seattle Downtown | 221.99 | 165.85 |\n\n*Currency was not specified in the data.*",
+    "thread_id": 265,
+    "response_id": 268,
+    "sql": "WITH\n  \"room_revenue\" AS (\n    SELECT\n      \"n\".\"property_code\",\n      SUM(\"n\".\"room_revenue\") AS \"total_room_revenue\",\n      COUNT(*) AS \"room_nights\"\n    FROM\n      \"opera_reservation_daily\" AS \"n\"\n    WHERE\n      \"n\".\"stay_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n      AND \"n\".\"stay_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\n    GROUP BY\n      \"n\".\"property_code\"\n  ),\n  \"room_inventory\" AS (\n    SELECT\n      \"i\".\"property_code\",\n      SUM(\"i\".\"rooms_available\") AS \"total_rooms_available\"\n    FROM\n      \"opera_room_inventory_daily\" AS \"i\"\n    WHERE\n      \"i\".\"business_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n      AND \"i\".\"business_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\n    GROUP BY\n      \"i\".\"property_code\"\n  ),\n  \"property_metrics\" AS (\n    SELECT\n      \"p\".\"property_name\",\n      ROUND(\n        \"r\".\"total_room_revenue\" / NULLIF(\"r\".\"room_nights\", 0),\n        2\n      ) AS \"adr\",\n      ROUND(\n        \"r\".\"total_room_revenue\" / NULLIF(\"i\".\"total_rooms_available\", 0),\n        2\n      ) AS \"revpar\"\n    FROM\n      \"room_revenue\" AS \"r\"\n      JOIN \"room_inventory\" AS \"i\" USING (\"property_code\")\n      JOIN \"opera_property\" AS \"p\" USING (\"property_code\")\n  )\nSELECT\n  \"m\".\"property_name\",\n  \"m\".\"adr\",\n  \"m\".\"revpar\"\nFROM\n  \"property_metrics\" AS \"m\"\nORDER BY\n  \"m\".\"property_name\"",
+    "answer": "### Last month (October 2026)\n\n| Property | ADR | RevPAR |\n|---|---:|---:|\n| Cascade Denver Airport | 151.12 | 123.69 |\n| Cascade Portland Pearl | 222.61 | 193.45 |\n| Cascade Scottsdale Resort & Spa | 268.16 | 189.87 |\n| Cascade Seattle Downtown | 221.99 | 165.85 |",
     "columns": [
       "property_name",
       "adr",
@@ -172,13 +172,13 @@
     "question": "What is the cancellation rate by booking channel for reservations arriving in the last 90 days?",
     "status": "OK",
     "seconds": 29,
-    "thread_id": 213,
-    "response_id": 216,
-    "sql": "SELECT\n  \"ch\".\"channel_name\" AS \"channel_name\",\n  COUNT(*) AS \"reservation_count\",\n  ROUND(\n    100.0 * COUNT(*) FILTER (\n      WHERE\n        LOWER(\"r\".\"reservation_status\") = LOWER('Cancelled')\n    ) / NULLIF(COUNT(*), 0),\n    1\n  ) AS \"cancellation_rate_pct\"\nFROM\n  \"opera_reservation\" AS \"r\"\n  JOIN \"opera_booking_channel\" AS \"ch\" USING (\"channel_code\")\nWHERE\n  \"r\".\"arrival_date\" >= CURRENT_DATE - INTERVAL '90' DAY\n  AND \"r\".\"arrival_date\" < CURRENT_DATE\nGROUP BY\n  \"channel_code\",\n  \"ch\".\"channel_name\"\nORDER BY\n  \"cancellation_rate_pct\" DESC NULLS FIRST",
-    "answer": "For reservations arriving in the last 90 days, cancellation rates were highest for:\n\n- **OTA - TripNest:** 25.0% (3,955 reservations)\n- **OTA - StayFinder:** 21.6% (1,979 reservations)\n- **Brand website:** 11.3% (11,004 reservations)\n\nOther booking channels had lower cancellation rates; results omitted for brevity.",
+    "thread_id": 266,
+    "response_id": 269,
+    "sql": "SELECT\n  \"ch\".\"channel_name\" AS \"channel_name\",\n  COUNT(*) AS \"reservations\",\n  ROUND(\n    100.0 * COUNT(*) FILTER (\n      WHERE\n        \"r\".\"reservation_status\" = 'Cancelled'\n    ) / NULLIF(COUNT(*), 0),\n    1\n  ) AS \"cancellation_rate_pct\"\nFROM\n  \"opera_reservation\" AS \"r\"\n  JOIN \"opera_booking_channel\" AS \"ch\" USING (\"channel_code\")\nWHERE\n  \"r\".\"arrival_date\" >= CURRENT_DATE - INTERVAL '90' DAY\n  AND \"r\".\"arrival_date\" < CURRENT_DATE\nGROUP BY\n  \"ch\".\"channel_name\"\nORDER BY\n  \"cancellation_rate_pct\" DESC NULLS FIRST",
+    "answer": "For reservations arriving in the 90 days before November 15, 2026, cancellation rates by booking channel were:\n\n- **OTA - TripNest:** 25.0% (3,955 reservations)\n- **OTA - StayFinder:** 21.6% (1,979)\n- **Brand website:** 11.3% (11,004)\n- **Call center / phone:** 9.6% (11,501)\n- **GDS / travel agent:** 9.0% (8,769)\n- **Group sales:** 5.9% (6,977)\n- **Walk-in:** 0.0% (494)\n\nTripNest had the highest cancellation rate; walk-ins had the lowest.",
     "columns": [
       "channel_name",
-      "reservation_count",
+      "reservations",
       "cancellation_rate_pct"
     ],
     "rows": [
@@ -221,46 +221,40 @@
     "question": "Which 10 corporate accounts generated the most room revenue from nights stayed so far this year?",
     "status": "OK",
     "seconds": 37,
-    "thread_id": 214,
-    "response_id": 217,
-    "sql": "WITH\n  \"account_revenue\" AS (\n    SELECT\n      \"c\".\"company_id\" AS \"company_id\",\n      \"c\".\"company_name\" AS \"company_name\",\n      SUM(\"n\".\"room_revenue\") AS \"room_revenue\"\n    FROM\n      \"opera_reservation_daily\" AS \"n\"\n      JOIN \"opera_reservation\" AS \"r\" USING (\"reservation_id\")\n      JOIN \"opera_company_profile\" AS \"c\" USING (\"company_id\")\n    WHERE\n      \"n\".\"stay_date\" >= CAST(DATE_TRUNC ('YEAR', CURRENT_DATE) AS DATE)\n      AND \"n\".\"stay_date\" <= CURRENT_DATE\n    GROUP BY\n      \"c\".\"company_id\",\n      \"c\".\"company_name\"\n  ),\n  \"ranked_accounts\" AS (\n    SELECT\n      \"a\".\"company_id\",\n      \"a\".\"company_name\",\n      \"a\".\"room_revenue\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"a\".\"room_revenue\" DESC NULLS FIRST\n      ) AS \"revenue_rank\"\n    FROM\n      \"account_revenue\" AS \"a\"\n  )\nSELECT\n  \"r\".\"company_id\",\n  \"r\".\"company_name\",\n  \"r\".\"room_revenue\",\n  \"r\".\"revenue_rank\"\nFROM\n  \"ranked_accounts\" AS \"r\"\nWHERE\n  \"r\".\"revenue_rank\" <= 10\nORDER BY\n  \"r\".\"revenue_rank\",\n  \"r\".\"company_name\"",
-    "answer": "## Top 10 corporate accounts by room revenue this year\n\nRoom revenue from nights stayed **January 1 through November 15, 2026**:\n\n| Rank | Corporate account | Room revenue |\n|---:|---|---:|\n| 1 | Pacific Biotech Partners | $2,478,532.72 |\n| 2 | Emerald City Consulting | $1,690,691.81 |\n| 3 | Northwind Software Inc. | $1,292,951.54 |\n| 4 | Summit Aerospace | $1,276,371.57 |\n| 5 | Front Range Energy | $832,890.01 |\n| 6 | Willamette Design Group | $758,517.42 |\n| 7 | Blue Sky Airlines | $593,914.83 |\n| 8 | Desert Ridge Medical | $530,420.13 |\n| 9 | Rose City Health | $452,743.84 |\n| 10 | Sonoran Financial | $360,323.01 |",
+    "thread_id": 267,
+    "response_id": 270,
+    "sql": "WITH\n  \"account_revenue\" AS (\n    SELECT\n      \"company_id\" AS \"company_id\",\n      \"c\".\"company_name\" AS \"company_name\",\n      SUM(\"n\".\"room_revenue\") AS \"room_revenue\"\n    FROM\n      \"opera_reservation_daily\" AS \"n\"\n      JOIN \"opera_reservation\" AS \"r\" USING (\"reservation_id\")\n      JOIN \"opera_company_profile\" AS \"c\" USING (\"company_id\")\n    WHERE\n      \"n\".\"stay_date\" >= DATE_TRUNC ('YEAR', CURRENT_DATE)\n      AND \"n\".\"stay_date\" < CURRENT_DATE\n    GROUP BY\n      1,\n      \"c\".\"company_name\"\n  ),\n  \"ranked_accounts\" AS (\n    SELECT\n      \"a\".\"company_id\" AS \"company_id\",\n      \"a\".\"company_name\" AS \"company_name\",\n      \"a\".\"room_revenue\" AS \"room_revenue\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"a\".\"room_revenue\" DESC NULLS FIRST\n      ) AS \"rank\"\n    FROM\n      \"account_revenue\" AS \"a\"\n  )\nSELECT\n  \"x\".\"rank\" AS \"rank\",\n  \"x\".\"company_name\" AS \"company_name\",\n  \"x\".\"room_revenue\" AS \"room_revenue\"\nFROM\n  \"ranked_accounts\" AS \"x\"\nWHERE\n  \"x\".\"rank\" <= 10\nORDER BY\n  \"x\".\"rank\",\n  \"x\".\"room_revenue\" DESC NULLS FIRST",
+    "answer": "Top 10 corporate accounts by room revenue from nights stayed so far this year:\n\n| Rank | Corporate account | Room revenue |\n|---:|---|---:|\n| 1 | Pacific Biotech Partners | $2,469,138.26 |\n| 2 | Emerald City Consulting | $1,683,697.14 |\n| 3 | Northwind Software Inc. | $1,292,951.54 |\n| 4 | Summit Aerospace | $1,273,405.78 |\n| 5 | Front Range Energy | $830,847.52 |\n| 6 | Willamette Design Group | $756,305.80 |\n| 7 | Blue Sky Airlines | $592,201.98 |\n| 8 | Desert Ridge Medical | $528,586.41 |\n| 9 | Rose City Health | $450,924.26 |\n| 10 | Sonoran Financial | $358,913.14 |",
     "columns": [
-      "company_id",
+      "rank",
       "company_name",
-      "room_revenue",
-      "revenue_rank"
+      "room_revenue"
     ],
     "rows": [
       [
-        2,
+        1,
         "Pacific Biotech Partners",
-        2478532.72,
-        1
+        2469138.26
+      ],
+      [
+        2,
+        "Emerald City Consulting",
+        1683697.14
       ],
       [
         3,
-        "Emerald City Consulting",
-        1690691.81,
-        2
-      ],
-      [
-        1,
         "Northwind Software Inc.",
-        1292951.54,
-        3
+        1292951.54
       ],
       [
         4,
         "Summit Aerospace",
-        1276371.57,
-        4
+        1273405.78
       ],
       [
         5,
         "Front Range Energy",
-        832890.01,
-        5
+        830847.52
       ]
     ],
     "row_count": 10,
@@ -276,10 +270,10 @@
     "question": "What was the food cost percentage for each outlet in each of the last 3 complete months?",
     "status": "OK",
     "seconds": 29,
-    "thread_id": 215,
-    "response_id": 218,
-    "sql": "SELECT\n  \"outlet\",\n  \"month\",\n  \"food_cost_pct\"\nFROM\n  \"sapb1_hotel_v_outlet_food_cost_monthly\"\nWHERE\n  \"month\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '3' MONTH\n  AND \"month\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nORDER BY\n  \"outlet\",\n  \"month\"",
-    "answer": "Food cost percentage for each outlet in the last three complete months:\n\n| Outlet | August 2026 | September 2026 | October 2026 |\n|---|---:|---:|---:|\n| Altitude Bar | 30.0% | 30.2% | 30.8% |\n| In-Room Dining Scottsdale | 30.9% | 32.6% | 31.9% |\n| Lobby Bar Seattle | 29.6% | 31.3% | 31.8% |\n| Oasis Pool Bar | 30.0% | 30.4% | 31.1% |\n| Pearl Bistro | 31.4% | 33.8% | 34.1% |\n| Pike & Pine Steakhouse | 31.5% | 34.1% | 34.2% |\n| Runway Cafe | 29.4% | 30.4% | 30.8% |\n| Saguaro Grill | 30.8% | 33.5% | 34.1% |",
+    "thread_id": 268,
+    "response_id": 271,
+    "sql": "SELECT\n  \"f\".\"outlet\",\n  \"f\".\"month\",\n  \"f\".\"food_cost_pct\"\nFROM\n  \"sapb1_hotel_v_outlet_food_cost_monthly\" AS \"f\"\nWHERE\n  \"f\".\"month\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '3' MONTH\n  AND \"f\".\"month\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nORDER BY\n  \"f\".\"outlet\",\n  \"f\".\"month\"",
+    "answer": "Food cost percentages for the last three complete months (August\u2013October 2026):\n\n| Outlet | August | September | October |\n|---|---:|---:|---:|\n| Altitude Bar | 30.0% | 30.2% | 30.8% |\n| In-Room Dining Scottsdale | 30.9% | 32.6% | 31.9% |\n| Lobby Bar Seattle | 29.6% | 31.3% | 31.8% |\n| Oasis Pool Bar | 30.0% | 30.4% | 31.1% |\n| Pearl Bistro | 31.4% | 33.8% | 34.1% |\n| Pike & Pine Steakhouse | 31.5% | 34.1% | 34.2% |\n| Runway Cafe | 29.4% | 30.4% | 30.8% |\n| Saguaro Grill | 30.8% | 33.5% | 34.1% |",
     "columns": [
       "outlet",
       "month",
@@ -322,20 +316,26 @@
     "reference_rows": 24
   },
   {
-    "question": "Compare Seattle's midweek (Monday to Wednesday night) occupancy over the last 13 weeks with the same period last year",
+    "question": "Compare Seattle's midweek (Monday to Wednesday night) occupancy percentage for each of the last 13 complete weeks with the same week last year",
     "status": "OK",
     "seconds": 41,
-    "thread_id": 216,
-    "response_id": 219,
-    "sql": "WITH\n  \"weekly_occupancy\" AS (\n    SELECT\n      CAST(\n        DATE_TRUNC (\n          'WEEK',\n          (\n            \"i\".\"business_date\" + CASE\n              WHEN \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '91' DAY THEN 0\n              ELSE 364\n            END\n          )\n        ) AS DATE\n      ) AS \"week_start\",\n      SUM(\"i\".\"rooms_sold\") FILTER (\n        WHERE\n          \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '91' DAY\n          AND \"i\".\"business_date\" < CURRENT_DATE\n      ) AS \"current_rooms_sold\",\n      SUM(\"i\".\"rooms_available\") FILTER (\n        WHERE\n          \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '91' DAY\n          AND \"i\".\"business_date\" < CURRENT_DATE\n      ) AS \"current_rooms_available\",\n      SUM(\"i\".\"rooms_sold\") FILTER (\n        WHERE\n          \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '455' DAY\n          AND \"i\".\"business_date\" < CURRENT_DATE - INTERVAL '364' DAY\n      ) AS \"prior_rooms_sold\",\n      SUM(\"i\".\"rooms_available\") FILTER (\n        WHERE\n          \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '455' DAY\n          AND \"i\".\"business_date\" < CURRENT_DATE - INTERVAL '364' DAY\n      ) AS \"prior_rooms_available\"\n    FROM\n      \"opera_room_inventory_daily\" AS \"i\"\n    WHERE\n      \"i\".\"property_code\" = 'SEA'\n      AND (\n        (\n          \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '91' DAY\n          AND \"i\".\"business_date\" < CURRENT_DATE\n        )\n        OR (\n          \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '455' DAY\n          AND \"i\".\"business_date\" < CURRENT_DATE - INTERVAL '364' DAY\n        )\n      )\n      AND EXTRACT(\n        ISODOW\n        FROM\n          \"i\".\"business_date\"\n      ) IN (1, 2, 3)\n    GROUP BY\n      CAST(\n        DATE_TRUNC (\n          'WEEK',\n          (\n            \"i\".\"business_date\" + CASE\n              WHEN \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '91' DAY THEN 0\n              ELSE 364\n            END\n          )\n        ) AS DATE\n      )\n  )\nSELECT\n  \"week_start\",\n  ROUND(\n    100.0 * \"current_rooms_sold\" / NULLIF(\"current_rooms_available\", 0),\n    1\n  ) AS \"current_midweek_occupancy_pct\",\n  ROUND(\n    100.0 * \"prior_rooms_sold\" / NULLIF(\"prior_rooms_available\", 0),\n    1\n  ) AS \"prior_year_midweek_occupancy_pct\",\n  ROUND(\n    100.0 * \"current_rooms_sold\" / NULLIF(\"current_rooms_available\", 0) - 100.0 * \"prior_rooms_sold\" / NULLIF(\"prior_rooms_available\", 0),\n    1\n  ) AS \"change_percentage_points\"\nFROM\n  \"weekly_occupancy\"\nORDER BY\n  \"week_start\"",
-    "answer": "Seattle\u2019s Monday\u2013Wednesday occupancy averaged **73.5% over the last 13 weeks**, compared with **89.3% in the same period last year**\u2014a drop of **15.8 percentage points**.\n\nOccupancy was lower year over year in **12 of the 13 weeks**. The only increase was the week of **August 31**, up 3.7 points. The steepest decline was the week of **September 7**, down 27.2 points.",
+    "thread_id": 269,
+    "response_id": 272,
+    "sql": "WITH\n  \"weekly\" AS (\n    SELECT\n      CAST(DATE_TRUNC ('WEEK', \"i\".\"business_date\") AS DATE) AS \"week_start\",\n      SUM(\"i\".\"rooms_sold\") FILTER (\n        WHERE\n          EXTRACT(\n            ISODOW\n            FROM\n              \"i\".\"business_date\"\n          ) IN (1, 2, 3)\n      ) AS \"midweek_rooms_sold\",\n      SUM(\"i\".\"rooms_available\") FILTER (\n        WHERE\n          EXTRACT(\n            ISODOW\n            FROM\n              \"i\".\"business_date\"\n          ) IN (1, 2, 3)\n      ) AS \"midweek_rooms_available\"\n    FROM\n      \"opera_room_inventory_daily\" AS \"i\"\n    WHERE\n      \"i\".\"property_code\" = 'SEA'\n      AND \"i\".\"business_date\" >= CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE) - 455\n      AND \"i\".\"business_date\" < CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE)\n    GROUP BY\n      CAST(DATE_TRUNC ('WEEK', \"i\".\"business_date\") AS DATE)\n  )\nSELECT\n  \"ty\".\"week_start\" AS \"week_start\",\n  ROUND(\n    100.0 * \"ty\".\"midweek_rooms_sold\" / NULLIF(\"ty\".\"midweek_rooms_available\", 0),\n    1\n  ) AS \"midweek_occupancy_pct\",\n  ROUND(\n    100.0 * \"ly\".\"midweek_rooms_sold\" / NULLIF(\"ly\".\"midweek_rooms_available\", 0),\n    1\n  ) AS \"last_year_midweek_occupancy_pct\",\n  ROUND(\n    100.0 * \"ty\".\"midweek_rooms_sold\" / NULLIF(\"ty\".\"midweek_rooms_available\", 0) - 100.0 * \"ly\".\"midweek_rooms_sold\" / NULLIF(\"ly\".\"midweek_rooms_available\", 0),\n    1\n  ) AS \"change_pp\"\nFROM\n  \"weekly\" AS \"ty\"\n  JOIN \"weekly\" AS \"ly\" ON \"ly\".\"week_start\" = \"ty\".\"week_start\" - 364\nWHERE\n  \"ty\".\"week_start\" >= CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE) - 91\n  AND \"ty\".\"week_start\" < CAST(DATE_TRUNC ('WEEK', CURRENT_DATE) AS DATE)\nORDER BY\n  \"ty\".\"week_start\"",
+    "answer": "Seattle\u2019s Monday\u2013Wednesday occupancy was lower than the same week last year in **12 of the 13 weeks**.\n\n| Week starting | This year | Same week last year | Change |\n|---|---:|---:|---:|\n| Aug 10 | 85.7% | 99.9% | \u221214.2 percentage points |\n| Aug 17 | 78.3% | 94.3% | \u221216.0 points |\n| Aug 24 | 86.0% | 98.6% | \u221212.6 points |\n| Aug 31 | 85.2% | 81.5% | **+3.7 points** |\n| Sep 7 | 66.1% | 93.4% | \u221227.2 points |\n| Sep 14 | 73.7% | 82.9% | \u22129.2 points |\n| Sep 21 | 76.4% | 90.7% | \u221214.3 points |\n| Sep 28 | 75.0% | 88.0% | \u221212.9 points |\n| Oct 5 | 69.5% | 93.9% | \u221224.4 points |\n| Oct 12 | 65.4% | 87.8% | \u221222.4 points |\n| Oct 19 | 71.9% | 81.8% | \u22129.9 points |\n| Oct 26 | 71.8% | 89.9% | \u221218.2 points |\n| Nov 2 | 71.3% | 86.5% | \u221215.2 points |\n\nThe largest drop was the week starting **September 7**, down **27.2 points**.",
     "columns": [
       "week_start",
-      "current_midweek_occupancy_pct",
-      "prior_year_midweek_occupancy_pct",
-      "change_percentage_points"
+      "midweek_occupancy_pct",
+      "last_year_midweek_occupancy_pct",
+      "change_pp"
     ],
     "rows": [
+      [
+        "2026-08-10",
+        85.7,
+        99.9,
+        -14.2
+      ],
       [
         "2026-08-17",
         78.3,
@@ -359,12 +359,6 @@
         66.1,
         93.4,
         -27.2
-      ],
-      [
-        "2026-09-14",
-        73.7,
-        82.9,
-        -9.2
       ]
     ],
     "row_count": 13,
@@ -372,77 +366,18 @@
     "error": null,
     "level": "complex",
     "spare": false,
-    "verified": false,
-    "verify_reason": "row '(single row)': expected this_year_pct=73.5343, last_year_pct=89.2919; AI row ['2026-08-17', 78.3, 94.3, -16]",
-    "reference_rows": 1
-  },
-  {
-    "question": "How did each property's actual RevPAR compare with its budgeted RevPAR last month?",
-    "status": "OK",
-    "seconds": 41,
-    "thread_id": 217,
-    "response_id": 220,
-    "sql": "WITH\n  \"revenue_by_property_month\" AS (\n    SELECT\n      \"r\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"r\".\"stay_date\") AS \"month\",\n      SUM(\"r\".\"room_revenue\") AS \"room_revenue\"\n    FROM\n      \"opera_reservation_daily\" AS \"r\"\n    WHERE\n      \"r\".\"stay_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n      AND \"r\".\"stay_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\n    GROUP BY\n      \"r\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"r\".\"stay_date\")\n  ),\n  \"inventory_by_property_month\" AS (\n    SELECT\n      \"i\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"i\".\"business_date\") AS \"month\",\n      SUM(\"i\".\"rooms_available\") AS \"rooms_available\"\n    FROM\n      \"opera_room_inventory_daily\" AS \"i\"\n    WHERE\n      \"i\".\"business_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n      AND \"i\".\"business_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\n    GROUP BY\n      \"i\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"i\".\"business_date\")\n  ),\n  \"budget_by_property_month\" AS (\n    SELECT\n      \"b\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"b\".\"budget_month\") AS \"month\",\n      \"b\".\"budget_revpar\"\n    FROM\n      \"opera_property_budget\" AS \"b\"\n    WHERE\n      \"b\".\"budget_month\" = DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n  )\nSELECT\n  \"property_code\",\n  \"month\",\n  ROUND(\n    CAST(\n      (\n        \"revenue_by_property_month\".\"room_revenue\" / NULLIF(\n          \"inventory_by_property_month\".\"rooms_available\",\n          0\n        )\n      ) AS DECIMAL\n    ),\n    2\n  ) AS \"actual_revpar\",\n  \"budget_by_property_month\".\"budget_revpar\" AS \"budgeted_revpar\",\n  ROUND(\n    CAST(\n      (\n        \"revenue_by_property_month\".\"room_revenue\" / NULLIF(\n          \"inventory_by_property_month\".\"rooms_available\",\n          0\n        ) - \"budget_by_property_month\".\"budget_revpar\"\n      ) AS DECIMAL\n    ),\n    2\n  ) AS \"revpar_difference\",\n  ROUND(\n    CAST(\n      (\n        100 * (\n          \"revenue_by_property_month\".\"room_revenue\" / NULLIF(\n            \"inventory_by_property_month\".\"rooms_available\",\n            0\n          ) / NULLIF(\"budget_by_property_month\".\"budget_revpar\", 0) - 1\n        )\n      ) AS DECIMAL\n    ),\n    1\n  ) AS \"variance_pct\"\nFROM\n  \"revenue_by_property_month\"\n  JOIN \"inventory_by_property_month\" USING (\"property_code\", \"month\")\n  JOIN \"budget_by_property_month\" USING (\"property_code\", \"month\")\nORDER BY\n  \"property_code\",\n  \"month\"",
-    "answer": "### Actual vs. budgeted RevPAR last month (October 2026)\n\n| Property | Actual RevPAR | Budgeted RevPAR | Difference |\n|---|---:|---:|---:|\n| DEN | 123.69 | 112.72 | **10.97 above** (+9.7%) |\n| PDX | 193.45 | 200.07 | **6.62 below** (\u22123.3%) |\n| SCT | 189.87 | 192.44 | **2.57 below** (\u22121.3%) |\n| SEA | 165.85 | 196.38 | **30.53 below** (\u221215.5%) |\n\nDEN exceeded budget. The other three properties fell short, with SEA furthest below budget.",
-    "columns": [
-      "property_code",
-      "month",
-      "actual_revpar",
-      "budgeted_revpar",
-      "revpar_difference",
-      "variance_pct"
-    ],
-    "rows": [
-      [
-        "DEN",
-        "2026-10-01 00:00:00.000000 +00:00",
-        123.69,
-        112.72,
-        10.97,
-        9.7
-      ],
-      [
-        "PDX",
-        "2026-10-01 00:00:00.000000 +00:00",
-        193.45,
-        200.07,
-        -6.62,
-        -3.3
-      ],
-      [
-        "SCT",
-        "2026-10-01 00:00:00.000000 +00:00",
-        189.87,
-        192.44,
-        -2.57,
-        -1.3
-      ],
-      [
-        "SEA",
-        "2026-10-01 00:00:00.000000 +00:00",
-        165.85,
-        196.38,
-        -30.53,
-        -15.5
-      ]
-    ],
-    "row_count": 4,
-    "empty_columns": [],
-    "error": null,
-    "level": "complex",
-    "spare": true,
     "verified": true,
-    "verify_reason": "4 reference rows matched",
-    "reference_rows": 4
+    "verify_reason": "13 reference rows matched",
+    "reference_rows": 13
   },
   {
     "question": "What is the labor cost per cover by outlet over the last 4 weeks?",
     "status": "OK",
     "seconds": 37,
-    "thread_id": 218,
-    "response_id": 221,
-    "sql": "WITH\n  \"labor\" AS (\n    SELECT\n      \"t\".\"rvc_number\",\n      SUM(\"t\".\"labor_cost\") AS \"labor_cost\"\n    FROM\n      \"simphony_time_card\" AS \"t\"\n    WHERE\n      \"t\".\"business_date\" >= CURRENT_DATE - INTERVAL '28' DAY\n    GROUP BY\n      \"t\".\"rvc_number\"\n  ),\n  \"covers\" AS (\n    SELECT\n      \"g\".\"rvc_number\",\n      SUM(\"g\".\"covers\") AS \"covers\"\n    FROM\n      \"simphony_guest_check\" AS \"g\"\n    WHERE\n      \"g\".\"business_date\" >= CURRENT_DATE - INTERVAL '28' DAY\n    GROUP BY\n      \"g\".\"rvc_number\"\n  ),\n  \"outlet_labor_cost_per_cover\" AS (\n    SELECT\n      \"r\".\"rvc_name\" AS \"outlet\",\n      ROUND(\"l\".\"labor_cost\" / NULLIF(\"c\".\"covers\", 0), 2) AS \"labor_cost_per_cover\"\n    FROM\n      \"labor\" AS \"l\"\n      JOIN \"covers\" AS \"c\" USING (\"rvc_number\")\n      JOIN \"simphony_revenue_center\" AS \"r\" USING (\"rvc_number\")\n  )\nSELECT\n  \"outlet\",\n  \"labor_cost_per_cover\"\nFROM\n  \"outlet_labor_cost_per_cover\"\nORDER BY\n  \"outlet\"",
-    "answer": "Labor cost per cover over the last 4 weeks:\n\n- Altitude Bar: 7.71\n- In-Room Dining Scottsdale: 24.61\n- Lobby Bar Seattle: 7.10\n- Oasis Pool Bar: 7.39\n- Pearl Bistro: 11.70\n- Pike & Pine Steakhouse: 10.74\n- Runway Cafe: 6.03\n- Saguaro Grill: 10.36",
+    "thread_id": 270,
+    "response_id": 273,
+    "sql": "WITH\n  \"labor\" AS (\n    SELECT\n      \"t\".\"rvc_number\",\n      SUM(\"t\".\"labor_cost\") AS \"labor_cost\"\n    FROM\n      \"simphony_time_card\" AS \"t\"\n    WHERE\n      \"t\".\"business_date\" >= CURRENT_DATE - (4 * INTERVAL '7' DAY)\n    GROUP BY\n      \"t\".\"rvc_number\"\n  ),\n  \"covers\" AS (\n    SELECT\n      \"g\".\"rvc_number\",\n      SUM(\"g\".\"covers\") AS \"covers\"\n    FROM\n      \"simphony_guest_check\" AS \"g\"\n    WHERE\n      \"g\".\"business_date\" >= CURRENT_DATE - (4 * INTERVAL '7' DAY)\n    GROUP BY\n      \"g\".\"rvc_number\"\n  ),\n  \"outlet_costs\" AS (\n    SELECT\n      \"r\".\"rvc_name\" AS \"outlet\",\n      ROUND(\n        CAST(\n          (\"l\".\"labor_cost\" / NULLIF(\"c\".\"covers\", 0)) AS DECIMAL\n        ),\n        2\n      ) AS \"labor_cost_per_cover\"\n    FROM\n      \"labor\" AS \"l\"\n      JOIN \"covers\" AS \"c\" USING (\"rvc_number\")\n      JOIN \"simphony_revenue_center\" AS \"r\" USING (\"rvc_number\")\n  )\nSELECT\n  \"outlet\",\n  \"labor_cost_per_cover\"\nFROM\n  \"outlet_costs\"\nORDER BY\n  \"outlet\"",
+    "answer": "Labor cost per cover over the last 4 weeks:\n\n| Outlet | Cost per cover |\n|---|---:|\n| Altitude Bar | $7.71 |\n| In-Room Dining Scottsdale | $24.61 |\n| Lobby Bar Seattle | $7.10 |\n| Oasis Pool Bar | $7.39 |\n| Pearl Bistro | $11.70 |\n| Pike & Pine Steakhouse | $10.74 |\n| Runway Cafe | $6.03 |\n| Saguaro Grill | $10.36 |",
     "columns": [
       "outlet",
       "labor_cost_per_cover"
@@ -482,11 +417,12 @@
     "question": "At Pike & Pine Steakhouse, which 10 menu items with a recipe have the lowest contribution margin (menu price minus recipe cost)?",
     "status": "OK",
     "seconds": 37,
-    "thread_id": 219,
-    "response_id": 222,
-    "sql": "WITH\n  \"recipe_margins\" AS (\n    SELECT\n      \"m\".\"menu_item_id\" AS \"menu_item_id\",\n      \"m\".\"item_name\" AS \"item_name\",\n      \"m\".\"menu_price\" AS \"menu_price\",\n      SUM(\"r\".\"quantity\" * \"i\".\"avgprice\") AS \"recipe_cost\",\n      \"m\".\"menu_price\" - SUM(\"r\".\"quantity\" * \"i\".\"avgprice\") AS \"contribution_margin\"\n    FROM\n      \"simphony_menu_item\" AS \"m\"\n      JOIN \"sapb1_hotel_kd_recipe\" AS \"r\" USING (\"menu_item_id\")\n      JOIN \"sapb1_hotel_oitm\" AS \"i\" USING (\"itemcode\")\n    WHERE\n      \"m\".\"rvc_number\" = 101\n    GROUP BY\n      \"m\".\"menu_item_id\",\n      \"m\".\"item_name\",\n      \"m\".\"menu_price\"\n  ),\n  \"ranked_margins\" AS (\n    SELECT\n      \"rm\".\"menu_item_id\" AS \"menu_item_id\",\n      \"rm\".\"item_name\" AS \"item_name\",\n      \"rm\".\"menu_price\" AS \"menu_price\",\n      \"rm\".\"recipe_cost\" AS \"recipe_cost\",\n      \"rm\".\"contribution_margin\" AS \"contribution_margin\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"rm\".\"contribution_margin\" ASC\n      ) AS \"margin_rank\"\n    FROM\n      \"recipe_margins\" AS \"rm\"\n  )\nSELECT\n  \"item_name\",\n  \"menu_price\",\n  ROUND(CAST(\"recipe_cost\" AS DECIMAL), 2) AS \"recipe_cost\",\n  ROUND(CAST(\"contribution_margin\" AS DECIMAL), 2) AS \"contribution_margin\",\n  \"margin_rank\"\nFROM\n  \"ranked_margins\"\nWHERE\n  \"margin_rank\" <= 10\nORDER BY\n  \"margin_rank\" ASC",
-    "answer": "At Pike & Pine Steakhouse, these 10 menu items have the lowest contribution margins (menu price minus recipe cost):\n\n| Menu item | Menu price | Recipe cost | Contribution margin |\n|---|---:|---:|---:|\n| Sparkling Water | $6.00 | $0.90 | **$5.10** |\n| Local IPA Draft | $9.00 | $1.98 | **$7.02** |\n| Seasonal Fruit Tart | $12.00 | $2.64 | **$9.36** |\n| Chocolate Lava Cake | $13.00 | $2.60 | **$10.40** |\n| Wedge Salad | $14.00 | $3.08 | **$10.92** |\n| Glass of Chardonnay | $15.00 | $3.60 | **$11.40** |\n| Glass of Cabernet | $16.00 | $3.84 | **$12.16** |\n| Crispy Calamari | $16.00 | $3.84 | **$12.16** |\n| Burrata & Heirloom Tomato | $17.00 | $4.59 | **$12.41** |\n| Shrimp Cocktail | $19.00 | $6.27 | **$12.73** |",
+    "thread_id": 271,
+    "response_id": 274,
+    "sql": "WITH\n  \"item_costs\" AS (\n    SELECT\n      \"menu_item_id\",\n      \"m\".\"item_name\" AS \"item_name\",\n      \"m\".\"menu_price\" AS \"menu_price\",\n      SUM(\"r\".\"quantity\" * \"i\".\"avgprice\") AS \"recipe_cost\"\n    FROM\n      \"simphony_menu_item\" AS \"m\"\n      JOIN \"sapb1_hotel_kd_recipe\" AS \"r\" USING (\"menu_item_id\")\n      JOIN \"sapb1_hotel_oitm\" AS \"i\" USING (\"itemcode\")\n    WHERE\n      \"m\".\"rvc_number\" = 101\n    GROUP BY\n      \"menu_item_id\",\n      \"m\".\"item_name\",\n      \"m\".\"menu_price\"\n  ),\n  \"margins\" AS (\n    SELECT\n      \"c\".\"menu_item_id\" AS \"menu_item_id\",\n      \"c\".\"item_name\" AS \"item_name\",\n      \"c\".\"menu_price\" AS \"menu_price\",\n      \"c\".\"recipe_cost\" AS \"recipe_cost\",\n      \"c\".\"menu_price\" - \"c\".\"recipe_cost\" AS \"contribution_margin\"\n    FROM\n      \"item_costs\" AS \"c\"\n  ),\n  \"ranked_items\" AS (\n    SELECT\n      \"m\".\"menu_item_id\" AS \"menu_item_id\",\n      \"m\".\"item_name\" AS \"item_name\",\n      \"m\".\"menu_price\" AS \"menu_price\",\n      \"m\".\"recipe_cost\" AS \"recipe_cost\",\n      \"m\".\"contribution_margin\" AS \"contribution_margin\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"m\".\"contribution_margin\" ASC\n      ) AS \"margin_rank\"\n    FROM\n      \"margins\" AS \"m\"\n  )\nSELECT\n  \"r\".\"menu_item_id\" AS \"menu_item_id\",\n  \"r\".\"item_name\" AS \"item_name\",\n  \"r\".\"menu_price\" AS \"menu_price\",\n  \"r\".\"recipe_cost\" AS \"recipe_cost\",\n  \"r\".\"contribution_margin\" AS \"contribution_margin\",\n  \"r\".\"margin_rank\" AS \"margin_rank\"\nFROM\n  \"ranked_items\" AS \"r\"\nWHERE\n  \"r\".\"margin_rank\" <= 10\nORDER BY\n  \"r\".\"margin_rank\",\n  \"r\".\"item_name\"",
+    "answer": "The 10 menu items with the lowest contribution margins are:\n\n| Menu item | Menu price | Recipe cost | Contribution margin |\n|---|---:|---:|---:|\n| Sparkling Water | $6.00 | $0.90 | $5.10 |\n| Local IPA Draft | $9.00 | $1.98 | $7.02 |\n| Seasonal Fruit Tart | $12.00 | $2.64 | $9.36 |\n| Chocolate Lava Cake | $13.00 | $2.60 | $10.40 |\n| Wedge Salad | $14.00 | $3.08 | $10.92 |\n| Glass of Chardonnay | $15.00 | $3.60 | $11.40 |\n| Glass of Cabernet | $16.00 | $3.84 | $12.16 |\n| Crispy Calamari | $16.00 | $3.84 | $12.16 |\n| Burrata & Heirloom Tomato | $17.00 | $4.59 | $12.41 |\n| Shrimp Cocktail | $19.00 | $6.27 | $12.73 |",
     "columns": [
+      "menu_item_id",
       "item_name",
       "menu_price",
       "recipe_cost",
@@ -495,20 +431,23 @@
     ],
     "rows": [
       [
+        20,
         "Sparkling Water",
         6,
-        0.9,
-        5.1,
+        0.8998,
+        5.1002,
         1
       ],
       [
+        19,
         "Local IPA Draft",
         9,
-        1.98,
-        7.02,
+        1.9795,
+        7.0205,
         2
       ],
       [
+        15,
         "Seasonal Fruit Tart",
         12,
         2.64,
@@ -516,17 +455,19 @@
         3
       ],
       [
+        14,
         "Chocolate Lava Cake",
         13,
-        2.6,
-        10.4,
+        2.60015,
+        10.39985,
         4
       ],
       [
+        4,
         "Wedge Salad",
         14,
-        3.08,
-        10.92,
+        3.0818,
+        10.9182,
         5
       ]
     ],
@@ -540,13 +481,72 @@
     "reference_rows": 10
   },
   {
+    "question": "How did each property's actual RevPAR compare with its budgeted RevPAR last month?",
+    "status": "OK",
+    "seconds": 41,
+    "thread_id": 272,
+    "response_id": 275,
+    "sql": "WITH\n  \"inv\" AS (\n    SELECT\n      \"i\".\"property_code\",\n      CAST(DATE_TRUNC ('MONTH', \"i\".\"business_date\") AS DATE) AS \"month\",\n      SUM(\"i\".\"rooms_available\") AS \"rooms_available\"\n    FROM\n      \"opera_room_inventory_daily\" AS \"i\"\n    WHERE\n      \"i\".\"business_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n      AND \"i\".\"business_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\n    GROUP BY\n      \"i\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"i\".\"business_date\")\n  ),\n  \"rev\" AS (\n    SELECT\n      \"r\".\"property_code\",\n      CAST(DATE_TRUNC ('MONTH', \"r\".\"stay_date\") AS DATE) AS \"month\",\n      SUM(\"r\".\"room_revenue\") AS \"room_revenue\"\n    FROM\n      \"opera_reservation_daily\" AS \"r\"\n    WHERE\n      \"r\".\"stay_date\" >= DATE_TRUNC ('MONTH', CURRENT_DATE) - INTERVAL '1' MONTH\n      AND \"r\".\"stay_date\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\n    GROUP BY\n      \"r\".\"property_code\",\n      DATE_TRUNC ('MONTH', \"r\".\"stay_date\")\n  ),\n  \"actuals\" AS (\n    SELECT\n      \"property_code\",\n      \"month\",\n      \"v\".\"room_revenue\",\n      \"i\".\"rooms_available\",\n      \"v\".\"room_revenue\" / NULLIF(\"i\".\"rooms_available\", 0) AS \"actual_revpar\"\n    FROM\n      \"inv\" AS \"i\"\n      JOIN \"rev\" AS \"v\" USING (\"property_code\", \"month\")\n  ),\n  \"comparison\" AS (\n    SELECT\n      \"p\".\"property_name\",\n      \"a\".\"month\",\n      ROUND(\"a\".\"actual_revpar\", 2) AS \"actual_revpar\",\n      \"b\".\"budget_revpar\" AS \"budgeted_revpar\",\n      ROUND(\"a\".\"actual_revpar\" - \"b\".\"budget_revpar\", 2) AS \"variance\",\n      ROUND(\n        100.0 * (\n          \"a\".\"actual_revpar\" / NULLIF(\"b\".\"budget_revpar\", 0) - 1\n        ),\n        1\n      ) AS \"variance_pct\"\n    FROM\n      \"actuals\" AS \"a\"\n      JOIN \"opera_property_budget\" AS \"b\" USING (\"property_code\")\n      JOIN \"opera_property\" AS \"p\" USING (\"property_code\")\n    WHERE\n      \"a\".\"month\" = \"b\".\"budget_month\"\n  )\nSELECT\n  \"c\".\"property_name\",\n  \"c\".\"month\",\n  \"c\".\"actual_revpar\",\n  \"c\".\"budgeted_revpar\",\n  \"c\".\"variance\",\n  \"c\".\"variance_pct\"\nFROM\n  \"comparison\" AS \"c\"\nORDER BY\n  \"c\".\"property_name\"",
+    "answer": "Last month (October 2026), actual RevPAR compared with budget was:\n\n- **Cascade Denver Airport:** $123.69 vs. $112.72 \u2014 **$10.97 above budget** (+9.7%)\n- **Cascade Portland Pearl:** $193.45 vs. $200.07 \u2014 **$6.62 below budget** (\u22123.3%)\n- **Cascade Scottsdale Resort & Spa:** $189.87 vs. $192.44 \u2014 **$2.57 below budget** (\u22121.3%)\n- **Cascade Seattle Downtown:** $165.85 vs. $196.38 \u2014 **$30.53 below budget** (\u221215.5%)",
+    "columns": [
+      "property_name",
+      "month",
+      "actual_revpar",
+      "budgeted_revpar",
+      "variance",
+      "variance_pct"
+    ],
+    "rows": [
+      [
+        "Cascade Denver Airport",
+        "2026-10-01",
+        123.69,
+        112.72,
+        10.97,
+        9.7
+      ],
+      [
+        "Cascade Portland Pearl",
+        "2026-10-01",
+        193.45,
+        200.07,
+        -6.62,
+        -3.3
+      ],
+      [
+        "Cascade Scottsdale Resort & Spa",
+        "2026-10-01",
+        189.87,
+        192.44,
+        -2.57,
+        -1.3
+      ],
+      [
+        "Cascade Seattle Downtown",
+        "2026-10-01",
+        165.85,
+        196.38,
+        -30.53,
+        -15.5
+      ]
+    ],
+    "row_count": 4,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex",
+    "spare": false,
+    "verified": true,
+    "verify_reason": "4 reference rows matched",
+    "reference_rows": 4
+  },
+  {
     "question": "Show total occupied rooms across all properties per day for the last 365 days, excluding today and future dates",
     "status": "OK",
-    "seconds": 30,
-    "thread_id": 220,
-    "response_id": 223,
+    "seconds": 29,
+    "thread_id": 273,
+    "response_id": 276,
     "sql": "SELECT\n  \"i\".\"business_date\" AS \"business_date\",\n  SUM(\"i\".\"rooms_sold\") AS \"total_occupied_rooms\"\nFROM\n  \"opera_room_inventory_daily\" AS \"i\"\nWHERE\n  \"i\".\"business_date\" >= CURRENT_DATE - INTERVAL '365' DAY\n  AND \"i\".\"business_date\" < CURRENT_DATE\nGROUP BY\n  \"i\".\"business_date\"\nORDER BY\n  \"i\".\"business_date\"",
-    "answer": "Across all properties, **occupied rooms are reported daily from November 15, 2025, through November 14, 2026**. Today and future dates are excluded.\n\nA few examples:\n\n| Date | Occupied rooms |\n|---|---:|\n| Nov 15, 2025 | 851 |\n| Nov 16, 2025 | 846 |\n| Nov 17, 2025 | 883 |\n| Nov 12, 2026 | 834 |\n| Nov 13, 2026 | 852 |\n| Nov 14, 2026 | 860 |\n\nThe full daily results contain 365 dates, so the remaining dates are omitted here.",
+    "answer": "Across all properties, occupied rooms are totaled for each day from **November 15, 2025, through November 14, 2026**. Here are the five most recent days:\n\n| Date | Occupied rooms |\n|---|---:|\n| Nov 10, 2026 | 823 |\n| Nov 11, 2026 | 782 |\n| Nov 12, 2026 | 834 |\n| Nov 13, 2026 | 852 |\n| Nov 14, 2026 | 860 |\n\nThe full results include daily totals for 365 days; the other dates are omitted here.",
     "columns": [
       "business_date",
       "total_occupied_rooms"
@@ -610,23 +610,71 @@
   },
   {
     "question": "Show total food and beverage revenue across all outlets per week for each of the last 100 complete weeks",
-    "status": "ASK_FAILED_TEXT_TO_SQL",
-    "seconds": 45,
-    "thread_id": null,
-    "response_id": null,
-    "sql": null,
-    "answer": null,
-    "columns": [],
-    "rows": [],
-    "row_count": 0,
+    "status": "OK",
+    "seconds": 49,
+    "thread_id": 274,
+    "response_id": 277,
+    "sql": "SELECT\n  DATE_TRUNC ('WEEK', \"c\".\"business_date\") AS \"week_start\",\n  SUM(\"d\".\"line_total\") AS \"fb_revenue\"\nFROM\n  \"simphony_check_detail\" AS \"d\"\n  JOIN \"simphony_guest_check\" AS \"c\" USING (\"check_id\")\nWHERE\n  \"c\".\"business_date\" >= DATE_TRUNC ('WEEK', CURRENT_DATE) - (100 * INTERVAL '7' DAY)\n  AND \"c\".\"business_date\" < DATE_TRUNC ('WEEK', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('WEEK', \"c\".\"business_date\")\nORDER BY\n  DATE_TRUNC ('WEEK', \"c\".\"business_date\")",
+    "answer": "Food and beverage revenue across all outlets for each of the last 100 complete weeks, by week start:\n\n| Week starting | Revenue |\n|---|---:|\n| Dec 9, 2024 | 276,201.70 |\n| Dec 16, 2024 | 266,476.60 |\n| Dec 23, 2024 | 270,447.00 |\n| Dec 30, 2024 | 268,027.40 |\n| Jan 6, 2025 | 275,242.50 |\n| Jan 13, 2025 | 270,651.20 |\n| Jan 20, 2025 | 268,756.00 |\n| Jan 27, 2025 | 271,552.50 |\n| Feb 3, 2025 | 272,046.10 |\n| Feb 10, 2025 | 285,791.30 |\n| Feb 17, 2025 | 267,804.00 |\n| Feb 24, 2025 | 277,590.30 |\n| Mar 3, 2025 | 284,007.50 |\n| Mar 10, 2025 | 286,756.00 |\n| Mar 17, 2025 | 282,388.40 |\n| Mar 24, 2025 | 283,441.40 |\n| Mar 31, 2025 | 277,061.20 |\n| Apr 7, 2025 | 274,813.90 |\n| Apr 14, 2025 | 280,586.00 |\n| Apr 21, 2025 | 274,140.30 |\n| Apr 28, 2025 | 281,228.70 |\n| May 5, 2025 | 277,165.50 |\n| May 12, 2025 | 276,276.80 |\n| May 19, 2025 | 268,475.70 |\n| May 26, 2025 | 272,257.70 |\n| Jun 2, 2025 | 272,246.10 |\n| Jun 9, 2025 | 262,427.10 |\n| Jun 16, 2025 | 273,981.00 |\n| Jun 23, 2025 | 269,290.90 |\n| Jun 30, 2025 | 261,890.60 |\n| Jul 7, 2025 | 269,974.90 |\n| Jul 14, 2025 | 258,710.30 |\n| Jul 21, 2025 | 269,213.20 |\n| Jul 28, 2025 | 266,680.40 |\n| Aug 4, 2025 | 275,765.50 |\n| Aug 11, 2025 | 267,986.90 |\n| Aug 18, 2025 | 259,448.30 |\n| Aug 25, 2025 | 276,517.60 |\n| Sep 1, 2025 | 261,505.80 |\n| Sep 8, 2025 | 262,351.20 |\n| Sep 15, 2025 | 264,970.40 |\n| Sep 22, 2025 | 261,645.10 |\n| Sep 29, 2025 | 275,060.10 |\n| Oct 6, 2025 | 274,102.20 |\n| Oct 13, 2025 | 286,151.90 |\n| Oct 20, 2025 | 281,009.90 |\n| Oct 27, 2025 | 275,992.00 |\n| Nov 3, 2025 | 275,887.90 |\n| Nov 10, 2025 | 272,054.50 |\n| Nov 17, 2025 | 288,371.20 |\n| Nov 24, 2025 | 274,509.10 |\n| Dec 1, 2025 | 272,838.10 |\n| Dec 8, 2025 | 258,494.00 |\n| Dec 15, 2025 | 267,566.60 |\n| Dec 22, 2025 | 276,798.50 |\n| Dec 29, 2025 | 273,528.90 |\n| Jan 5, 2026 | 279,817.00 |\n| Jan 12, 2026 | 269,422.20 |\n| Jan 19, 2026 | 270,087.60 |\n| Jan 26, 2026 | 275,694.40 |\n| Feb 2, 2026 | 271,204.80 |\n| Feb 9, 2026 | 280,657.90 |\n| Feb 16, 2026 | 273,930.20 |\n| Feb 23, 2026 | 279,171.00 |\n| Mar 2, 2026 | 285,384.70 |\n| Mar 9, 2026 | 285,979.20 |\n| Mar 16, 2026 | 278,993.00 |\n| Mar 23, 2026 | 286,527.10 |\n| Mar 30, 2026 | 275,033.60 |\n| Apr 6, 2026 | 282,170.70 |\n| Apr 13, 2026 | 278,113.50 |\n| Apr 20, 2026 | 279,978.60 |\n| Apr 27, 2026 | 277,104.70 |\n| May 4, 2026 | 271,385.90 |\n| May 11, 2026 | 274,678.30 |\n| May 18, 2026 | 260,200.80 |\n| May 25, 2026 | 258,440.30 |\n| Jun 1, 2026 | 261,135.40 |\n| Jun 8, 2026 | 264,333.70 |\n| Jun 15, 2026 | 261,896.00 |\n| Jun 22, 2026 | 252,266.90 |\n| Jun 29, 2026 | 251,810.00 |\n| Jul 6, 2026 | 251,348.80 |\n| Jul 13, 2026 | 257,596.50 |\n| Jul 20, 2026 | 252,463.50 |\n| Jul 27, 2026 | 255,984.40 |\n| Aug 3, 2026 | 255,941.60 |\n| Aug 10, 2026 | 256,371.80 |\n| Aug 17, 2026 | 260,220.30 |\n| Aug 24, 2026 | 254,486.20 |\n| Aug 31, 2026 | 255,974.30 |\n| Sep 7, 2026 | 251,518.00 |\n| Sep 14, 2026 | 260,810.90 |\n| Sep 21, 2026 | 266,079.50 |\n| Sep 28, 2026 | 259,088.40 |\n| Oct 5, 2026 | 255,570.60 |\n| Oct 12, 2026 | 267,433.40 |\n| Oct 19, 2026 | 256,200.30 |\n| Oct 26, 2026 | 260,787.40 |\n| Nov 2, 2026 | 266,839.60 |",
+    "columns": [
+      "week_start",
+      "fb_revenue"
+    ],
+    "rows": [
+      [
+        "2024-12-09 00:00:00.000000 +00:00",
+        276201.7
+      ],
+      [
+        "2024-12-16 00:00:00.000000 +00:00",
+        266476.6
+      ],
+      [
+        "2024-12-23 00:00:00.000000 +00:00",
+        270447
+      ],
+      [
+        "2024-12-30 00:00:00.000000 +00:00",
+        268027.4
+      ],
+      [
+        "2025-01-06 00:00:00.000000 +00:00",
+        275242.5
+      ]
+    ],
+    "row_count": 100,
     "empty_columns": [],
-    "error": {
-      "code": "NO_RELEVANT_SQL",
-      "message": "Error during planning: Invalid function 'sequence'.\nDid you mean 'coalesce'?"
-    },
+    "error": null,
     "level": "forecast",
     "frequency": "W",
     "periods": 12,
-    "verified": null
+    "verified": null,
+    "forecast": {
+      "date_column": "week_start",
+      "target_column": "fb_revenue",
+      "status": "FINISHED",
+      "seconds": 8,
+      "error": null,
+      "models": [
+        "arima",
+        "exponential_smoothing",
+        "prophet"
+      ],
+      "metadata": {
+        "frequency": "W",
+        "num_samples": 200,
+        "forecast_horizon": 12,
+        "models_requested": [
+          "exponential_smoothing",
+          "arima",
+          "prophet"
+        ],
+        "confidence_levels": [
+          0.5,
+          0.8,
+          0.95
+        ]
+      }
+    }
   }
 ]

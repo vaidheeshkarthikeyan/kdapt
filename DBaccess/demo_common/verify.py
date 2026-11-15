@@ -28,7 +28,7 @@ _MONTHS = ["january", "february", "march", "april", "may", "june", "july",
            "august", "september", "october", "november", "december"]
 # Numbers the AI formatted as text: "2.37%", "$1,234.56", "0.81 pp", "-12".
 _NUM_TEXT_RE = re.compile(r"^\(?[$€£]?\s*([+-]?\d[\d,]*(?:\.\d+)?|[+-]?\.\d+)\s*(?:%|pp|pts?|points?|usd)?\)?$", re.I)
-_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:[ T]00:00:00(?:\.0+)?(?:[+-]00(?::?00)?|Z)?)?$")
+_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:[ T]00:00:00(?:\.0+)?\s?(?:[+-]00(?::?00)?|Z)?)?$")
 
 
 def run_reference(sql: str) -> tuple[list[str], list[list]]:
