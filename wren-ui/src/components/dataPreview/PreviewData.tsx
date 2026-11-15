@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { ColumnTitle, ColumnContext } from './previewColumns';
 import { parseGraphQLError } from '@/utils/errorHandler';
 import type { PivotOverride } from '@/components/pages/home/promptThread/AnswerResult';
+import { withModelSetParam } from '@/utils/auth';
 
 const DownloadOutlined = dynamic(
   () => import('@ant-design/icons').then((m) => m.DownloadOutlined),
@@ -104,7 +105,7 @@ export default function PreviewData(props: Props) {
           if (!responseId) return;
           const ts = new Date().toISOString().replace(/[:.]/g, '-');
           const url = `/api/v1/export_csv?responseId=${responseId}&scope=full&filename=full-data-${ts}.csv`;
-          window.location.href = url;
+          window.location.href = withModelSetParam(url);
         }}
         disabled={!responseId}
         type="default"

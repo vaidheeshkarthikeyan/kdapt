@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { withModelSetParam } from '@/utils/auth';
 
 type useAskingStreamTaskReturn = [
   (queryId: string) => void,
@@ -23,7 +24,7 @@ export default function useAskingStreamTask() {
     reset();
 
     const eventSource = new EventSource(
-      `/api/ask_task/streaming?queryId=${queryId}`,
+      withModelSetParam(`/api/ask_task/streaming?queryId=${queryId}`),
     );
 
     eventSource.onmessage = (event) => {

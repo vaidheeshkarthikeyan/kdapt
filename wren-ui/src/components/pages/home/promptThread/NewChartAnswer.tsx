@@ -17,6 +17,7 @@ import {
   Props as AnswerResultProps,
   ChartOverride,
 } from '@/components/pages/home/promptThread/AnswerResult';
+import { withModelSetParam } from '@/utils/auth';
 import usePromptThreadStore, { useThreadAccess } from './store';
 import { getIsChartFinished } from '@/components/pages/home/promptThread/ChartAnswer';
 import {
@@ -365,7 +366,7 @@ export default function NewChartAnswer(props: NewChartAnswerProps) {
       setGeoPointError(null);
 
       try {
-        const response = await fetch('/api/v1/geocode', {
+        const response = await fetch(withModelSetParam('/api/v1/geocode'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ cities }),
@@ -449,7 +450,7 @@ export default function NewChartAnswer(props: NewChartAnswerProps) {
       setChoroplethError(null);
 
       try {
-        const response = await fetch('/api/v1/geocode', {
+        const response = await fetch(withModelSetParam('/api/v1/geocode'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ cities: labels }),

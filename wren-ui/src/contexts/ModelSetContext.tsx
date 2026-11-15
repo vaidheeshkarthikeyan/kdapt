@@ -136,6 +136,19 @@ export function ModelSetProvider({ children }: { children: ReactNode }) {
     }
   }, [activeId, modelSets]);
 
+  // Keep the account's last-active ModelSet in step with this browser's
+  // choice, so server routes that only see the session cookie resolve the
+  // same ModelSet (and role).
+  useEffect(() => {
+    if (!authRequired || !user || activeId === null) return;
+    if (user.lastActiveProjectId === activeId) return;
+    if (!modelSets.some((m) => m.id === activeId)) return;
+    setActiveMutation({ variables: { id: activeId } }).catch(() => {
+      // best-effort; requests also carry the id explicitly
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authRequired, user?.id, user?.lastActiveProjectId, activeId, modelSets]);
+
   const active = useMemo(
     () => modelSets.find((m) => m.id === activeId) ?? null,
     [modelSets, activeId],

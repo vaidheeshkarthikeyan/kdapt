@@ -112,8 +112,13 @@ export const resolveRequestScope = async (
   req: NextApiRequest,
   { allowCookie }: { allowCookie: boolean },
 ): Promise<RequestScope> => {
+  // Header (GraphQL / fetch) or ?modelSetId= (EventSource streams and
+  // download links, which can't set headers). The role is looked up for
+  // this user on that ModelSet, so naming another ModelSet grants nothing.
+  const queryModelSetId = req.query?.modelSetId;
   const modelSetIdHeader =
-    (req.headers['x-model-set-id'] as string | undefined) ?? null;
+    (req.headers['x-model-set-id'] as string | undefined) ??
+    (typeof queryModelSetId === 'string' ? queryModelSetId : null);
 
   const bearerToken =
     readBearer(req) ??

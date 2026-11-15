@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { withModelSetParam } from '@/utils/auth';
 
 type TextBasedAnswerStreamTaskReturn = [
   (responseId: number) => void,
@@ -27,7 +28,9 @@ export default function useTextBasedAnswerStreamTask() {
     onReset();
 
     const eventSource = new EventSource(
-      `/api/ask_task/streaming_answer?responseId=${responseId}`,
+      withModelSetParam(
+        `/api/ask_task/streaming_answer?responseId=${responseId}`,
+      ),
     );
 
     eventSource.onmessage = (event) => {

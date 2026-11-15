@@ -46,6 +46,15 @@ export const setActiveModelSetId = (id: number | null): void => {
   window.localStorage.setItem(ACTIVE_MODEL_SET_KEY, String(id));
 };
 
+// EventSource streams, download links and plain fetches can't (or don't)
+// send the x-model-set-id header GraphQL uses, so pass the active ModelSet
+// in the URL; the server uses it to pick the user's role (requestAuth.ts).
+export const withModelSetParam = (url: string): string => {
+  const id = getActiveModelSetId();
+  if (id === null) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}modelSetId=${id}`;
+};
+
 export const getStoredTokenExpiry = (): number | null => {
   if (!isBrowser()) return null;
   const expiresAt = window.localStorage.getItem(TOKEN_EXPIRY_KEY);
