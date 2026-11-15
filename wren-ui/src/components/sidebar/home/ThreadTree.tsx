@@ -149,7 +149,12 @@ export default function ThreadTree(props: Props) {
             ),
           },
         ],
-      })({ quotaUsage: threads.length });
+      })({
+        quotaUsage: threads.length,
+        // The groups below hold the threads; only say "No threads" when
+        // there really are none.
+        showEmpty: threads.length === 0,
+      });
 
       return [
         ...rootNodes,
