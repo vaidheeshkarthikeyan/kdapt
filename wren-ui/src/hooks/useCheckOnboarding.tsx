@@ -49,9 +49,10 @@ export const useWithOnboarding = () => {
 
       // redirect to home page if onboarding is completed
 
-      // redirect to the home page when entering the Index page
+      // KDAPT: everyone lands on Home (the ask page) after sign-in or when
+      // opening the root URL; Modeling is one click away for modelers.
       if (pathname === '/') {
-        router.push(newPath);
+        router.push(Path.Home);
         return;
       }
 
