@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Button, Tooltip } from 'antd';
@@ -7,14 +6,11 @@ import { Path } from '@/utils/enum';
 import SettingOutlined from '@ant-design/icons/SettingOutlined';
 import MenuFoldOutlined from '@ant-design/icons/MenuFoldOutlined';
 import MenuUnfoldOutlined from '@ant-design/icons/MenuUnfoldOutlined';
-import KeyOutlined from '@ant-design/icons/KeyOutlined';
-import ChangePasswordModal from '@/components/auth/ChangePasswordModal';
 import Home, { Props as HomeSidebarProps } from './Home';
 import Modeling, { Props as ModelingSidebarProps } from './Modeling';
 import Knowledge from './Knowledge';
 import APIManagement from './APIManagement';
 import ModelSetSwitcher from './ModelSetSwitcher';
-import { useAuth } from '@/contexts/AuthContext';
 // import LearningSection from '@/components/learning';
 
 const Layout = styled.div`
@@ -183,21 +179,12 @@ const DynamicSidebar = (
 export default function Sidebar(props: Props) {
   const { onOpenSettings, onToggleCollapse, collapsed = false } = props;
   const router = useRouter();
-  const { user, authRequired, providers, logout } = useAuth();
-  // Password changes only apply to email/password sign-in.
-  const canChangePassword =
-    authRequired && user && providers?.some((p) => p.id === 'local');
-  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
+  // Change password and sign out live in the header's account menu
+  // (components/auth/UserMenu.tsx); Settings stays here.
 
   const onSettingsClick = (event) => {
     onOpenSettings && onOpenSettings();
     event.target.blur();
-  };
-
-  const onLogoutClick = async (event) => {
-    event.target.blur();
-    await logout();
-    router.replace('/login');
   };
 
   return (
@@ -205,7 +192,9 @@ export default function Sidebar(props: Props) {
       <MenuHeader $collapsed={collapsed}>
         {!collapsed && <MenuHeaderTitle>Menu Options</MenuHeaderTitle>}
         <Tooltip
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={
+            collapsed ? 'Expand sidebar (Ctrl+B)' : 'Collapse sidebar (Ctrl+B)'
+          }
           placement="right"
         >
           <CollapseToggle
@@ -231,30 +220,6 @@ export default function Sidebar(props: Props) {
                 <SettingOutlined />
               </IconButton>
             </Tooltip>
-            {canChangePassword && (
-              <Tooltip title="Change password" placement="right">
-                <IconButton
-                  type="text"
-                  onClick={() => setChangePasswordOpen(true)}
-                  aria-label="Change password"
-                >
-                  <KeyOutlined />
-                </IconButton>
-              </Tooltip>
-            )}
-            {authRequired && user && (
-              <Tooltip title={`Sign out ${user.email}`} placement="right">
-                <IconButton
-                  type="text"
-                  onClick={onLogoutClick}
-                  aria-label="Sign out"
-                >
-                  <span style={{ fontSize: 14, fontWeight: 600 }}>
-                    {user.email.slice(0, 1).toUpperCase()}
-                  </span>
-                </IconButton>
-              </Tooltip>
-            )}
             <Tooltip title="KDAPT" placement="right">
               <IconButton
                 type="text"
@@ -279,24 +244,6 @@ export default function Sidebar(props: Props) {
               <SettingOutlined className="text-md" />
               Settings
             </StyledButton>
-            {canChangePassword && (
-              <StyledButton
-                type="text"
-                block
-                onClick={() => setChangePasswordOpen(true)}
-              >
-                <KeyOutlined className="text-md" />
-                Change password
-              </StyledButton>
-            )}
-            {authRequired && user && (
-              <StyledButton type="text" block onClick={onLogoutClick}>
-                <span className="mr-2" style={{ fontSize: 16 }}>
-                  ↩
-                </span>
-                Sign out ({user.email})
-              </StyledButton>
-            )}
             <StyledButton type="text" block>
               <Link
                 className="d-flex align-center"
@@ -319,10 +266,6 @@ export default function Sidebar(props: Props) {
           </>
         )}
       </FooterWrapper>
-      <ChangePasswordModal
-        visible={changePasswordOpen}
-        onClose={() => setChangePasswordOpen(false)}
-      />
     </Layout>
   );
 }

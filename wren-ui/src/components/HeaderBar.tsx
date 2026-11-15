@@ -6,6 +6,7 @@ import DatabaseOutlined from '@ant-design/icons/DatabaseOutlined';
 import LogoBar from '@/components/LogoBar';
 import { Path } from '@/utils/enum';
 import Deploy from '@/components/deploy/Deploy';
+import UserMenu from '@/components/auth/UserMenu';
 import { useGetSettingsQuery } from '@/apollo/client/graphql/settings.generated';
 
 const { Header } = Layout;
@@ -169,6 +170,7 @@ export default function HeaderBar() {
               <span className="ds-label">{displayName}</span>
             </DataSourceChip>
           )}
+          <UserMenu />
         </Space>
       </div>
     </StyledHeader>

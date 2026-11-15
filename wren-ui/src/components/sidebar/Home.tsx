@@ -1,15 +1,17 @@
 import clsx from 'clsx';
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useParams } from 'next/navigation';
 import styled from 'styled-components';
-import { Tooltip } from 'antd';
+import { Popover, Tooltip } from 'antd';
 import { Path } from '@/utils/enum';
 import FundViewOutlined from '@ant-design/icons/FundViewOutlined';
 import FileTextOutlined from '@ant-design/icons/FileTextOutlined';
 import ApartmentOutlined from '@ant-design/icons/ApartmentOutlined';
 import DeploymentUnitOutlined from '@ant-design/icons/DeploymentUnitOutlined';
+import MessageOutlined from '@ant-design/icons/MessageOutlined';
+import PlusOutlined from '@ant-design/icons/PlusOutlined';
 import SidebarTree, {
   StyledTreeNodeLink,
   useSidebarTreeState,
@@ -54,6 +56,54 @@ const RailLink = styled(Link)<{ $active: boolean }>`
     background: var(--gray-4);
     color: var(--gray-10);
   }
+`;
+
+const railItemStyle = (active: boolean) => `
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: ${active ? 'var(--geekblue-7)' : 'var(--gray-8)'};
+  background: ${active ? 'var(--geekblue-1)' : 'transparent'};
+  font-size: 18px;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+
+  &:hover {
+    background: var(--gray-4);
+    color: var(--gray-10);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sidebar-selected-bg);
+    outline-offset: 2px;
+  }
+`;
+
+const RailButton = styled.button<{ $active?: boolean }>`
+  ${(p) => railItemStyle(!!p.$active)}
+`;
+
+const RailDivider = styled.div`
+  width: 28px;
+  height: 1px;
+  margin: 6px 0;
+  background: var(--sidebar-border);
+`;
+
+// Threads flyout shown from the collapsed rail. Same tree (groups, rename,
+// delete, settings) as the expanded sidebar, on the sidebar's colours.
+const FlyoutBody = styled.div`
+  width: 300px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding-bottom: 8px;
 `;
 
 // Header label for the "Reports" parent group in the expanded sidebar.
@@ -117,6 +167,13 @@ export default function Home(props: Props) {
     treeExpandKeys,
     setTreeExpandKeys,
   } = useSidebarTreeState();
+  // Collapsed-rail threads flyout. Declared before the collapsed early
+  // return so the hook order is the same in both modes.
+  const [threadsFlyoutOpen, setThreadsFlyoutOpen] = useState(false);
+
+  useEffect(() => {
+    if (!collapsed) setThreadsFlyoutOpen(false);
+  }, [collapsed]);
 
   useEffect(() => {
     params?.id && setTreeSelectedKeys([params.id] as string[]);
@@ -233,6 +290,64 @@ export default function Home(props: Props) {
             </RailLink>
           </Tooltip>
         )}
+        <RailDivider />
+        <Tooltip title="New thread" placement="right">
+          <RailButton
+            type="button"
+            aria-label="New thread"
+            onClick={() => router.push(Path.Home)}
+          >
+            <PlusOutlined />
+          </RailButton>
+        </Tooltip>
+        <Popover
+          open={threadsFlyoutOpen}
+          onOpenChange={setThreadsFlyoutOpen}
+          trigger="click"
+          placement="rightTop"
+          arrow={false}
+          title={`Threads (${threads.length})`}
+          overlayInnerStyle={{
+            background: 'var(--sidebar-bg)',
+            color: 'var(--sidebar-text)',
+            padding: '8px 0 0',
+          }}
+          content={
+            <FlyoutBody>
+              <ThreadTree
+                threads={threads}
+                selectedKeys={treeSelectedKeys}
+                onSelect={(keys, info) => {
+                  onTreeSelect(keys, info);
+                  // Group headers are not navigable; only close on a thread.
+                  if (keys.length && info?.node?.isLeaf) {
+                    setThreadsFlyoutOpen(false);
+                  }
+                }}
+                onRename={onRename}
+                onDeleteThread={onDeleteThread}
+                onRefresh={onRefresh}
+                onOpenThreadSettings={(id) => {
+                  setThreadsFlyoutOpen(false);
+                  onOpenThreadSettings?.(id);
+                }}
+                expandedKeys={treeExpandKeys}
+                onExpand={onTreeExpand}
+              />
+            </FlyoutBody>
+          }
+        >
+          <Tooltip title={threadsFlyoutOpen ? '' : 'Threads'} placement="right">
+            <RailButton
+              type="button"
+              aria-label="Threads"
+              aria-expanded={threadsFlyoutOpen}
+              $active={threadsFlyoutOpen || !!params?.id}
+            >
+              <MessageOutlined />
+            </RailButton>
+          </Tooltip>
+        </Popover>
       </RailNav>
     );
   }

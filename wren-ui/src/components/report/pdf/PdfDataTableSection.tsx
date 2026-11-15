@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from '@react-pdf/renderer';
 import { DataTableSectionConfig, ReportData } from '../types';
 import {
   buildCellFormatter,
+  profileColumns,
   resolveEffectiveFormat,
 } from '../dataTableFormatters';
 import { collectAmountColumns } from '@/utils/amountFormat';
@@ -88,10 +89,20 @@ export default function PdfDataTableSection({
       : ov;
   };
 
+  // Smart decimals (mirrors S2DataTable): profile the printed rows.
+  const profiles = profileColumns(
+    displayRows,
+    visibleCols.map((c) => c.name),
+  );
+
   const formatters = new Map(
     visibleCols.map((c) => [
       c.name,
-      buildCellFormatter(withSemantics(c), effOverride(c.name)),
+      buildCellFormatter(
+        withSemantics(c),
+        effOverride(c.name),
+        profiles.get(c.name),
+      ),
     ]),
   );
 

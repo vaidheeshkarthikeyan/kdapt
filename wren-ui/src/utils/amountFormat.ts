@@ -25,6 +25,18 @@ const RAW_DECIMALS = Number(process.env.NEXT_PUBLIC_AMOUNT_DECIMALS);
 export const AMOUNT_DECIMALS =
   Number.isFinite(RAW_DECIMALS) && RAW_DECIMALS >= 0 ? RAW_DECIMALS : 2;
 
+// Default decimals for computed (non-money) numbers such as AVG results or
+// ratios, which Postgres returns as decimal(38,9). See dataTableFormatters.
+const RAW_NUMBER_DECIMALS_STR = process.env.NEXT_PUBLIC_NUMBER_DECIMALS;
+const RAW_NUMBER_DECIMALS = Number(RAW_NUMBER_DECIMALS_STR);
+export const NUMBER_DECIMALS =
+  RAW_NUMBER_DECIMALS_STR?.trim() &&
+  Number.isInteger(RAW_NUMBER_DECIMALS) &&
+  RAW_NUMBER_DECIMALS >= 0 &&
+  RAW_NUMBER_DECIMALS <= 10
+    ? RAW_NUMBER_DECIMALS
+    : 2;
+
 // Money nouns. Kept as whole tokens (never substring) so "network" does not
 // match "net" and "incomes" still matches "income".
 const MONEY_TOKENS = new Set([
@@ -110,7 +122,7 @@ const MONEY_TOKENS = new Set([
 
 // Split a column name into lowercase word tokens, handling snake_case,
 // kebab-case, spaces and camelCase ("totalSalesAmount" -> total sales amount).
-function tokenize(name: string): string[] {
+export function tokenize(name: string): string[] {
   return name
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .toLowerCase()

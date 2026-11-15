@@ -20,7 +20,10 @@ import type { SheetComponentOptions } from '@antv/s2-react';
 import {
   aggregateForPivotSheet,
 } from '@/components/report/pivotUtils';
-import { buildCellFormatter } from '@/components/report/dataTableFormatters';
+import {
+  buildCellFormatter,
+  profileColumns,
+} from '@/components/report/dataTableFormatters';
 import { collectAmountColumns } from '@/utils/amountFormat';
 import { collectDateColumns } from '@/utils/dateFormat';
 import type {
@@ -166,6 +169,11 @@ export function DrillDownPivotSheet({
     // they're passed through unformatted.
     const amountCols = collectAmountColumns(columns);
     const dateCols = collectDateColumns(columns, rows.slice(0, 50));
+    // Smart decimals over the aggregated values actually shown.
+    const profiles = profileColumns(
+      aggregated,
+      columns.map((c) => c.name),
+    );
     const meta = columns.map((col) => {
       const isDerived = DATE_PART_SUFFIXES.some((s) => col.name.endsWith(s));
       if (isDerived) {
@@ -179,6 +187,7 @@ export function DrillDownPivotSheet({
       const fmt = buildCellFormatter(
         colWithSemantics as any,
         dateKind ? ({ format: dateKind } as any) : undefined,
+        profiles.get(col.name),
       );
       return {
         field: col.name,

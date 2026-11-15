@@ -1,5 +1,10 @@
 import { DataTableColumnFormat, DataTableColumnOverride } from './types';
-import { DEFAULT_CURRENCY_SYMBOL, resolveCurrency } from '@/utils/amountFormat';
+import {
+  DEFAULT_CURRENCY_SYMBOL,
+  NUMBER_DECIMALS,
+  resolveCurrency,
+  tokenize,
+} from '@/utils/amountFormat';
 import { formatDateValue } from '@/utils/dateFormat';
 
 export interface ReportColumn {
@@ -46,9 +51,63 @@ export function isNumericType(typeStr: string | undefined): boolean {
   );
 }
 
+// What the rows of one column look like. Lets the formatter pick decimals
+// for computed numbers: Postgres returns AVG/ratio results as
+// decimal(38,9), and using that scale shows 9 decimals (90.666666667).
+export interface NumericProfile {
+  hasValues: boolean;
+  allIntegers: boolean;
+  maxAbs: number;
+}
+
+export function profileNumericColumn(
+  values: Iterable<unknown>,
+): NumericProfile {
+  let hasValues = false;
+  let allIntegers = true;
+  let maxAbs = 0;
+  for (const v of values) {
+    if (v === null || v === undefined || v === '') continue;
+    const n = typeof v === 'number' ? v : Number(v);
+    if (!Number.isFinite(n)) continue;
+    hasValues = true;
+    if (!Number.isInteger(n)) allIntegers = false;
+    const a = Math.abs(n);
+    if (a > maxAbs) maxAbs = a;
+  }
+  return { hasValues, allIntegers, maxAbs };
+}
+
+// A declared column type such as numeric(12,2) or numeric(12,4) keeps its
+// scale. Anything wider (decimal(38,9) from aggregates) is treated as a
+// computed number and gets smart decimals instead.
+const MAX_DECLARED_SCALE = 4;
+
+function isFractionalType(typeStr: string | undefined): boolean {
+  return !!typeStr && /^(float|double|real|numeric|decimal)/i.test(typeStr);
+}
+
+/** Same decimals on every row of a column so the digits line up. */
+function smartDecimals(profile: NumericProfile | undefined): number {
+  if (!profile || !profile.hasValues) return NUMBER_DECIMALS;
+  if (profile.allIntegers) return 0;
+  if (profile.maxAbs < 1) return Math.max(4, NUMBER_DECIMALS);
+  return NUMBER_DECIMALS;
+}
+
+const PERCENT_TOKENS = new Set(['pct', 'percent', 'percentage']);
+
+/** Column names like on_time_rate_pct, Margin_Percent, "Fill %". */
+export function isPercentColumnName(name: string | undefined | null): boolean {
+  if (!name) return false;
+  if (name.includes('%')) return true;
+  return tokenize(name).some((t) => PERCENT_TOKENS.has(t));
+}
+
 export function resolveEffectiveFormat(
   col: ReportColumn,
   override: DataTableColumnOverride | undefined,
+  profile?: NumericProfile,
 ): EffectiveFormat {
   const decimal = parseDecimalType(col.type);
   const timestamp = isTimestampType(col.type);
@@ -77,15 +136,34 @@ export function resolveEffectiveFormat(
           currency: col.currency,
         })
       : null;
-  if (amountCfg) format = 'currency';
+  // Percent auto-detection: the value is already 0–100 (the SQL multiplied
+  // it), so only the % sign is added; nothing is scaled.
+  let autoPercent = false;
+  if (amountCfg) {
+    format = 'currency';
+  } else if (
+    !userPickedFormat &&
+    (format === 'number' || format === 'decimal') &&
+    isPercentColumnName(col.name)
+  ) {
+    format = 'percent';
+    autoPercent = true;
+  }
 
   let decimalPlaces: number | undefined;
   if (override?.decimalPlaces != null) {
     decimalPlaces = override.decimalPlaces;
   } else if (format === 'currency') {
     decimalPlaces = amountCfg?.decimalPlaces ?? 2;
-  } else if (decimal) {
+  } else if (autoPercent) {
+    decimalPlaces = profile?.hasValues && profile.allIntegers ? 0 : 1;
+  } else if (decimal && decimal.scale <= MAX_DECLARED_SCALE) {
     decimalPlaces = decimal.scale;
+  } else if (
+    (format === 'number' || format === 'decimal') &&
+    (decimal || isFractionalType(col.type))
+  ) {
+    decimalPlaces = smartDecimals(profile);
   }
 
   const prefix =
@@ -149,8 +227,9 @@ function formatNumber(val: any, decimalPlaces?: number): string {
 export function buildCellFormatter(
   col: ReportColumn,
   override?: DataTableColumnOverride,
+  profile?: NumericProfile,
 ): (val: unknown) => string {
-  const eff = resolveEffectiveFormat(col, override);
+  const eff = resolveEffectiveFormat(col, override, profile);
   return (val: unknown) => {
     if (val === null || val === undefined || val === '') return '';
     let body: string;
@@ -177,4 +256,29 @@ export function buildCellFormatter(
     }
     return `${eff.prefix ?? ''}${body}${eff.suffix ?? ''}`;
   };
+}
+
+/** True when the resolved format renders a number (used for red negatives). */
+export function isNumericFormat(format: DataTableColumnFormat): boolean {
+  return (
+    format === 'number' ||
+    format === 'decimal' ||
+    format === 'percent' ||
+    format === 'currency'
+  );
+}
+
+/** Profile several columns over the rows that will actually be displayed. */
+export function profileColumns(
+  rows: Array<Record<string, any>>,
+  names: string[],
+): Map<string, NumericProfile> {
+  const out = new Map<string, NumericProfile>();
+  for (const name of names) {
+    out.set(
+      name,
+      profileNumericColumn(rows.map((r) => (r ? r[name] : undefined))),
+    );
+  }
+  return out;
 }

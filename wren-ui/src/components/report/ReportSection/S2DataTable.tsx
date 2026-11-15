@@ -48,7 +48,12 @@ import {
   DataTableSectionConfig,
   ReportData,
 } from '../types';
-import { buildCellFormatter, isNumericType } from '../dataTableFormatters';
+import {
+  buildCellFormatter,
+  isNumericType,
+  NumericProfile,
+  profileColumns,
+} from '../dataTableFormatters';
 import { collectAmountColumns } from '@/utils/amountFormat';
 import { collectDateColumns } from '@/utils/dateFormat';
 import { aggregateForPivotSheet } from '../pivotUtils';
@@ -174,11 +179,30 @@ function buildHeaderAnnotations(
   return out;
 }
 
+// Toolbar "Decimals" picker. 'auto' = smart decimals per column.
+type DecimalsChoice = 'auto' | 0 | 1 | 2 | 4;
+const DECIMALS_OPTIONS: Array<{ label: string; value: DecimalsChoice }> = [
+  { label: 'Auto', value: 'auto' },
+  { label: '0', value: 0 },
+  { label: '1', value: 1 },
+  { label: '2', value: 2 },
+  { label: '4', value: 4 },
+];
+
+const NEGATIVE_FILL_LIGHT = '#cf1322';
+const NEGATIVE_FILL_DARK = '#ff7875';
+
 function buildMeta(
   columns: ReportData['columns'],
   overrides: DataTableSectionConfig['columnOverrides'],
   sampleRows?: Array<Record<string, unknown>>,
   annotations?: Record<string, string>,
+  numberOpts?: {
+    // Per-column profile of the rows being displayed (smart decimals).
+    profiles?: Map<string, NumericProfile>;
+    // Toolbar picker; null = auto. An author's decimalPlaces still wins.
+    decimals?: number | null;
+  },
 ): Meta[] {
   // Result-set-level money classification so derived columns that carry no
   // money word themselves (e.g. Month_Over_Month_Change next to Total_Sales)
@@ -197,11 +221,23 @@ function buildMeta(
           ? { ...col, semanticType: 'currency' }
           : col;
       const dateKind = dateCols.get(col.name);
-      const effOv =
+      let effOv =
         dateKind && !(ov?.format && ov.format !== 'auto')
           ? { ...ov, format: dateKind }
           : ov;
-      const fmt = buildCellFormatter(colWithSemantics, effOv);
+      if (
+        numberOpts?.decimals != null &&
+        ov?.decimalPlaces == null &&
+        !dateKind &&
+        isNumericType(col.type)
+      ) {
+        effOv = { ...effOv, decimalPlaces: numberOpts.decimals };
+      }
+      const fmt = buildCellFormatter(
+        colWithSemantics,
+        effOv,
+        numberOpts?.profiles?.get(col.name),
+      );
       const label = ov?.label ?? col.name;
       // Append the live sort/filter annotation as a second line of the
       // header cell. S2 honors `\n` when colCell.maxLines >= 2 and
@@ -524,6 +560,20 @@ export default function S2DataTable({
   // Small sample used only to sniff string-typed derived date columns.
   const dateSample = useMemo(() => cappedRows.slice(0, 100), [cappedRows]);
 
+  // Numeric columns: drive the Decimals picker and red negatives.
+  const numericFields = useMemo(
+    () => columns.filter((c) => isNumericType(c.type)).map((c) => c.name),
+    [columns],
+  );
+  const [decimalsChoice, setDecimalsChoice] = useState<DecimalsChoice>('auto');
+  const pickedDecimals = decimalsChoice === 'auto' ? null : decimalsChoice;
+  // Smart decimals look at every displayed row (not just the date sample),
+  // so a fractional value deep in the result still gets decimals.
+  const flatProfiles = useMemo(
+    () => profileColumns(cappedRows, numericFields),
+    [cappedRows, numericFields],
+  );
+
   const filteredRows = useMemo(() => {
     const afterGlobal = applyGlobalFilter(cappedRows, globalFilter);
     return applyColumnFilters(afterGlobal, columnFilters);
@@ -588,7 +638,18 @@ export default function S2DataTable({
           values: pivot.values.map((v) => v.field),
           valueInCols: true,
         },
-        meta: buildMeta(columns, config.columnOverrides, dateSample),
+        // Pivot cells show aggregated values (sums/averages), so profile
+        // those rather than the raw rows.
+        meta: buildMeta(
+          columns,
+          config.columnOverrides,
+          dateSample,
+          undefined,
+          {
+            profiles: profileColumns(aggregated, numericFields),
+            decimals: pickedDecimals,
+          },
+        ),
       };
     }
     // We sort `filteredRows` ourselves (sortedFilteredRows memo) BEFORE
@@ -651,6 +712,7 @@ export default function S2DataTable({
         config.columnOverrides,
         dateSample,
         headerAnnotations,
+        { profiles: flatProfiles, decimals: pickedDecimals },
       ),
       // Cosmetic only: our array is already in this order, so S2's
       // TableDataSet re-sort is an idempotent no-op. This just makes S2
@@ -668,6 +730,9 @@ export default function S2DataTable({
     dateSample,
     sortState,
     headerAnnotations,
+    numericFields,
+    flatProfiles,
+    pickedDecimals,
   ]);
 
   // ── Theme-derived palette ──────────────────────────────────────────────
@@ -819,6 +884,24 @@ export default function S2DataTable({
             : { sort: false, tableSort: false, menu: { items: [] } },
       },
       totals: viewMode === 'pivot' && pivot ? buildTotals(pivot) : undefined,
+      // Negative numbers in red (values unchanged), incl. the totals row.
+      conditions: {
+        text: numericFields.map((field) => ({
+          field,
+          mapping: (value: number | string) => {
+            if (value === null || value === undefined || value === '')
+              return undefined;
+            return Number(value) < 0
+              ? {
+                  fill:
+                    effectiveMode === 'dark'
+                      ? NEGATIVE_FILL_DARK
+                      : NEGATIVE_FILL_LIGHT,
+                }
+              : undefined;
+          },
+        })),
+      },
       frozenRowHeader: config.frozenRowHeader !== false,
       style: {
         // When any column has a sort/filter annotation we render the column
@@ -851,6 +934,8 @@ export default function S2DataTable({
     openColumnFilter,
     palette,
     hasHeaderAnnotation,
+    numericFields,
+    effectiveMode,
   ]);
 
   // ── Theming: header tint + full light/dark body/text/gridlines ─────────
@@ -959,6 +1044,23 @@ export default function S2DataTable({
           />
           <Typography.Text style={{ fontSize: 12 }}>Σ Totals</Typography.Text>
         </Space>
+        {numericFields.length > 0 && (
+          <Tooltip title="Decimal places for number columns. Auto picks 0 for whole numbers, 2 otherwise (4 for small ratios). Not saved.">
+            <Space size={4}>
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                Decimals
+              </Typography.Text>
+              <Select
+                size="small"
+                value={decimalsChoice}
+                onChange={(v) => setDecimalsChoice(v as DecimalsChoice)}
+                options={DECIMALS_OPTIONS}
+                style={{ width: 76 }}
+                popupMatchSelectWidth={false}
+              />
+            </Space>
+          </Tooltip>
+        )}
         {enableFilter && (
           <Input.Search
             allowClear
