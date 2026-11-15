@@ -178,20 +178,91 @@ DEMO_QUESTIONS = [
     "What is the planned load on each work center for the next 8 weeks compared with capacity?",
 ]
 
-# Graded question set (easy / medium / complex). build_demo.py --steps threads
-# asks each one like a user would and saves the answered thread in the ModelSet,
-# so they appear in the sidebar ready to open.
-THREAD_QUESTIONS = [
-    ("easy", "How many production orders did we finish each month this year?"),
-    ("easy", "Who are our top 10 customers by sales over the last 12 months?"),
-    ("easy", "Which items are below safety stock right now?"),
-    ("medium", "What is the average production delay in days by product family over the last 6 months?"),
-    ("medium", "What were the top downtime reasons by work center over the last 3 months, in hours?"),
-    ("medium", "Which receipt inspections failed in the last 90 days, by vendor and defect type?"),
-    ("medium", "How much did we spend with each vendor over the last 12 months, and how many purchase orders did we place?"),
-    ("complex", "For each product family, compare standard cost with actual production cost per good unit over the last 6 months, with the variance percentage"),
-    ("complex", "Which open sales order lines due to ship in the next 4 weeks are for items whose available inventory (physical minus reserved) is less than the quantity ordered?"),
-    ("complex", "Rank vendors over the last 6 months by on-time delivery rate, inspection pass rate and purchase spend"),
+# Graded question set (easy / medium / complex). Each has a reference query
+# (plain Postgres on the demo schema) that build_demo.py --steps threads uses
+# to check the AI's answer: "keys" = reference columns that identify a row
+# (alternatives in one tuple), "ordered" = the order is part of the answer
+# (rankings). Spares replace a question that the AI does not answer correctly.
+GRADED_QUESTIONS = [
+    dict(level="easy", q="How many production orders are open right now in each status?",
+         ref="""SELECT prod_status, COUNT(*) AS orders FROM ax_mfg.prod_table
+WHERE prod_status IN ('Scheduled', 'Released', 'Started') GROUP BY prod_status""",
+         keys=[("prod_status",)]),
+    dict(level="easy", q="What was the total revenue from shipped sales in each month this year?",
+         ref="""SELECT DATE_TRUNC('month', shipped_date)::date AS month, SUM(line_amount) AS revenue
+FROM ax_mfg.sales_line WHERE shipped_date >= DATE_TRUNC('year', CURRENT_DATE) GROUP BY 1""",
+         keys=[("month",)]),
+    dict(level="easy", q="How many work centers are in each work center group, and what is their total weekly capacity in hours?",
+         ref="""SELECT wrk_ctr_group, COUNT(*) AS work_centers, SUM(capacity_hours_per_week) AS weekly_hours
+FROM ax_mfg.wrk_ctr_table GROUP BY wrk_ctr_group""",
+         keys=[("wrk_ctr_group",)]),
+    dict(level="medium", q="What is the scrap rate by work center over the last 8 weeks?",
+         ref="""SELECT wrk_ctr_id, 100.0 * SUM(qty_error) / NULLIF(SUM(qty_good + qty_error), 0) AS scrap_pct
+FROM ax_mfg.prod_journal_route WHERE trans_date >= CURRENT_DATE - 56 GROUP BY wrk_ctr_id""",
+         keys=[("wrk_ctr_id",)]),
+    dict(level="medium", q="What is the receipt inspection failure rate by vendor over the last 90 days?",
+         ref="""SELECT v.vend_account, v.name,
+       100.0 * SUM(CASE WHEN q.result = 'Fail' THEN 1 ELSE 0 END) / COUNT(*) AS fail_pct
+FROM ax_mfg.invent_quality_order_table q JOIN ax_mfg.vend_table v ON v.vend_account = q.vend_account
+WHERE q.test_group = 'Receipt inspection' AND q.test_date >= CURRENT_DATE - 90
+GROUP BY v.vend_account, v.name""",
+         keys=[("vend_account", "name")]),
+    dict(level="medium", q="What is the customer on-time delivery rate by customer group for sales lines shipped in the last 90 days?",
+         ref="""SELECT c.cust_group,
+       100.0 * SUM(CASE WHEN l.shipped_date <= l.confirmed_ship_date THEN 1 ELSE 0 END) / COUNT(*) AS on_time_pct
+FROM ax_mfg.sales_line l JOIN ax_mfg.sales_table h ON h.sales_id = l.sales_id
+JOIN ax_mfg.cust_table c ON c.cust_account = h.cust_account
+WHERE l.shipped_date >= CURRENT_DATE - 90 GROUP BY c.cust_group""",
+         keys=[("cust_group",)]),
+    dict(level="medium", q="Which 10 items had the biggest cost overrun (actual cost minus estimated cost) on production orders finished in the last 90 days?",
+         ref="""SELECT p.item_id, i.item_name, SUM(p.real_cost - p.est_cost) AS overrun
+FROM ax_mfg.prod_table p JOIN ax_mfg.invent_table i ON i.item_id = p.item_id
+WHERE p.finished_date >= CURRENT_DATE - 90
+GROUP BY p.item_id, i.item_name ORDER BY overrun DESC LIMIT 10""",
+         keys=[("item_id", "item_name")], ordered=True),
+    dict(level="complex", q="Compare each work center's scrap rate in the last 8 weeks with the 8 weeks before that, and show the change in percentage points",
+         ref="""SELECT wrk_ctr_id,
+       100.0 * SUM(qty_error) FILTER (WHERE trans_date >= CURRENT_DATE - 56)
+             / NULLIF(SUM(qty_good + qty_error) FILTER (WHERE trans_date >= CURRENT_DATE - 56), 0) AS last_8w,
+       100.0 * SUM(qty_error) FILTER (WHERE trans_date < CURRENT_DATE - 56)
+             / NULLIF(SUM(qty_good + qty_error) FILTER (WHERE trans_date < CURRENT_DATE - 56), 0) AS prior_8w
+FROM ax_mfg.prod_journal_route WHERE trans_date >= CURRENT_DATE - 112 GROUP BY wrk_ctr_id""",
+         keys=[("wrk_ctr_id",)]),
+    dict(level="complex", q="For each vendor, what were the on-time delivery rate of purchase lines received in the last 180 days and the receipt inspection failure rate over the same 180 days?",
+         ref="""WITH d AS (SELECT h.vend_account,
+         100.0 * AVG(CASE WHEN l.received_date <= l.confirmed_delivery_date THEN 1 ELSE 0 END) AS on_time_pct
+  FROM ax_mfg.purch_line l JOIN ax_mfg.purch_table h ON h.purch_id = l.purch_id
+  WHERE l.received_date >= CURRENT_DATE - 180 GROUP BY h.vend_account),
+q AS (SELECT vend_account, 100.0 * AVG(CASE WHEN result = 'Fail' THEN 1 ELSE 0 END) AS fail_pct
+  FROM ax_mfg.invent_quality_order_table
+  WHERE test_group = 'Receipt inspection' AND test_date >= CURRENT_DATE - 180 GROUP BY vend_account)
+SELECT v.vend_account, v.name, d.on_time_pct, q.fail_pct
+FROM ax_mfg.vend_table v JOIN d ON d.vend_account = v.vend_account
+LEFT JOIN q ON q.vend_account = v.vend_account""",
+         keys=[("vend_account", "name")]),
+    dict(level="complex", q="Which items have more open sales order quantity due to ship in the next 4 weeks than available stock (physical inventory minus reserved), and what is the shortfall for each?",
+         ref="""SELECT l.item_id, SUM(l.qty_ordered) - MAX(s.physical_inventory - s.reserved_physical) AS shortfall
+FROM ax_mfg.sales_line l JOIN ax_mfg.invent_sum s ON s.item_id = l.item_id
+WHERE l.line_status = 'Open order' AND l.confirmed_ship_date >= CURRENT_DATE AND l.confirmed_ship_date < CURRENT_DATE + 28
+GROUP BY l.item_id HAVING SUM(l.qty_ordered) > MAX(s.physical_inventory - s.reserved_physical)""",
+         keys=[("item_id",)]),
+    # spares
+    dict(level="easy", spare=True, q="Which 10 items have the highest standard cost?",
+         ref="""SELECT item_id, item_name, std_cost FROM ax_mfg.invent_table ORDER BY std_cost DESC, item_id LIMIT 10""",
+         keys=[("item_id", "item_name")]),
+    dict(level="medium", spare=True, q="What were the total downtime hours by reason over the last 13 weeks?",
+         ref="""SELECT reason, SUM(hours) AS hours FROM ax_mfg.wrk_ctr_downtime
+WHERE start_date >= CURRENT_DATE - 91 GROUP BY reason""",
+         keys=[("reason",)]),
+    dict(level="complex", spare=True, q="For each product family, what was the gross margin percentage on sales shipped in the last 12 months compared with the 12 months before that?",
+         ref="""SELECT i.product_family,
+       100 * SUM(l.line_amount - l.qty_ordered * i.std_cost) FILTER (WHERE l.shipped_date >= CURRENT_DATE - INTERVAL '12 months')
+           / NULLIF(SUM(l.line_amount) FILTER (WHERE l.shipped_date >= CURRENT_DATE - INTERVAL '12 months'), 0) AS margin_last_12m,
+       100 * SUM(l.line_amount - l.qty_ordered * i.std_cost) FILTER (WHERE l.shipped_date < CURRENT_DATE - INTERVAL '12 months')
+           / NULLIF(SUM(l.line_amount) FILTER (WHERE l.shipped_date < CURRENT_DATE - INTERVAL '12 months'), 0) AS margin_prior_12m
+FROM ax_mfg.sales_line l JOIN ax_mfg.invent_table i ON i.item_id = l.item_id
+WHERE l.shipped_date >= CURRENT_DATE - INTERVAL '24 months' GROUP BY i.product_family""",
+         keys=[("product_family",)]),
 ]
 
 # Forecast threads: (question, frequency, periods). Each answer is one date column

@@ -200,20 +200,105 @@ DEMO_QUESTIONS = [
     "How much more do loyalty members spend per transaction than other customers?",
 ]
 
-# Graded question set (easy / medium / complex). build_demo.py --steps threads
-# asks each one like a user would and saves the answered thread in the ModelSet,
-# so they appear in the sidebar ready to open.
-THREAD_QUESTIONS = [
-    ("easy", "What were net sales by month for the last 12 months?"),
-    ("easy", "How many stores do we have in each state and region?"),
-    ("easy", "What are the top 10 colors by units sold in the last 3 months?"),
-    ("medium", "What is the average transaction value and units per transaction by store over the last 4 weeks?"),
-    ("medium", "What share of sales came from the webstore versus physical stores each month this year?"),
-    ("medium", "What are the most common return reasons by category over the last 6 months?"),
-    ("medium", "Show units delivered and average cost per unit for each vendor over the last 6 months"),
-    ("complex", "Which stores' net sales changed most in the last 13 weeks versus the same 13 weeks last year, and how did their transaction counts and average basket change?"),
-    ("complex", "What are the weeks of supply by category, using stock on hand divided by average weekly units sold over the last 4 weeks?"),
-    ("complex", "How much revenue did markdowns and promotions each cost us by category over the last 6 months?"),
+# Graded question set (easy / medium / complex). Each has a reference query
+# (plain Postgres on the demo schema) that build_demo.py --steps threads uses
+# to check the AI's answer: "keys" = reference columns that identify a row
+# (alternatives in one tuple), "ordered" = the order is part of the answer
+# (rankings). Spares replace a question that the AI does not answer correctly.
+GRADED_QUESTIONS = [
+    dict(level="easy", q="What were net sales and the number of transactions by channel last month?",
+         ref="""SELECT o.u_channel, SUM(l.linetotal) AS net_sales, COUNT(DISTINCT o.docentry) AS transactions
+FROM sapb1_retail.oinv o JOIN sapb1_retail.inv1 l ON l.docentry = o.docentry
+WHERE o.docdate >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '1 month' AND o.docdate < DATE_TRUNC('month', CURRENT_DATE)
+GROUP BY o.u_channel""",
+         keys=[("u_channel",)]),
+    dict(level="easy", q="How many items (SKUs) do we have in each category?",
+         ref="""SELECT b.itmsgrpnam, COUNT(*) AS skus FROM sapb1_retail.oitm i
+JOIN sapb1_retail.oitb b ON b.itmsgrpcod = i.itmsgrpcod GROUP BY b.itmsgrpnam""",
+         keys=[("itmsgrpnam",)]),
+    dict(level="easy", q="How many units do we have on hand in each store right now?",
+         ref="""SELECT w.whscode, w.whsname, SUM(s.onhand) AS units_on_hand
+FROM sapb1_retail.oitw s JOIN sapb1_retail.owhs w ON w.whscode = s.whscode
+WHERE w.u_store_type = 'Store' GROUP BY w.whscode, w.whsname""",
+         keys=[("whscode", "whsname")]),
+    dict(level="medium", q="Who were our top 10 loyalty members by spend this year, and what is each member's loyalty tier?",
+         ref="""SELECT o.cardcode, c.cardname, SUM(o.doctotal) AS spend
+FROM sapb1_retail.oinv o JOIN sapb1_retail.ocrd c ON c.cardcode = o.cardcode
+WHERE o.cardcode LIKE 'M%' AND o.docdate >= DATE_TRUNC('year', CURRENT_DATE)
+GROUP BY o.cardcode, c.cardname ORDER BY spend DESC LIMIT 10""",
+         keys=[("cardcode", "cardname")], ordered=True),
+    dict(level="medium", q="What is the gross margin percentage by category over the last 13 weeks?",
+         ref="""SELECT b.itmsgrpnam,
+       100 * SUM(l.linetotal - l.quantity * l.grossbuypr) / NULLIF(SUM(l.linetotal), 0) AS margin_pct
+FROM sapb1_retail.inv1 l JOIN sapb1_retail.oinv o ON o.docentry = l.docentry
+JOIN sapb1_retail.oitm i ON i.itemcode = l.itemcode JOIN sapb1_retail.oitb b ON b.itmsgrpcod = i.itmsgrpcod
+WHERE o.docdate >= CURRENT_DATE - 91 GROUP BY b.itmsgrpnam""",
+         keys=[("itmsgrpnam",)]),
+    dict(level="medium", q="Which 10 stores had the highest average basket value over the last 4 weeks?",
+         ref="""SELECT o.u_whscode, w.whsname, SUM(o.doctotal) / COUNT(*) AS avg_basket
+FROM sapb1_retail.oinv o JOIN sapb1_retail.owhs w ON w.whscode = o.u_whscode
+WHERE o.u_channel = 'Store' AND o.docdate >= CURRENT_DATE - 28
+GROUP BY o.u_whscode, w.whsname ORDER BY avg_basket DESC LIMIT 10""",
+         keys=[("u_whscode", "whsname")], ordered=True),
+    dict(level="medium", q="For sales made in the last 90 days, what percentage of the units sold has been returned, by category?",
+         ref="""WITH s AS (SELECT l.docentry, l.linenum, l.quantity, i.itmsgrpcod
+  FROM sapb1_retail.inv1 l JOIN sapb1_retail.oinv o ON o.docentry = l.docentry
+  JOIN sapb1_retail.oitm i ON i.itemcode = l.itemcode WHERE o.docdate >= CURRENT_DATE - 90),
+r AS (SELECT baseentry, baseline, SUM(quantity) AS qty FROM sapb1_retail.rin1 GROUP BY baseentry, baseline)
+SELECT b.itmsgrpnam, 100.0 * SUM(COALESCE(r.qty, 0)) / SUM(s.quantity) AS return_pct
+FROM s LEFT JOIN r ON r.baseentry = s.docentry AND r.baseline = s.linenum
+JOIN sapb1_retail.oitb b ON b.itmsgrpcod = s.itmsgrpcod GROUP BY b.itmsgrpnam""",
+         keys=[("itmsgrpnam",)]),
+    # A week-by-week version made the AI generate week lists with sequence(),
+    # which the engine rejects; two 13-week totals answer the same story.
+    dict(level="complex", q="Compare the Austin store's (ATX01) net sales, transactions and average basket over the last 13 weeks with the same 13 weeks last year (364 days earlier)",
+         ref="""SELECT
+  SUM(l.linetotal) FILTER (WHERE o.docdate >= CURRENT_DATE - 91) AS sales_this_year,
+  SUM(l.linetotal) FILTER (WHERE o.docdate < CURRENT_DATE - 364) AS sales_last_year,
+  COUNT(DISTINCT o.docentry) FILTER (WHERE o.docdate >= CURRENT_DATE - 91) AS trans_this_year,
+  COUNT(DISTINCT o.docentry) FILTER (WHERE o.docdate < CURRENT_DATE - 364) AS trans_last_year
+FROM sapb1_retail.oinv o JOIN sapb1_retail.inv1 l ON l.docentry = o.docentry
+WHERE o.u_whscode = 'ATX01'
+  AND ((o.docdate >= CURRENT_DATE - 91 AND o.docdate < CURRENT_DATE)
+    OR (o.docdate >= CURRENT_DATE - 91 - 364 AND o.docdate < CURRENT_DATE - 364))""",
+         keys=[]),
+    dict(level="complex", q="Which 10 styles sold online in the last 180 days have the highest return rate, counting only styles with at least 100 units sold online in that period?",
+         ref="""WITH s AS (SELECT l.docentry, l.linenum, l.quantity, i.u_style
+  FROM sapb1_retail.inv1 l JOIN sapb1_retail.oinv o ON o.docentry = l.docentry
+  JOIN sapb1_retail.oitm i ON i.itemcode = l.itemcode
+  WHERE o.u_channel = 'Online' AND o.docdate >= CURRENT_DATE - 180),
+r AS (SELECT baseentry, baseline, SUM(quantity) AS qty FROM sapb1_retail.rin1 GROUP BY baseentry, baseline)
+SELECT s.u_style, 100.0 * SUM(COALESCE(r.qty, 0)) / SUM(s.quantity) AS return_pct
+FROM s LEFT JOIN r ON r.baseentry = s.docentry AND r.baseline = s.linenum
+GROUP BY s.u_style HAVING SUM(s.quantity) >= 100 ORDER BY return_pct DESC LIMIT 10""",
+         keys=[("u_style",)], ordered=True),
+    dict(level="complex", q="For the SS26 collection, what is the actual sell-through percentage by category compared with the planned sell-through?",
+         ref="""WITH items AS (SELECT itemcode, itmsgrpcod FROM sapb1_retail.oitm WHERE u_season = 'SS26'),
+sold AS (SELECT i.itmsgrpcod, SUM(l.quantity) AS q FROM sapb1_retail.inv1 l JOIN items i USING (itemcode) GROUP BY 1),
+ret AS (SELECT i.itmsgrpcod, SUM(r.quantity) AS q FROM sapb1_retail.rin1 r JOIN items i USING (itemcode) GROUP BY 1),
+rec AS (SELECT i.itmsgrpcod, SUM(p.quantity) AS q FROM sapb1_retail.pdn1 p JOIN items i USING (itemcode) GROUP BY 1)
+SELECT b.itmsgrpnam, 100.0 * (sold.q - COALESCE(ret.q, 0)) / rec.q AS sell_through_pct, pl.planned_sell_thru_pct
+FROM rec JOIN sold USING (itmsgrpcod) LEFT JOIN ret USING (itmsgrpcod)
+JOIN sapb1_retail.oitb b USING (itmsgrpcod)
+LEFT JOIN sapb1_retail.kd_otb_plan pl ON pl.itmsgrpcod = rec.itmsgrpcod AND pl.u_season = 'SS26'""",
+         keys=[("itmsgrpnam",)]),
+    # spares
+    dict(level="easy", spare=True, q="What were total net sales by region this year?",
+         ref="""SELECT w.u_region, SUM(o.doctotal) AS net_sales FROM sapb1_retail.oinv o
+JOIN sapb1_retail.owhs w ON w.whscode = o.u_whscode
+WHERE o.docdate >= DATE_TRUNC('year', CURRENT_DATE) GROUP BY w.u_region""",
+         keys=[("u_region",)]),
+    dict(level="medium", spare=True, q="How much did markdowns cost us by category over the last 13 weeks?",
+         ref="""SELECT b.itmsgrpnam, SUM((i.u_retail_price - l.pricebefdi) * l.quantity) AS markdown_cost
+FROM sapb1_retail.inv1 l JOIN sapb1_retail.oinv o ON o.docentry = l.docentry
+JOIN sapb1_retail.oitm i ON i.itemcode = l.itemcode JOIN sapb1_retail.oitb b ON b.itmsgrpcod = i.itmsgrpcod
+WHERE o.docdate >= CURRENT_DATE - 91 GROUP BY b.itmsgrpnam""",
+         keys=[("itmsgrpnam",)]),
+    dict(level="complex", spare=True, q="What share of net sales came from loyalty members in each month this year?",
+         ref="""SELECT DATE_TRUNC('month', docdate)::date AS month,
+       100 * SUM(doctotal) FILTER (WHERE cardcode LIKE 'M%') / SUM(doctotal) AS loyalty_share_pct
+FROM sapb1_retail.oinv WHERE docdate >= DATE_TRUNC('year', CURRENT_DATE) GROUP BY 1""",
+         keys=[("month",)]),
 ]
 
 # Forecast threads: (question, frequency, periods). Each answer is one date column

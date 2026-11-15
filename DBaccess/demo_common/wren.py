@@ -302,7 +302,8 @@ class WrenClient:
                 preview = self.preview(resp["sql"], limit=500)
                 cols = [c["name"] for c in preview["columns"]]
                 data = preview["data"]
-                out.update(columns=cols, rows=data[:5], row_count=len(data),
+                # rows: a short sample for reports; all_rows: everything (verification)
+                out.update(columns=cols, rows=data[:5], all_rows=data, row_count=len(data),
                            empty_columns=[c for i, c in enumerate(cols)
                                           if data and all(r[i] is None for r in data)])
                 out["status"] = "OK" if data and not out["empty_columns"] and (out["answer"] or "").strip() \

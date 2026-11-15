@@ -7,15 +7,18 @@ database (kdapt_demo, service demo-db). Steps, in order:
   setup      create/refresh the ModelSet: data source, tables, relationships, deploy
   knowledge  seed business instructions + verified SQL pairs (each test-run first)
   check      ask the vertical's demo questions through the real AI pipeline
-  threads    ask the graded question set (easy/medium/complex) like a user and
-             save each answered thread in the ModelSet (replaces earlier copies),
-             then the forecast questions, running the Forecast tab on each
+  threads    ask the graded question set (easy/medium/complex) like a user, check
+             each answer against the question's reference query, keep the threads
+             that are correct (a wrong one is deleted and a spare question of the
+             same level takes its place), then the forecast questions, running the
+             Forecast tab on each. --fresh first deletes every thread in the ModelSet.
 
 Examples:
   python build_demo.py --as-of 2026-11-20 --reset                 # everything
   python build_demo.py --verticals wholesale --steps setup,knowledge
   python build_demo.py --verticals retail,hotel --steps check
   python build_demo.py --steps threads                          # refresh saved threads
+  python build_demo.py --steps threads --fresh                  # empty the ModelSets first
   python build_demo.py --verticals mfg --steps setup --recreate-modelset
 
 Needs the Docker stack running (wren-ui on localhost:3000, demo-db on
@@ -38,6 +41,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from demo_common.env import setting  # noqa: E402
+from demo_common.verify import compare, run_reference  # noqa: E402
 from demo_common.wren import WrenClient, WrenError  # noqa: E402
 
 DATA_SOURCE_NAME = "KDAPT Demo (local)"
@@ -163,26 +167,61 @@ def pick_forecast_columns(columns: list[str], rows: list[list]) -> tuple[str | N
     return date_col, num_col
 
 
-def step_threads(key: str, v: Vertical, w: WrenClient) -> dict:
+def _ask_verified(w: WrenClient, spec: dict) -> dict:
+    """Ask one graded question and check the answer against its reference query."""
+    r = w.create_answered_thread(spec["q"])
+    r.update(level=spec["level"], spare=bool(spec.get("spare")))
+    if r["status"] != "OK":
+        r["verified"], r["verify_reason"] = False, f"not answered: {r['status']} {r.get('error') or ''}"
+        return r
+    try:
+        ref_cols, ref_rows = run_reference(spec["ref"])
+        ok, why = compare(ref_cols, ref_rows, r["columns"], r.get("all_rows") or r["rows"],
+                          keys=spec.get("keys"), ordered=spec.get("ordered", False))
+    except Exception as exc:  # a broken reference query is our bug, not the AI's
+        ok, why = False, f"reference query failed: {exc}"
+    r["verified"], r["verify_reason"] = ok, why
+    r["reference_rows"] = len(ref_rows) if ok or "reference" not in why else None
+    return r
+
+
+def step_threads(key: str, v: Vertical, w: WrenClient, fresh: bool = False) -> dict:
     k = load_knowledge(key, v)
-    wanted = {q for _, q in k.THREAD_QUESTIONS} | {q for q, _, _ in getattr(k, "FORECAST_QUESTIONS", [])}
-    old = [t for t in w.list_threads() if t["summary"] in wanted]
+    graded = k.GRADED_QUESTIONS
+    forecasts = getattr(k, "FORECAST_QUESTIONS", [])
+    wanted = {g["q"] for g in graded} | {q for q, _, _ in forecasts}
+    old = [t for t in w.list_threads() if fresh or t["summary"] in wanted]
     for t in old:
         w.delete_thread(t["id"])
     if old:
-        print(f"  removed {len(old)} earlier copies of these threads")
+        print(f"  removed {len(old)} {'threads (fresh start)' if fresh else 'earlier copies of these threads'}")
+
     results = []
-    for level, q in k.THREAD_QUESTIONS:
-        r = w.create_answered_thread(q)
-        r["level"] = level
+    spares = [g for g in graded if g.get("spare")]
+
+    def run(spec: dict) -> dict:
+        r = _ask_verified(w, spec)
         results.append(r)
-        detail = (f"thread {r['thread_id']}, {r['row_count']} rows" if r["status"] == "OK"
-                  else f"{r.get('error') or ''} empty={r['empty_columns']}")
-        print(f"  {'ok ' if r['status'] == 'OK' else 'XX '} [{r['seconds']:>3}s] {level:<7} {q}  ->  "
-              f"{r['status']} {str(detail)[:140]}", flush=True)
-    for q, freq, periods in getattr(k, "FORECAST_QUESTIONS", []):
+        mark = "ok " if r["verified"] else "XX "
+        print(f"  {mark}[{r['seconds']:>3}s] {spec['level']:<7}{' (spare)' if spec.get('spare') else ''} "
+              f"{spec['q']}\n        -> {r['verify_reason'][:220]}", flush=True)
+        if not r["verified"] and r.get("thread_id"):
+            w.delete_thread(r["thread_id"])  # keep only correct answers in the ModelSet
+        return r
+
+    for spec in [g for g in graded if not g.get("spare")]:
+        if run(spec)["verified"]:
+            continue
+        # replace with a spare of the same level, else any remaining spare
+        while spares:
+            pick = next((g for g in spares if g["level"] == spec["level"]), spares[0])
+            spares.remove(pick)
+            if run(pick)["verified"]:
+                break
+
+    for q, freq, periods in forecasts:
         r = w.create_answered_thread(q)
-        r.update(level="forecast", frequency=freq, periods=periods)
+        r.update(level="forecast", frequency=freq, periods=periods, verified=None)
         if r["status"] == "OK":
             date_col, target_col = pick_forecast_columns(r["columns"], r["rows"])
             if date_col and target_col:
@@ -198,12 +237,19 @@ def step_threads(key: str, v: Vertical, w: WrenClient) -> dict:
         print(f"  {'ok ' if r['status'] == 'OK' else 'XX '} [{r['seconds'] + fc.get('seconds', 0):>3}s] forecast {q}  ->  "
               f"{r['status']} {r['row_count']} rows, {freq} x{periods} on {fc.get('target_column')} "
               f"{(fc.get('error') or r.get('error') or '')}", flush=True)
-    ok = sum(r["status"] == "OK" for r in results)
+
+    kept = [r for r in results if r.get("verified")]
+    fc_ok = sum(r["level"] == "forecast" and r["status"] == "OK" for r in results)
     out = HERE / "output" / f"demo_threads_{key}.json"
     out.parent.mkdir(exist_ok=True)
+    for r in results:
+        r.pop("all_rows", None)  # keep the report small; the sample in "rows" stays
     out.write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
-    print(f"  {ok}/{len(results)} threads answered with data (details: {out.name})")
-    return {"ok": ok, "total": len(results)}
+    levels = {lv: sum(r["level"] == lv for r in kept) for lv in ("easy", "medium", "complex")}
+    print(f"  {len(kept)} verified threads kept ({levels['easy']} easy, {levels['medium']} medium, "
+          f"{levels['complex']} complex), {sum(r.get('verified') is False for r in results)} rejected, "
+          f"{fc_ok}/{len(forecasts)} forecasts (details: {out.name})")
+    return {"ok": len(kept), "total": sum(not g.get("spare") for g in graded), "forecasts": fc_ok}
 
 
 def main() -> int:
@@ -215,6 +261,8 @@ def main() -> int:
     p.add_argument("--reset", action="store_true", help="drop and regenerate existing demo schemas")
     p.add_argument("--recreate-modelset", action="store_true",
                    help="delete and recreate existing ModelSets (needed after table changes)")
+    p.add_argument("--fresh", action="store_true",
+                   help="threads step: delete every thread in the ModelSet before asking")
     args = p.parse_args()
 
     keys = list(VERTICALS) if args.verticals == "all" else args.verticals.split(",")
@@ -246,7 +294,7 @@ def main() -> int:
                 if "check" in steps:
                     summary[key] = step_check(key, v, w)
                 if "threads" in steps:
-                    thread_summary[key] = step_threads(key, v, w)
+                    thread_summary[key] = step_threads(key, v, w, fresh=args.fresh)
             except WrenError as exc:
                 print(f"  ERROR: {exc}")
     if summary:

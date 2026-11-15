@@ -191,20 +191,107 @@ DEMO_QUESTIONS = [
     "What is the labor cost per cover by outlet by month?",
 ]
 
-# Graded question set (easy / medium / complex). build_demo.py --steps threads
-# asks each one like a user would and saves the answered thread in the ModelSet,
-# so they appear in the sidebar ready to open.
-THREAD_QUESTIONS = [
-    ("easy", "How many rooms does each property have, by room type?"),
-    ("easy", "What was total room revenue by property by month this year?"),
-    ("easy", "What are the top 10 menu items by revenue in the last 3 months, and which outlet sells each one?"),
-    ("medium", "What is the average length of stay and booking lead time by market segment?"),
-    ("medium", "What were the average covers per check and average check total by meal period for each outlet last month?"),
-    ("medium", "What percentage of reservations were cancelled or no-shows, by property, over the last 6 months?"),
-    ("medium", "Which vendors did we spend the most with in SAP B1 over the last 6 months, by property?"),
-    ("complex", "What is the year-over-year change in room revenue by property and market segment for the last 90 days?"),
-    ("complex", "How much do in-house hotel guests spend in our restaurants per occupied room night, by property, over the last 3 months?"),
-    ("complex", "What is the theoretical food cost of each Pike & Pine Steakhouse menu item, from its recipe and ingredient average prices, compared with its menu price?"),
+# Graded question set (easy / medium / complex). Each has a reference query
+# (plain Postgres on the demo schema) that build_demo.py --steps threads uses
+# to check the AI's answer: "keys" = reference columns that identify a row
+# (alternatives in one tuple), "ordered" = the order is part of the answer
+# (rankings). Spares replace a question that the AI does not answer correctly.
+GRADED_QUESTIONS = [
+    dict(level="easy", q="What was the occupancy percentage for each property last month?",
+         ref="""SELECT p.property_code, p.property_name, 100.0 * SUM(i.rooms_sold) / SUM(i.rooms_available) AS occupancy_pct
+FROM opera.room_inventory_daily i JOIN opera.property p ON p.property_code = i.property_code
+WHERE i.business_date >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '1 month' AND i.business_date < DATE_TRUNC('month', CURRENT_DATE)
+GROUP BY p.property_code, p.property_name""",
+         keys=[("property_code", "property_name")]),
+    dict(level="easy", q="How many reservations were booked through each booking channel this year?",
+         ref="""SELECT r.channel_code, c.channel_name, COUNT(*) AS reservations
+FROM opera.reservation r JOIN opera.booking_channel c ON c.channel_code = r.channel_code
+WHERE r.booking_date >= DATE_TRUNC('year', CURRENT_DATE) GROUP BY r.channel_code, c.channel_name""",
+         keys=[("channel_code", "channel_name")]),
+    dict(level="easy", q="What was the total food and beverage revenue by outlet last month?",
+         ref="""SELECT g.rvc_number, rc.rvc_name, SUM(d.line_total) AS revenue
+FROM simphony.check_detail d JOIN simphony.guest_check g ON g.check_id = d.check_id
+JOIN simphony.revenue_center rc ON rc.rvc_number = g.rvc_number
+WHERE g.business_date >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '1 month' AND g.business_date < DATE_TRUNC('month', CURRENT_DATE)
+GROUP BY g.rvc_number, rc.rvc_name""",
+         keys=[("rvc_number", "rvc_name")]),
+    dict(level="medium", q="What were the ADR and RevPAR for each property last month?",
+         ref="""WITH rev AS (SELECT property_code, SUM(room_revenue) AS rev, COUNT(*) AS nights FROM opera.reservation_daily
+  WHERE stay_date >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '1 month' AND stay_date < DATE_TRUNC('month', CURRENT_DATE)
+  GROUP BY property_code),
+inv AS (SELECT property_code, SUM(rooms_available) AS avail FROM opera.room_inventory_daily
+  WHERE business_date >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '1 month' AND business_date < DATE_TRUNC('month', CURRENT_DATE)
+  GROUP BY property_code)
+SELECT p.property_code, p.property_name, rev.rev / rev.nights AS adr, rev.rev / inv.avail AS revpar
+FROM opera.property p JOIN rev USING (property_code) JOIN inv USING (property_code)""",
+         keys=[("property_code", "property_name")]),
+    dict(level="medium", q="What is the cancellation rate by booking channel for reservations arriving in the last 90 days?",
+         ref="""SELECT r.channel_code, c.channel_name,
+       100.0 * SUM(CASE WHEN r.reservation_status = 'Cancelled' THEN 1 ELSE 0 END) / COUNT(*) AS cancel_pct
+FROM opera.reservation r JOIN opera.booking_channel c ON c.channel_code = r.channel_code
+WHERE r.arrival_date >= CURRENT_DATE - 90 AND r.arrival_date < CURRENT_DATE
+GROUP BY r.channel_code, c.channel_name""",
+         keys=[("channel_code", "channel_name")]),
+    dict(level="medium", q="Which 10 corporate accounts generated the most room revenue from nights stayed so far this year?",
+         ref="""SELECT cp.company_name, SUM(d.room_revenue) AS room_revenue
+FROM opera.reservation_daily d JOIN opera.reservation r ON r.reservation_id = d.reservation_id
+JOIN opera.company_profile cp ON cp.company_id = r.company_id
+WHERE d.stay_date >= DATE_TRUNC('year', CURRENT_DATE) AND d.stay_date < CURRENT_DATE
+GROUP BY cp.company_name ORDER BY room_revenue DESC LIMIT 10""",
+         keys=[("company_name",)], ordered=True),
+    dict(level="medium", q="What was the food cost percentage for each outlet in each of the last 3 complete months?",
+         ref="""SELECT rvc_number, outlet, month::date AS month, food_cost_pct FROM sapb1_hotel.v_outlet_food_cost_monthly
+WHERE month >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months' AND month < DATE_TRUNC('month', CURRENT_DATE)""",
+         keys=[("rvc_number", "outlet"), ("month",)]),
+    # Asked as a plain comparison the AI answered week by week; asking for one
+    # figure per period gives the two numbers the story needs.
+    dict(level="complex", q="What was Seattle's overall midweek (Monday to Wednesday night) occupancy percentage over the last 13 weeks, and what was it over the same 13 weeks last year? Give one figure for each period",
+         ref="""SELECT
+  100.0 * SUM(rooms_sold) FILTER (WHERE business_date >= CURRENT_DATE - 91)
+        / SUM(rooms_available) FILTER (WHERE business_date >= CURRENT_DATE - 91) AS this_year_pct,
+  100.0 * SUM(rooms_sold) FILTER (WHERE business_date < CURRENT_DATE - 364 + 0)
+        / SUM(rooms_available) FILTER (WHERE business_date < CURRENT_DATE - 364 + 0) AS last_year_pct
+FROM opera.room_inventory_daily
+WHERE property_code = 'SEA' AND EXTRACT(ISODOW FROM business_date) IN (1, 2, 3)
+  AND ((business_date >= CURRENT_DATE - 91 AND business_date < CURRENT_DATE)
+    OR (business_date >= CURRENT_DATE - 91 - 364 AND business_date < CURRENT_DATE - 364))""",
+         keys=[]),
+    dict(level="complex", q="What is the labor cost per cover by outlet over the last 4 weeks?",
+         ref="""WITH lab AS (SELECT rvc_number, SUM(labor_cost) AS labor FROM simphony.time_card
+  WHERE business_date >= CURRENT_DATE - 28 GROUP BY rvc_number),
+cov AS (SELECT rvc_number, SUM(covers) AS covers FROM simphony.guest_check
+  WHERE business_date >= CURRENT_DATE - 28 GROUP BY rvc_number)
+SELECT rc.rvc_number, rc.rvc_name, lab.labor / NULLIF(cov.covers, 0) AS labor_per_cover
+FROM simphony.revenue_center rc JOIN lab USING (rvc_number) JOIN cov USING (rvc_number)""",
+         keys=[("rvc_number", "rvc_name")]),
+    dict(level="complex", q="At Pike & Pine Steakhouse, which 10 menu items with a recipe have the lowest contribution margin (menu price minus recipe cost)?",
+         ref="""SELECT m.item_name, m.menu_price - SUM(k.quantity * i.avgprice) AS contribution_margin
+FROM simphony.menu_item m JOIN sapb1_hotel.kd_recipe k ON k.menu_item_id = m.menu_item_id
+JOIN sapb1_hotel.oitm i ON i.itemcode = k.itemcode
+WHERE m.rvc_number = 101 GROUP BY m.menu_item_id, m.item_name, m.menu_price
+ORDER BY contribution_margin LIMIT 10""",
+         keys=[("item_name",)], ordered=True),
+    # spares
+    dict(level="easy", spare=True, q="How many rooms does each property have?",
+         ref="""SELECT property_code, property_name, total_rooms FROM opera.property""",
+         keys=[("property_code", "property_name")]),
+    dict(level="medium", spare=True, q="What is the average check per cover by outlet over the last 4 weeks?",
+         ref="""WITH rev AS (SELECT g.rvc_number, SUM(d.line_total) AS rev FROM simphony.check_detail d
+  JOIN simphony.guest_check g ON g.check_id = d.check_id WHERE g.business_date >= CURRENT_DATE - 28 GROUP BY 1),
+cov AS (SELECT rvc_number, SUM(covers) AS covers FROM simphony.guest_check WHERE business_date >= CURRENT_DATE - 28 GROUP BY 1)
+SELECT rc.rvc_number, rc.rvc_name, rev.rev / NULLIF(cov.covers, 0) AS avg_check_per_cover
+FROM simphony.revenue_center rc JOIN rev USING (rvc_number) JOIN cov USING (rvc_number)""",
+         keys=[("rvc_number", "rvc_name")]),
+    dict(level="complex", spare=True, q="How did each property's actual RevPAR compare with its budgeted RevPAR last month?",
+         ref="""WITH rev AS (SELECT property_code, SUM(room_revenue) AS rev FROM opera.reservation_daily
+  WHERE stay_date >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '1 month' AND stay_date < DATE_TRUNC('month', CURRENT_DATE) GROUP BY 1),
+inv AS (SELECT property_code, SUM(rooms_available) AS avail FROM opera.room_inventory_daily
+  WHERE business_date >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '1 month' AND business_date < DATE_TRUNC('month', CURRENT_DATE) GROUP BY 1)
+SELECT p.property_code, p.property_name, rev.rev / inv.avail AS actual_revpar, b.budget_revpar
+FROM opera.property p JOIN rev USING (property_code) JOIN inv USING (property_code)
+JOIN opera.property_budget b ON b.property_code = p.property_code
+ AND b.budget_month = DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '1 month'""",
+         keys=[("property_code", "property_name")]),
 ]
 
 # Forecast threads: (question, frequency, periods). Each answer is one date column

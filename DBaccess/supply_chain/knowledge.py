@@ -216,20 +216,82 @@ DEMO_QUESTIONS = [
     "What is the gross margin by customer over the last 12 months?",
 ]
 
-# Graded question set (easy / medium / complex). build_demo.py --steps threads
-# asks each one like a user would and saves the answered thread in the ModelSet,
-# so they appear in the sidebar ready to open.
-THREAD_QUESTIONS = [
-    ("easy", "How many active products do we have in each product group?"),
-    ("easy", "What were total sales by month for the last 12 months?"),
-    ("easy", "List our suppliers by country with their production and transit lead times"),
-    ("medium", "Who are our top 10 customers by sales this year, and what share of total sales does each represent?"),
-    ("medium", "What is the receiving reject rate by supplier over the last 6 months?"),
-    ("medium", "Show stock on hand and stock value by warehouse and product group"),
-    ("medium", "How many open order lines are past their promised delivery date, by customer channel, and what is their value?"),
-    ("complex", "Compare the demand forecast for the next 13 weeks with actual sales in the same weeks last year, by product group"),
-    ("complex", "Show receivables aging by customer: current, 1-30, 31-60, 61-90 and over 90 days overdue"),
-    ("complex", "Which SKUs have a recommended supplier different from their preferred supplier, and what is the cost difference of switching?"),
+# Graded question set (easy / medium / complex). Each has a reference query
+# (plain Postgres on the demo schema) that build_demo.py --steps threads uses
+# to check the AI's answer: "keys" = reference columns that identify a row
+# (alternatives in one tuple), "ordered" = the order is part of the answer
+# (rankings). Spares replace a question that the AI does not answer correctly.
+GRADED_QUESTIONS = [
+    dict(level="easy", q="How many SKUs are in each plan status?",
+         ref="""SELECT plan_status, COUNT(*) AS skus FROM kdapt_plan.sku_plan GROUP BY plan_status""",
+         keys=[("plan_status",)]),
+    dict(level="easy", q="What was shipped sales revenue by month this year?",
+         ref="""SELECT DATE_TRUNC('month', despatch_date)::date AS month, SUM(line_total_usd) AS revenue
+FROM sage.sop_order_line WHERE line_status = 'Despatched' AND despatch_date >= DATE_TRUNC('year', CURRENT_DATE)
+GROUP BY 1""",
+         keys=[("month",)]),
+    dict(level="easy", q="List our suppliers with their country and total lead time in days (production plus transit)",
+         ref="""SELECT supplier_account_number, supplier_name, production_lead_time_days + transit_days AS total_lead_days
+FROM sage.pl_supplier_account""",
+         keys=[("supplier_account_number", "supplier_name")]),
+    dict(level="medium", q="Which 10 customers have the most overdue receivables right now?",
+         ref="""SELECT c.customer_account_number, c.customer_name, SUM(t.outstanding_usd) AS overdue_usd
+FROM sage.sl_transaction t JOIN sage.sl_customer_account c ON c.customer_id = t.customer_id
+WHERE t.transaction_type = 'Invoice' AND t.outstanding_usd > 0 AND t.due_date < CURRENT_DATE
+GROUP BY c.customer_account_number, c.customer_name ORDER BY overdue_usd DESC LIMIT 10""",
+         keys=[("customer_account_number", "customer_name")], ordered=True),
+    dict(level="medium", q="What are the on-time delivery rate and the reject rate for each supplier over the last 12 months?",
+         ref="""SELECT supplier_account_number, supplier_name, on_time_pct_12m, reject_rate_pct_12m
+FROM kdapt_plan.supplier_scorecard""",
+         keys=[("supplier_account_number", "supplier_name")]),
+    dict(level="medium", q="Which shipments are at sea or in transit with a delay, and how many days late is each one?",
+         ref="""SELECT container_number, delay_days FROM sage.pop_shipment
+WHERE shipment_status IN ('At Sea', 'In Transit') AND delay_days > 0""",
+         keys=[("container_number",)]),
+    dict(level="medium", q="What is the total value at risk of the red flags by severity and flag type?",
+         ref="""SELECT severity, flag_type, SUM(value_at_risk_usd) AS value_at_risk
+FROM kdapt_plan.risk_flag GROUP BY severity, flag_type""",
+         keys=[("severity",), ("flag_type",)]),
+    dict(level="complex", q="Which SKUs are projected to run out of stock in 4 weeks or less, and how much should we order of each, from which supplier, and by when?",
+         ref="""SELECT p.item_code, r.recommended_qty
+FROM kdapt_plan.sku_plan p LEFT JOIN kdapt_plan.order_recommendation r ON r.item_id = p.item_id
+WHERE p.weeks_until_stockout <= 4""",
+         keys=[("item_code",)]),
+    dict(level="complex", q="Compare the demand forecast for the next 13 weeks with actual sales in the same weeks last year, by product group",
+         ref="""WITH weeks AS (SELECT DISTINCT week_start FROM kdapt_plan.demand_forecast ORDER BY week_start LIMIT 13)
+SELECT p.product_group,
+       (SELECT SUM(f.forecast_units) FROM kdapt_plan.demand_forecast f JOIN kdapt_plan.sku_plan s ON s.item_id = f.item_id
+         WHERE s.product_group = p.product_group AND f.week_start IN (SELECT week_start FROM weeks)) AS forecast_units,
+       (SELECT SUM(h.units) FROM kdapt_plan.sales_history_weekly h JOIN kdapt_plan.sku_plan s ON s.item_id = h.item_id
+         WHERE s.product_group = p.product_group AND h.week_start IN (SELECT week_start - 364 FROM weeks)) AS last_year_units
+FROM (SELECT DISTINCT product_group FROM kdapt_plan.sku_plan) p""",
+         keys=[("product_group",)]),
+    dict(level="complex", q="Which customers on credit hold have open sales order lines, and what are the value of those open lines and their overdue receivables?",
+         ref="""SELECT c.customer_account_number, c.customer_name,
+       (SELECT SUM(l.line_total_usd) FROM sage.sop_order_line l JOIN sage.sop_order o ON o.sop_order_id = l.sop_order_id
+         WHERE o.customer_id = c.customer_id AND l.line_status = 'Open') AS open_order_value,
+       (SELECT SUM(t.outstanding_usd) FROM sage.sl_transaction t
+         WHERE t.customer_id = c.customer_id AND t.transaction_type = 'Invoice' AND t.outstanding_usd > 0
+           AND t.due_date < CURRENT_DATE) AS overdue_usd
+FROM sage.sl_customer_account c
+WHERE c.account_on_hold AND EXISTS (SELECT 1 FROM sage.sop_order_line l JOIN sage.sop_order o ON o.sop_order_id = l.sop_order_id
+                                     WHERE o.customer_id = c.customer_id AND l.line_status = 'Open')""",
+         keys=[("customer_account_number", "customer_name")]),
+    # spares
+    dict(level="easy", spare=True, q="What is the total stock value by product group?",
+         ref="""SELECT product_group, SUM(stock_value_usd) AS stock_value FROM kdapt_plan.sku_plan GROUP BY product_group""",
+         keys=[("product_group",)]),
+    dict(level="medium", spare=True, q="What were shipped sales revenue and gross margin percentage by customer channel over the last 90 days?",
+         ref="""SELECT c.channel, SUM(l.line_total_usd) AS revenue,
+       100 * SUM(l.line_total_usd - l.quantity_despatched * i.standard_cost_usd) / NULLIF(SUM(l.line_total_usd), 0) AS margin_pct
+FROM sage.sop_order_line l JOIN sage.sop_order o ON o.sop_order_id = l.sop_order_id
+JOIN sage.sl_customer_account c ON c.customer_id = o.customer_id JOIN sage.stock_item i ON i.item_id = l.item_id
+WHERE l.line_status = 'Despatched' AND l.despatch_date >= CURRENT_DATE - 90 GROUP BY c.channel""",
+         keys=[("channel",)]),
+    dict(level="complex", spare=True, q="For the 10 SKUs with the highest forecast demand over the next 13 weeks, compare that forecast with stock on hand plus in transit plus on order",
+         ref="""SELECT item_code, forecast_next_13w, on_hand_units + in_transit_units + on_order_units AS total_supply
+FROM kdapt_plan.sku_plan ORDER BY forecast_next_13w DESC NULLS LAST LIMIT 10""",
+         keys=[("item_code",)], ordered=True),
 ]
 
 # Forecast threads: (question, frequency, periods). Each answer is one date column

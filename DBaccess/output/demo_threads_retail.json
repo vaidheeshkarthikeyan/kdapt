@@ -1,552 +1,520 @@
 [
   {
-    "question": "What were net sales by month for the last 12 months?",
+    "question": "What were net sales and the number of transactions by channel last month?",
+    "status": "OK",
+    "seconds": 37,
+    "thread_id": 197,
+    "response_id": 200,
+    "sql": "SELECT\n  \"h\".\"u_channel\" AS \"channel\",\n  SUM(\"l\".\"linetotal\") AS \"net_sales\",\n  COUNT(DISTINCT \"docentry\") AS \"transactions\"\nFROM\n  \"sapb1_retail_oinv\" AS \"h\"\n  JOIN \"sapb1_retail_inv1\" AS \"l\" USING (\"docentry\")\nWHERE\n  \"h\".\"docdate\" >= DATE_TRUNC ('MONTH', CURRENT_DATE - INTERVAL '1' MONTH)\n  AND \"h\".\"docdate\" < DATE_TRUNC ('MONTH', CURRENT_DATE)\nGROUP BY\n  \"h\".\"u_channel\"",
+    "answer": "Last month (October 2026):\n\n| Channel | Net sales | Transactions |\n|---|---:|---:|\n| Online | $845,276.08 | 4,648 |\n| Store | $3,349,882.01 | 21,433 | |",
+    "columns": [
+      "channel",
+      "net_sales",
+      "transactions"
+    ],
+    "rows": [
+      [
+        "Online",
+        845276.08,
+        4648
+      ],
+      [
+        "Store",
+        3349882.01,
+        21433
+      ]
+    ],
+    "row_count": 2,
+    "empty_columns": [],
+    "error": null,
+    "level": "easy",
+    "spare": false,
+    "verified": true,
+    "verify_reason": "2 reference rows matched",
+    "reference_rows": 2
+  },
+  {
+    "question": "How many items (SKUs) do we have in each category?",
     "status": "OK",
     "seconds": 33,
-    "thread_id": 124,
-    "response_id": 126,
-    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"h\".\"docdate\") AS \"month\",\n  SUM(\"l\".\"linetotal\") AS \"net_sales\"\nFROM\n  \"sapb1_retail_oinv\" AS \"h\"\n  JOIN \"sapb1_retail_inv1\" AS \"l\" USING (\"docentry\")\nWHERE\n  \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '12' MONTH\nGROUP BY\n  DATE_TRUNC ('MONTH', \"h\".\"docdate\")\nORDER BY\n  DATE_TRUNC ('MONTH', \"h\".\"docdate\") ASC",
-    "answer": "Net sales by month for the last 12 months (November 2025\u2013November 2026):\n\n| Month | Net sales |\n|---|---:|\n| November 2025* | 2,044,202.79 |\n| December 2025 | 4,604,417.29 |\n| January 2026 | 3,390,367.18 |\n| February 2026 | 3,428,969.10 |\n| March 2026 | 3,638,240.03 |\n| April 2026 | 3,761,879.91 |\n| May 2026 | 3,672,874.44 |\n| June 2026 | 3,372,056.54 |\n| July 2026 | 3,246,716.35 |\n| August 2026 | 4,306,314.43 |\n| September 2026 | 3,759,509.16 |\n| October 2026 | 4,195,158.09 |\n| November 2026* | 1,608,289.39 |\n\n\\\\*November 2025 and November 2026 are partial months; the results include only dates within the last 12 months.",
+    "thread_id": 198,
+    "response_id": 201,
+    "sql": "SELECT\n  \"g\".\"itmsgrpnam\" AS \"category\",\n  COUNT(DISTINCT \"i\".\"itemcode\") AS \"sku_count\"\nFROM\n  \"sapb1_retail_oitm\" AS \"i\"\n  JOIN \"sapb1_retail_oitb\" AS \"g\" USING (\"itmsgrpcod\")\nGROUP BY\n  \"itmsgrpcod\",\n  \"g\".\"itmsgrpnam\"",
+    "answer": "There are **3,428 SKUs** across these categories:\n\n- Tops: 700\n- Dresses: 535\n- Knitwear: 480\n- Outerwear: 435\n- Activewear: 435\n- Pants: 395\n- Denim: 357\n- Accessories: 91",
     "columns": [
-      "month",
-      "net_sales",
-      "date_trunc"
+      "category",
+      "sku_count"
     ],
     "rows": [
       [
-        "2025-11-01 00:00:00.000000",
-        2044202.79,
-        "2025-11-01 00:00:00.000000"
+        "Outerwear",
+        435
       ],
       [
-        "2025-12-01 00:00:00.000000",
-        4604417.29,
-        "2025-12-01 00:00:00.000000"
+        "Knitwear",
+        480
       ],
       [
-        "2026-01-01 00:00:00.000000",
-        3390367.18,
-        "2026-01-01 00:00:00.000000"
+        "Tops",
+        700
       ],
       [
-        "2026-02-01 00:00:00.000000",
-        3428969.1,
-        "2026-02-01 00:00:00.000000"
+        "Dresses",
+        535
       ],
       [
-        "2026-03-01 00:00:00.000000",
-        3638240.03,
-        "2026-03-01 00:00:00.000000"
+        "Denim",
+        357
       ]
     ],
-    "row_count": 13,
+    "row_count": 8,
     "empty_columns": [],
     "error": null,
-    "level": "easy"
+    "level": "easy",
+    "spare": false,
+    "verified": true,
+    "verify_reason": "8 reference rows matched",
+    "reference_rows": 8
   },
   {
-    "question": "How many stores do we have in each state and region?",
+    "question": "How many units do we have on hand in each store right now?",
     "status": "OK",
-    "seconds": 28,
-    "thread_id": 125,
-    "response_id": 127,
-    "sql": "SELECT\n  \"w\".\"u_state\" AS \"state\",\n  \"w\".\"u_region\" AS \"region\",\n  COUNT(DISTINCT \"w\".\"whscode\") AS \"store_count\"\nFROM\n  \"sapb1_retail_owhs\" AS \"w\"\nWHERE\n  LOWER(\"w\".\"u_store_type\") = LOWER('Store')\nGROUP BY\n  \"w\".\"u_state\",\n  \"w\".\"u_region\"",
-    "answer": "| State | Region | Stores |\n|---|---|---:|\n| AZ | Southwest | 3 |\n| CO | Mountain | 3 |\n| IL | Midwest | 3 |\n| MN | Midwest | 3 |\n| TX | South | 4 |\n\n**Total: 16 stores.**",
+    "seconds": 29,
+    "thread_id": 199,
+    "response_id": 202,
+    "sql": "SELECT\n  \"w\".\"whsname\" AS \"store\",\n  COALESCE(SUM(\"i\".\"onhand\"), 0) AS \"units_on_hand\"\nFROM\n  \"sapb1_retail_owhs\" AS \"w\"\n  LEFT JOIN \"sapb1_retail_oitw\" AS \"i\" USING (\"whscode\")\nWHERE\n  LOWER(\"w\".\"u_store_type\") = LOWER('Store')\nGROUP BY\n  \"w\".\"whscode\",\n  \"w\".\"whsname\"\nORDER BY\n  \"w\".\"whsname\"",
+    "answer": "Units currently on hand by store:\n\n- Austin - South Congress: **2,582**\n- Boulder - Pearl Street: **2,552**\n- Chicago - Michigan Avenue: **2,683**\n- Chicago - Wicker Park: **2,576**\n- Colorado Springs - Downtown: **2,533**\n- Dallas - Knox Street: **2,562**\n- Denver - Cherry Creek: **2,757**\n- Edina - 50th & France: **2,490**\n- Houston - Rice Village: **2,508**\n- Minneapolis - Uptown: **2,661**\n- Naperville - Downtown: **2,580**\n- Phoenix - Biltmore: **2,539**\n- San Antonio - The Pearl: **2,512**\n- Scottsdale - Old Town: **2,496**\n- St. Paul - Grand Avenue: **2,574**\n- Tucson - La Encantada: **2,510**",
     "columns": [
-      "state",
-      "region",
-      "store_count"
-    ],
-    "rows": [
-      [
-        "AZ",
-        "Southwest",
-        3
-      ],
-      [
-        "CO",
-        "Mountain",
-        3
-      ],
-      [
-        "IL",
-        "Midwest",
-        3
-      ],
-      [
-        "MN",
-        "Midwest",
-        3
-      ],
-      [
-        "TX",
-        "South",
-        4
-      ]
-    ],
-    "row_count": 5,
-    "empty_columns": [],
-    "error": null,
-    "level": "easy"
-  },
-  {
-    "question": "What are the top 10 colors by units sold in the last 3 months?",
-    "status": "OK",
-    "seconds": 36,
-    "thread_id": 126,
-    "response_id": 128,
-    "sql": "WITH\n  \"color_units\" AS (\n    SELECT\n      \"i\".\"u_color\" AS \"color\",\n      SUM(\"l\".\"quantity\") AS \"units_sold\"\n    FROM\n      \"sapb1_retail_inv1\" AS \"l\"\n      JOIN \"sapb1_retail_oinv\" AS \"h\" USING (\"docentry\")\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n    WHERE\n      \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '3' MONTH\n    GROUP BY\n      \"i\".\"u_color\"\n  ),\n  \"ranked_colors\" AS (\n    SELECT\n      \"c\".\"color\",\n      \"c\".\"units_sold\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"c\".\"units_sold\" DESC NULLS FIRST\n      ) AS \"sales_rank\"\n    FROM\n      \"color_units\" AS \"c\"\n  )\nSELECT\n  \"r\".\"color\",\n  \"r\".\"units_sold\",\n  \"r\".\"sales_rank\"\nFROM\n  \"ranked_colors\" AS \"r\"\nWHERE\n  \"r\".\"sales_rank\" <= 10\nORDER BY\n  \"r\".\"sales_rank\",\n  \"r\".\"color\"",
-    "answer": "### Top colors by units sold in the last 3 months\n\n| Rank | Color | Units sold |\n|---:|---|---:|\n| 1 | Ivory | 17,287 |\n| 2 | Forest | 17,000 |\n| 3 | Heather Gray | 13,580 |\n| 4 | Dusty Rose | 13,313 |\n| 5 | Indigo | 13,258 |\n| 6 | Black | 11,647 |\n| 7 | Navy | 11,281 |\n| 8 | Oatmeal | 10,905 |\n| 9 | Chambray | 10,522 |\n| 10 | Rust | 8,686 |",
-    "columns": [
-      "color",
-      "units_sold",
-      "sales_rank"
-    ],
-    "rows": [
-      [
-        "Ivory",
-        17287,
-        1
-      ],
-      [
-        "Forest",
-        17000,
-        2
-      ],
-      [
-        "Heather Gray",
-        13580,
-        3
-      ],
-      [
-        "Dusty Rose",
-        13313,
-        4
-      ],
-      [
-        "Indigo",
-        13258,
-        5
-      ]
-    ],
-    "row_count": 10,
-    "empty_columns": [],
-    "error": null,
-    "level": "easy"
-  },
-  {
-    "question": "What is the average transaction value and units per transaction by store over the last 4 weeks?",
-    "status": "OK",
-    "seconds": 38,
-    "thread_id": 127,
-    "response_id": 129,
-    "sql": "WITH\n  \"transaction_level\" AS (\n    SELECT\n      \"w\".\"whscode\" AS \"store_code\",\n      \"w\".\"whsname\" AS \"store_name\",\n      \"docentry\" AS \"docentry\",\n      \"h\".\"doctotal\" AS \"transaction_value\",\n      SUM(\"l\".\"quantity\") AS \"units_per_transaction\"\n    FROM\n      \"sapb1_retail_oinv\" AS \"h\"\n      JOIN \"sapb1_retail_inv1\" AS \"l\" USING (\"docentry\")\n      JOIN \"sapb1_retail_owhs\" AS \"w\" ON \"h\".\"u_whscode\" = \"w\".\"whscode\"\n    WHERE\n      \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '28' DAY\n      AND LOWER(\"w\".\"u_store_type\") = LOWER('Store')\n    GROUP BY\n      \"w\".\"whscode\",\n      \"w\".\"whsname\",\n      3,\n      \"h\".\"doctotal\"\n  )\nSELECT\n  \"t\".\"store_name\" AS \"store_name\",\n  ROUND(AVG(\"t\".\"transaction_value\"), 2) AS \"average_transaction_value\",\n  ROUND(AVG(\"t\".\"units_per_transaction\"), 2) AS \"average_units_per_transaction\"\nFROM\n  \"transaction_level\" AS \"t\"\nGROUP BY\n  \"t\".\"store_code\",\n  \"t\".\"store_name\"\nORDER BY\n  \"t\".\"store_name\"",
-    "answer": "Over the last 4 weeks, the averages by store were:\n\n| Store | Average transaction value | Average units per transaction |\n|---|---:|---:|\n| Austin - South Congress | 152.47 | 2.13 |\n| Boulder - Pearl Street | 161.25 | 2.13 |\n| Chicago - Michigan Avenue | 161.33 | 2.14 |\n| Chicago - Wicker Park | 160.98 | 2.13 |\n| Colorado Springs - Downtown | 161.47 | 2.09 |\n| Dallas - Knox Street | 145.20 | 2.08 |\n| Denver - Cherry Creek | 156.45 | 2.06 |\n| Edina - 50th & France | 161.38 | 2.10 |\n| Houston - Rice Village | 150.03 | 2.13 |\n| Minneapolis - Uptown | 157.10 | 2.08 |\n| Naperville - Downtown | 163.92 | 2.14 |\n| Phoenix - Biltmore | 145.04 | 2.10 |\n| San Antonio - The Pearl | 147.06 | 2.11 |\n| Scottsdale - Old Town | 148.75 | 2.12 |\n| St. Paul - Grand Avenue | 155.67 | 2.05 |\n| Tucson - La Encantada | 144.18 | 2.08 |\n\nThe transaction value currency wasn\u2019t specified in the data.",
-    "columns": [
-      "store_name",
-      "average_transaction_value",
-      "average_units_per_transaction"
+      "store",
+      "units_on_hand"
     ],
     "rows": [
       [
         "Austin - South Congress",
-        152.47,
-        2.13
+        2582
       ],
       [
         "Boulder - Pearl Street",
-        161.25,
-        2.13
+        2552
       ],
       [
         "Chicago - Michigan Avenue",
-        161.33,
-        2.14
+        2683
       ],
       [
         "Chicago - Wicker Park",
-        160.98,
-        2.13
+        2576
       ],
       [
         "Colorado Springs - Downtown",
-        161.47,
-        2.09
+        2533
       ]
     ],
     "row_count": 16,
     "empty_columns": [],
     "error": null,
-    "level": "medium"
+    "level": "easy",
+    "spare": false,
+    "verified": true,
+    "verify_reason": "16 reference rows matched",
+    "reference_rows": 16
   },
   {
-    "question": "What share of sales came from the webstore versus physical stores each month this year?",
+    "question": "Who were our top 10 loyalty members by spend this year, and what is each member's loyalty tier?",
     "status": "OK",
-    "seconds": 36,
-    "thread_id": 128,
-    "response_id": 130,
-    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"o\".\"docdate\") AS \"month\",\n  ROUND(\n    100.0 * SUM(\"o\".\"doctotal\") FILTER (\n      WHERE\n        \"o\".\"u_channel\" = 'Online'\n    ) / NULLIF(SUM(\"o\".\"doctotal\"), 0),\n    2\n  ) AS \"webstore_share_pct\",\n  ROUND(\n    100.0 * SUM(\"o\".\"doctotal\") FILTER (\n      WHERE\n        \"o\".\"u_channel\" = 'Store'\n    ) / NULLIF(SUM(\"o\".\"doctotal\"), 0),\n    2\n  ) AS \"physical_store_share_pct\"\nFROM\n  \"sapb1_retail_oinv\" AS \"o\"\nWHERE\n  \"o\".\"docdate\" >= CAST(DATE_TRUNC ('YEAR', CURRENT_DATE) AS DATE)\n  AND \"o\".\"docdate\" <= CURRENT_DATE\nGROUP BY\n  DATE_TRUNC ('MONTH', \"o\".\"docdate\")\nORDER BY\n  DATE_TRUNC ('MONTH', \"o\".\"docdate\")",
-    "answer": "| Month | Webstore | Physical stores |\n|---|---:|---:|\n| January | 18.16% | 81.84% |\n| February | 18.43% | 81.57% |\n| March | 18.56% | 81.44% |\n| April | 18.73% | 81.27% |\n| May | 19.31% | 80.69% |\n| June | 19.17% | 80.83% |\n| July | 19.53% | 80.47% |\n| August | 19.40% | 80.60% |\n| September | 19.91% | 80.09% |\n| October | 20.15% | 79.85% |\n| November (to date) | 19.79% | 80.21% |\n\nPhysical stores accounted for the larger share each month. The webstore share rose from 18.16% in January to 19.79% so far in November, peaking at 20.15% in October.",
+    "seconds": 41,
+    "thread_id": 200,
+    "response_id": 203,
+    "sql": "WITH\n  \"member_spend\" AS (\n    SELECT\n      \"cardcode\" AS \"member_cardcode\",\n      \"c\".\"cardname\" AS \"member_name\",\n      \"c\".\"u_loyalty_tier\" AS \"loyalty_tier\",\n      SUM(\"o\".\"doctotal\") AS \"total_spend\"\n    FROM\n      \"sapb1_retail_oinv\" AS \"o\"\n      JOIN \"sapb1_retail_ocrd\" AS \"c\" USING (\"cardcode\")\n    WHERE\n      \"cardcode\" LIKE 'M%'\n      AND \"o\".\"docdate\" >= CAST(DATE_TRUNC ('YEAR', CURRENT_DATE) AS DATE)\n      AND \"o\".\"docdate\" <= CURRENT_DATE\n    GROUP BY\n      \"cardcode\",\n      \"c\".\"cardname\",\n      \"c\".\"u_loyalty_tier\"\n  ),\n  \"ranked_members\" AS (\n    SELECT\n      \"member_cardcode\",\n      \"member_name\",\n      \"loyalty_tier\",\n      \"total_spend\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"total_spend\" DESC NULLS FIRST\n      ) AS \"spend_rank\"\n    FROM\n      \"member_spend\"\n  )\nSELECT\n  \"spend_rank\",\n  \"member_cardcode\",\n  \"member_name\",\n  \"loyalty_tier\",\n  \"total_spend\"\nFROM\n  \"ranked_members\"\nWHERE\n  \"spend_rank\" <= 10\nORDER BY\n  \"spend_rank\",\n  \"member_cardcode\"",
+    "answer": "### Top 10 loyalty members by spend this year (to date)\n\n| Rank | Member | Loyalty tier | Spend |\n|---:|---|---|---:|\n| 1 | Olivia Allen | Silver | 2,951.88 |\n| 2 | Hannah Thompson | Gold | 2,908.12 |\n| 3 | Ethan Martin | Gold | 2,851.18 |\n| 4 | Elijah Walker | Silver | 2,793.65 |\n| 5 | Abigail Walker | Platinum | 2,744.15 |\n| 6 | Grace Harris | Silver | 2,715.36 |\n| 7 | Chloe Walker | Gold | 2,713.16 |\n| 8 | Chloe Rodriguez | Platinum | 2,691.63 |\n| 9 | Ava Smith | Silver | 2,679.95 |\n| 10 | Aiden Rodriguez | Gold | 2,661.96 |",
     "columns": [
-      "month",
-      "webstore_share_pct",
-      "physical_store_share_pct"
+      "spend_rank",
+      "member_cardcode",
+      "member_name",
+      "loyalty_tier",
+      "total_spend"
     ],
     "rows": [
       [
-        "2026-01-01 00:00:00.000000 +00:00",
-        18.16,
-        81.84
+        1,
+        "M103009",
+        "Olivia Allen",
+        "Silver",
+        2951.88
       ],
       [
-        "2026-02-01 00:00:00.000000 +00:00",
-        18.43,
-        81.57
+        2,
+        "M106130",
+        "Hannah Thompson",
+        "Gold",
+        2908.12
       ],
       [
-        "2026-03-01 00:00:00.000000 +00:00",
-        18.56,
-        81.44
+        3,
+        "M100060",
+        "Ethan Martin",
+        "Gold",
+        2851.18
       ],
       [
-        "2026-04-01 00:00:00.000000 +00:00",
-        18.73,
-        81.27
+        4,
+        "M101538",
+        "Elijah Walker",
+        "Silver",
+        2793.65
       ],
       [
-        "2026-05-01 00:00:00.000000 +00:00",
-        19.31,
-        80.69
+        5,
+        "M103480",
+        "Abigail Walker",
+        "Platinum",
+        2744.15
       ]
     ],
-    "row_count": 11,
+    "row_count": 10,
     "empty_columns": [],
     "error": null,
-    "level": "medium"
+    "level": "medium",
+    "spare": false,
+    "verified": true,
+    "verify_reason": "10 reference rows matched",
+    "reference_rows": 10
   },
   {
-    "question": "What are the most common return reasons by category over the last 6 months?",
+    "question": "What is the gross margin percentage by category over the last 13 weeks?",
     "status": "OK",
-    "seconds": 40,
-    "thread_id": 129,
-    "response_id": 131,
-    "sql": "WITH\n  \"reason_totals\" AS (\n    SELECT\n      \"g\".\"itmsgrpnam\" AS \"category\",\n      \"r\".\"u_return_reason\" AS \"return_reason\",\n      SUM(\"r\".\"quantity\") AS \"returned_units\"\n    FROM\n      \"sapb1_retail_rin1\" AS \"r\"\n      JOIN \"sapb1_retail_orin\" AS \"h\" USING (\"docentry\")\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n      JOIN \"sapb1_retail_oitb\" AS \"g\" USING (\"itmsgrpcod\")\n    WHERE\n      \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '6' MONTH\n    GROUP BY\n      \"g\".\"itmsgrpnam\",\n      \"r\".\"u_return_reason\"\n  ),\n  \"ranked_reasons\" AS (\n    SELECT\n      \"t\".\"category\",\n      \"t\".\"return_reason\",\n      \"t\".\"returned_units\",\n      DENSE_RANK() OVER (\n        PARTITION BY\n          \"t\".\"category\"\n        ORDER BY\n          \"t\".\"returned_units\" DESC NULLS FIRST\n      ) AS \"reason_rank\"\n    FROM\n      \"reason_totals\" AS \"t\"\n  )\nSELECT\n  \"r\".\"category\",\n  \"r\".\"return_reason\",\n  \"r\".\"returned_units\",\n  \"r\".\"reason_rank\"\nFROM\n  \"ranked_reasons\" AS \"r\"\nWHERE\n  \"r\".\"reason_rank\" = 1\nORDER BY\n  \"r\".\"category\",\n  \"r\".\"returned_units\" DESC NULLS FIRST",
-    "answer": "**Fit** was the most common return reason in every category over the last 6 months:\n\n- Accessories: 627 units\n- Activewear: 1,395 units\n- Denim: 1,428 units\n- Dresses: 1,230 units\n- Knitwear: 575 units\n- Outerwear: 293 units\n- Pants: 985 units\n- Tops: 3,858 units",
+    "seconds": 33,
+    "thread_id": 201,
+    "response_id": 204,
+    "sql": "SELECT\n  \"g\".\"itmsgrpnam\" AS \"category\",\n  ROUND(\n    100.0 * SUM(\n      \"l\".\"linetotal\" - \"l\".\"quantity\" * \"l\".\"grossbuypr\"\n    ) / NULLIF(SUM(\"l\".\"linetotal\"), 0),\n    1\n  ) AS \"gross_margin_pct\"\nFROM\n  \"sapb1_retail_inv1\" AS \"l\"\n  JOIN \"sapb1_retail_oinv\" AS \"h\" USING (\"docentry\")\n  JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n  JOIN \"sapb1_retail_oitb\" AS \"g\" USING (\"itmsgrpcod\")\nWHERE\n  \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '91' DAY\nGROUP BY\n  \"g\".\"itmsgrpnam\"\nORDER BY\n  \"gross_margin_pct\" DESC NULLS FIRST",
+    "answer": "Over the last 13 weeks, gross margin was highest for **Accessories**:\n\n- Accessories: **65.3%**\n- Tops: **60.7%**\n- Activewear: **60.4%**\n- Denim: **59.2%**\n- Knitwear: **58.6%**\n\nOther categories are omitted.",
     "columns": [
       "category",
-      "return_reason",
-      "returned_units",
-      "reason_rank"
+      "gross_margin_pct"
     ],
     "rows": [
       [
         "Accessories",
-        "Fit",
-        627,
-        1
+        65.3
+      ],
+      [
+        "Tops",
+        60.7
       ],
       [
         "Activewear",
-        "Fit",
-        1395,
-        1
+        60.4
       ],
       [
         "Denim",
-        "Fit",
-        1428,
-        1
-      ],
-      [
-        "Dresses",
-        "Fit",
-        1230,
-        1
+        59.2
       ],
       [
         "Knitwear",
-        "Fit",
-        575,
-        1
+        58.6
       ]
     ],
     "row_count": 8,
     "empty_columns": [],
     "error": null,
-    "level": "medium"
+    "level": "medium",
+    "spare": false,
+    "verified": true,
+    "verify_reason": "8 reference rows matched",
+    "reference_rows": 8
   },
   {
-    "question": "Show units delivered and average cost per unit for each vendor over the last 6 months",
+    "question": "Which 10 stores had the highest average basket value over the last 4 weeks?",
     "status": "OK",
-    "seconds": 32,
-    "thread_id": 130,
-    "response_id": 132,
-    "sql": "SELECT\n  \"cardcode\" AS \"vendor_code\",\n  \"v\".\"cardname\" AS \"vendor_name\",\n  SUM(\"l\".\"quantity\") AS \"units_delivered\",\n  SUM(\"l\".\"quantity\" * \"l\".\"price\") / NULLIF(SUM(\"l\".\"quantity\"), 0) AS \"average_cost_per_unit\"\nFROM\n  \"sapb1_retail_pdn1\" AS \"l\"\n  JOIN \"sapb1_retail_opdn\" AS \"r\" USING (\"docentry\")\n  JOIN \"sapb1_retail_ocrd\" AS \"v\" USING (\"cardcode\")\nWHERE\n  \"r\".\"docdate\" >= CURRENT_DATE - INTERVAL '6' MONTH\n  AND \"v\".\"cardtype\" = 'S'\nGROUP BY\n  \"cardcode\",\n  \"v\".\"cardname\"\nORDER BY\n  \"v\".\"cardname\"",
-    "answer": "| Vendor | Units delivered | Average cost per unit |\n|---|---:|---:|\n| Dhaka Knit Garments Ltd | 36,900 | 23.42 |\n| Guangzhou Knitworks Co. | 30,820 | 29.91 |\n| Istanbul Denim Mills | 76,031 | 39.63 |\n| LA Cut & Sew Collective | 32,870 | 18.68 |\n| Leon Leather Goods S.A. | 22,884 | 20.30 |\n| Ningbo Outerwear Industrial | 9,231 | 65.24 |\n| Saigon Apparel Manufacturing | 38,142 | 39.03 |\n| Tiruppur Cotton Exports | 80,519 | 17.97 |\n\nThese figures cover the last six months. Costs are rounded to two decimal places.",
-    "columns": [
-      "vendor_code",
-      "vendor_name",
-      "units_delivered",
-      "average_cost_per_unit"
-    ],
-    "rows": [
-      [
-        "V-DHK01",
-        "Dhaka Knit Garments Ltd",
-        36900,
-        23.416055827
-      ],
-      [
-        "V-GZK01",
-        "Guangzhou Knitworks Co.",
-        30820,
-        29.906148929
-      ],
-      [
-        "V-IST01",
-        "Istanbul Denim Mills",
-        76031,
-        39.63389407
-      ],
-      [
-        "V-LAC01",
-        "LA Cut & Sew Collective",
-        32870,
-        18.682372984
-      ],
-      [
-        "V-LEO01",
-        "Leon Leather Goods S.A.",
-        22884,
-        20.304973344
-      ]
-    ],
-    "row_count": 8,
-    "empty_columns": [],
-    "error": null,
-    "level": "medium"
-  },
-  {
-    "question": "Which stores' net sales changed most in the last 13 weeks versus the same 13 weeks last year, and how did their transaction counts and average basket change?",
-    "status": "OK",
-    "seconds": 78,
-    "thread_id": 131,
-    "response_id": 133,
-    "sql": "WITH\n  \"sales_by_store\" AS (\n    SELECT\n      \"w\".\"whscode\" AS \"store_code\",\n      \"w\".\"whsname\" AS \"store\",\n      SUM(\"l\".\"linetotal\") FILTER (\n        WHERE\n          \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '91' DAY\n          AND \"h\".\"docdate\" < CURRENT_DATE + INTERVAL '1' DAY\n      ) AS \"current_net_sales\",\n      SUM(\"l\".\"linetotal\") FILTER (\n        WHERE\n          \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '455' DAY\n          AND \"h\".\"docdate\" < CURRENT_DATE - INTERVAL '364' DAY\n      ) AS \"prior_net_sales\"\n    FROM\n      \"sapb1_retail_inv1\" AS \"l\"\n      JOIN \"sapb1_retail_oinv\" AS \"h\" USING (\"docentry\")\n      JOIN \"sapb1_retail_owhs\" AS \"w\" ON \"h\".\"u_whscode\" = \"w\".\"whscode\"\n    WHERE\n      LOWER(\"w\".\"u_store_type\") = LOWER('Store')\n      AND \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '455' DAY\n      AND \"h\".\"docdate\" < CURRENT_DATE + INTERVAL '1' DAY\n    GROUP BY\n      \"w\".\"whscode\",\n      \"w\".\"whsname\"\n  ),\n  \"transactions_by_store\" AS (\n    SELECT\n      \"w\".\"whscode\" AS \"store_code\",\n      COUNT(\"h\".\"docentry\") FILTER (\n        WHERE\n          \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '91' DAY\n          AND \"h\".\"docdate\" < CURRENT_DATE + INTERVAL '1' DAY\n      ) AS \"current_transactions\",\n      COUNT(\"h\".\"docentry\") FILTER (\n        WHERE\n          \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '455' DAY\n          AND \"h\".\"docdate\" < CURRENT_DATE - INTERVAL '364' DAY\n      ) AS \"prior_transactions\",\n      SUM(\"h\".\"doctotal\") FILTER (\n        WHERE\n          \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '91' DAY\n          AND \"h\".\"docdate\" < CURRENT_DATE + INTERVAL '1' DAY\n      ) / NULLIF(\n        COUNT(\"h\".\"docentry\") FILTER (\n          WHERE\n            \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '91' DAY\n            AND \"h\".\"docdate\" < CURRENT_DATE + INTERVAL '1' DAY\n        ),\n        0\n      ) AS \"current_avg_basket_value\",\n      SUM(\"h\".\"doctotal\") FILTER (\n        WHERE\n          \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '455' DAY\n          AND \"h\".\"docdate\" < CURRENT_DATE - INTERVAL '364' DAY\n      ) / NULLIF(\n        COUNT(\"h\".\"docentry\") FILTER (\n          WHERE\n            \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '455' DAY\n            AND \"h\".\"docdate\" < CURRENT_DATE - INTERVAL '364' DAY\n        ),\n        0\n      ) AS \"prior_avg_basket_value\"\n    FROM\n      \"sapb1_retail_oinv\" AS \"h\"\n      JOIN \"sapb1_retail_owhs\" AS \"w\" ON \"h\".\"u_whscode\" = \"w\".\"whscode\"\n    WHERE\n      LOWER(\"w\".\"u_store_type\") = LOWER('Store')\n      AND \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '455' DAY\n      AND \"h\".\"docdate\" < CURRENT_DATE + INTERVAL '1' DAY\n    GROUP BY\n      \"w\".\"whscode\"\n  ),\n  \"combined\" AS (\n    SELECT\n      \"store_code\",\n      \"s\".\"store\",\n      COALESCE(\"s\".\"current_net_sales\", 0) AS \"current_net_sales\",\n      COALESCE(\"s\".\"prior_net_sales\", 0) AS \"prior_net_sales\",\n      COALESCE(\"t\".\"current_transactions\", 0) AS \"current_transactions\",\n      COALESCE(\"t\".\"prior_transactions\", 0) AS \"prior_transactions\",\n      \"t\".\"current_avg_basket_value\",\n      \"t\".\"prior_avg_basket_value\",\n      COALESCE(\"s\".\"current_net_sales\", 0) - COALESCE(\"s\".\"prior_net_sales\", 0) AS \"net_sales_change\",\n      COALESCE(\"t\".\"current_transactions\", 0) - COALESCE(\"t\".\"prior_transactions\", 0) AS \"transactions_change\",\n      \"t\".\"current_avg_basket_value\" - \"t\".\"prior_avg_basket_value\" AS \"avg_basket_value_change\",\n      ROUND(\n        100.0 * (\n          COALESCE(\"s\".\"current_net_sales\", 0) - COALESCE(\"s\".\"prior_net_sales\", 0)\n        ) / NULLIF(\"s\".\"prior_net_sales\", 0),\n        1\n      ) AS \"net_sales_change_pct\",\n      ROUND(\n        100.0 * (\n          COALESCE(\"t\".\"current_transactions\", 0) - COALESCE(\"t\".\"prior_transactions\", 0)\n        ) / NULLIF(\"t\".\"prior_transactions\", 0),\n        1\n      ) AS \"transactions_change_pct\",\n      ROUND(\n        100.0 * (\n          \"t\".\"current_avg_basket_value\" - \"t\".\"prior_avg_basket_value\"\n        ) / NULLIF(\"t\".\"prior_avg_basket_value\", 0),\n        1\n      ) AS \"avg_basket_value_change_pct\"\n    FROM\n      \"sales_by_store\" AS \"s\"\n      JOIN \"transactions_by_store\" AS \"t\" USING (\"store_code\")\n  ),\n  \"ranked\" AS (\n    SELECT\n      \"c\".\"store_code\",\n      \"c\".\"store\",\n      \"c\".\"current_net_sales\",\n      \"c\".\"prior_net_sales\",\n      \"c\".\"net_sales_change\",\n      \"c\".\"net_sales_change_pct\",\n      \"c\".\"current_transactions\",\n      \"c\".\"prior_transactions\",\n      \"c\".\"transactions_change\",\n      \"c\".\"transactions_change_pct\",\n      \"c\".\"current_avg_basket_value\",\n      \"c\".\"prior_avg_basket_value\",\n      \"c\".\"avg_basket_value_change\",\n      \"c\".\"avg_basket_value_change_pct\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          ABS(\"c\".\"net_sales_change\") DESC NULLS FIRST\n      ) AS \"sales_change_rank\"\n    FROM\n      \"combined\" AS \"c\"\n  )\nSELECT\n  \"r\".\"store_code\",\n  \"r\".\"store\",\n  \"r\".\"current_net_sales\",\n  \"r\".\"prior_net_sales\",\n  \"r\".\"net_sales_change\",\n  \"r\".\"net_sales_change_pct\",\n  \"r\".\"current_transactions\",\n  \"r\".\"prior_transactions\",\n  \"r\".\"transactions_change\",\n  \"r\".\"transactions_change_pct\",\n  \"r\".\"current_avg_basket_value\",\n  \"r\".\"prior_avg_basket_value\",\n  \"r\".\"avg_basket_value_change\",\n  \"r\".\"avg_basket_value_change_pct\",\n  \"r\".\"sales_change_rank\"\nFROM\n  \"ranked\" AS \"r\"\nWHERE\n  \"r\".\"sales_change_rank\" <= 10\nORDER BY\n  \"r\".\"sales_change_rank\",\n  ABS(\"r\".\"net_sales_change\") DESC NULLS FIRST",
-    "answer": "Over the last 13 weeks versus the same period last year, **Austin \u2013 South Congress** had by far the largest net sales change: sales fell **$178,693 (26.1%)**. The next-largest changes were increases at Dallas and Houston.\n\n| Store | Net sales change | Transactions change | Average basket change |\n|---|---:|---:|---:|\n| Austin \u2013 South Congress | **\u2212$178,693 (\u221226.1%)** | \u22121,210 (\u221226.0%) | \u2212$0.15 (\u22120.1%) |\n| Dallas \u2013 Knox Street | +$30,988 (+4.7%) | +224 (+5.0%) | \u2212$0.48 (\u22120.3%) |\n| Houston \u2013 Rice Village | +$26,534 (+4.5%) | +169 (+4.2%) | +$0.42 (+0.3%) |\n| Naperville \u2013 Downtown | +$26,292 (+5.3%) | +70 (+2.2%) | +$4.68 (+3.1%) |\n| Phoenix \u2013 Biltmore | +$20,001 (+3.5%) | +189 (+4.9%) | \u2212$1.87 (\u22121.3%) |\n\nAustin\u2019s decline was mainly associated with fewer transactions; its average basket was nearly unchanged. Other stores in the top 10 are omitted.",
+    "seconds": 41,
+    "thread_id": 202,
+    "response_id": 205,
+    "sql": "WITH\n  \"store_basket_values\" AS (\n    SELECT\n      \"w\".\"whscode\" AS \"store_code\",\n      \"w\".\"whsname\" AS \"store_name\",\n      SUM(\"o\".\"doctotal\") / COUNT(DISTINCT \"o\".\"docentry\") AS \"average_basket_value\"\n    FROM\n      \"sapb1_retail_oinv\" AS \"o\"\n      JOIN \"sapb1_retail_owhs\" AS \"w\" ON \"o\".\"u_whscode\" = \"w\".\"whscode\"\n    WHERE\n      LOWER(\"w\".\"u_store_type\") = LOWER('Store')\n      AND \"o\".\"docdate\" >= CURRENT_DATE - INTERVAL '28' DAY\n    GROUP BY\n      \"w\".\"whscode\",\n      \"w\".\"whsname\"\n  ),\n  \"ranked_stores\" AS (\n    SELECT\n      \"s\".\"store_code\",\n      \"s\".\"store_name\",\n      \"s\".\"average_basket_value\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"s\".\"average_basket_value\" DESC NULLS FIRST\n      ) AS \"store_rank\"\n    FROM\n      \"store_basket_values\" AS \"s\"\n  )\nSELECT\n  \"r\".\"store_code\",\n  \"r\".\"store_name\",\n  \"r\".\"average_basket_value\",\n  \"r\".\"store_rank\"\nFROM\n  \"ranked_stores\" AS \"r\"\nWHERE\n  \"r\".\"store_rank\" <= 10\nORDER BY\n  \"r\".\"store_rank\",\n  \"r\".\"store_name\"",
+    "answer": "The 10 stores with the highest average basket value over the last 4 weeks were:\n\n| Rank | Store | Average basket value |\n|---:|---|---:|\n| 1 | Naperville - Downtown | 165.37 |\n| 2 | Colorado Springs - Downtown | 161.93 |\n| 3 | Chicago - Wicker Park | 161.79 |\n| 4 | Chicago - Michigan Avenue | 161.36 |\n| 5 | Edina - 50th & France | 161.00 |\n| 6 | Boulder - Pearl Street | 160.63 |\n| 7 | Minneapolis - Uptown | 157.63 |\n| 8 | Denver - Cherry Creek | 156.66 |\n| 9 | St. Paul - Grand Avenue | 155.66 |\n| 10 | Austin - South Congress | 152.57 |\n\nNaperville - Downtown ranked first, with an average basket value of **165.37**.",
     "columns": [
       "store_code",
-      "store",
-      "current_net_sales",
-      "prior_net_sales",
-      "net_sales_change",
-      "net_sales_change_pct",
-      "current_transactions",
-      "prior_transactions",
-      "transactions_change",
-      "transactions_change_pct",
-      "current_avg_basket_value",
-      "prior_avg_basket_value",
-      "avg_basket_value_change",
-      "avg_basket_value_change_pct",
-      "sales_change_rank"
+      "store_name",
+      "average_basket_value",
+      "store_rank"
     ],
     "rows": [
-      [
-        "ATX01",
-        "Austin - South Congress",
-        506146.78,
-        684839.42,
-        -178692.64,
-        -26.1,
-        3441,
-        4651,
-        -1210,
-        -26,
-        147.092932287,
-        147.245628897,
-        -0.15269661,
-        -0.1,
-        1
-      ],
-      [
-        "DAL01",
-        "Dallas - Knox Street",
-        696064.88,
-        665076.47,
-        30988.41,
-        4.7,
-        4703,
-        4479,
-        224,
-        5,
-        148.004439719,
-        148.487713775,
-        -0.483274056,
-        -0.3,
-        2
-      ],
-      [
-        "HOU01",
-        "Houston - Rice Village",
-        618677.33,
-        592143.36,
-        26533.97,
-        4.5,
-        4211,
-        4042,
-        169,
-        4.2,
-        146.91933745,
-        146.497615042,
-        0.421722407,
-        0.3,
-        3
-      ],
       [
         "NAP01",
         "Naperville - Downtown",
-        524776.39,
-        498484.17,
-        26292.22,
-        5.3,
-        3324,
-        3254,
-        70,
-        2.2,
-        157.874966907,
-        153.191201598,
-        4.683765309,
-        3.1,
+        165.367935829,
+        1
+      ],
+      [
+        "COS01",
+        "Colorado Springs - Downtown",
+        161.926695464,
+        2
+      ],
+      [
+        "CHI02",
+        "Chicago - Wicker Park",
+        161.788384477,
+        3
+      ],
+      [
+        "CHI01",
+        "Chicago - Michigan Avenue",
+        161.362130102,
         4
       ],
       [
-        "PHX01",
-        "Phoenix - Biltmore",
-        583597.46,
-        563596.44,
-        20001.02,
-        3.5,
-        4053,
-        3864,
-        189,
-        4.9,
-        143.991477918,
-        145.858291925,
-        -1.866814008,
-        -1.3,
+        "EDN01",
+        "Edina - 50th & France",
+        161.001473788,
         5
       ]
     ],
     "row_count": 10,
     "empty_columns": [],
     "error": null,
-    "level": "complex"
+    "level": "medium",
+    "spare": false,
+    "verified": true,
+    "verify_reason": "10 reference rows matched",
+    "reference_rows": 10
   },
   {
-    "question": "What are the weeks of supply by category, using stock on hand divided by average weekly units sold over the last 4 weeks?",
+    "question": "For sales made in the last 90 days, what percentage of the units sold has been returned, by category?",
     "status": "OK",
-    "seconds": 49,
-    "thread_id": 132,
-    "response_id": 134,
-    "sql": "WITH\n  \"stock_by_category\" AS (\n    SELECT\n      \"itmsgrpcod\",\n      \"g\".\"itmsgrpnam\" AS \"category\",\n      SUM(\"w\".\"onhand\") AS \"stock_on_hand\"\n    FROM\n      \"sapb1_retail_oitw\" AS \"w\"\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n      JOIN \"sapb1_retail_oitb\" AS \"g\" USING (\"itmsgrpcod\")\n    GROUP BY\n      \"itmsgrpcod\",\n      \"g\".\"itmsgrpnam\"\n  ),\n  \"sales_by_category\" AS (\n    SELECT\n      \"itmsgrpcod\",\n      \"g\".\"itmsgrpnam\" AS \"category\",\n      SUM(\"l\".\"quantity\") AS \"units_sold\"\n    FROM\n      \"sapb1_retail_inv1\" AS \"l\"\n      JOIN \"sapb1_retail_oinv\" AS \"h\" USING (\"docentry\")\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n      JOIN \"sapb1_retail_oitb\" AS \"g\" USING (\"itmsgrpcod\")\n    WHERE\n      \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '28' DAY\n    GROUP BY\n      \"itmsgrpcod\",\n      \"g\".\"itmsgrpnam\"\n  )\nSELECT\n  COALESCE(\"s\".\"category\", \"v\".\"category\") AS \"category\",\n  COALESCE(\"s\".\"stock_on_hand\", 0) AS \"stock_on_hand\",\n  COALESCE(\"v\".\"units_sold\", 0) / 4.0 AS \"average_weekly_units_sold\",\n  COALESCE(\"s\".\"stock_on_hand\", 0) / NULLIF(COALESCE(\"v\".\"units_sold\", 0) / 4.0, 0) AS \"weeks_of_supply\"\nFROM\n  \"stock_by_category\" AS \"s\"\n  FULL OUTER JOIN \"sales_by_category\" AS \"v\" USING (\"itmsgrpcod\")\nORDER BY\n  COALESCE(\"s\".\"category\", \"v\".\"category\")",
-    "answer": "Weeks of supply are calculated as stock on hand divided by average weekly units sold over the last four weeks.\n\n| Category | Weeks of supply |\n|---|---:|\n| Accessories | 10.2 |\n| Activewear | 15.5 |\n| Denim | 12.1 |\n| Dresses | 34.0 |\n| Knitwear | 14.0 |\n| Outerwear | 30.1 |\n| Pants | 16.6 |\n| Tops | 14.5 |",
+    "seconds": 37,
+    "thread_id": 203,
+    "response_id": 206,
+    "sql": "WITH\n  \"returns_by_line\" AS (\n    SELECT\n      \"r\".\"baseentry\" AS \"baseentry\",\n      \"r\".\"baseline\" AS \"baseline\",\n      SUM(\"r\".\"quantity\") AS \"units_returned\"\n    FROM\n      \"sapb1_retail_rin1\" AS \"r\"\n    GROUP BY\n      \"r\".\"baseentry\",\n      \"r\".\"baseline\"\n  ),\n  \"sales_lines\" AS (\n    SELECT\n      \"g\".\"itmsgrpnam\" AS \"category\",\n      \"l\".\"quantity\" AS \"units_sold\",\n      COALESCE(\"r\".\"units_returned\", 0) AS \"units_returned\"\n    FROM\n      \"sapb1_retail_inv1\" AS \"l\"\n      JOIN \"sapb1_retail_oinv\" AS \"h\" USING (\"docentry\")\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n      JOIN \"sapb1_retail_oitb\" AS \"g\" USING (\"itmsgrpcod\")\n      LEFT JOIN \"returns_by_line\" AS \"r\" ON \"r\".\"baseentry\" = \"l\".\"docentry\"\n      AND \"r\".\"baseline\" = \"l\".\"linenum\"\n    WHERE\n      \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '90' DAY\n  )\nSELECT\n  \"s\".\"category\" AS \"category\",\n  SUM(\"s\".\"units_sold\") AS \"units_sold\",\n  SUM(\"s\".\"units_returned\") AS \"units_returned\",\n  ROUND(\n    100.0 * SUM(\"s\".\"units_returned\") / NULLIF(SUM(\"s\".\"units_sold\"), 0),\n    1\n  ) AS \"return_rate_pct\"\nFROM\n  \"sales_lines\" AS \"s\"\nGROUP BY\n  \"s\".\"category\"\nORDER BY\n  \"return_rate_pct\" DESC NULLS FIRST",
+    "answer": "For sales made in the last 90 days, the percentage of units returned by category was:\n\n- Dresses: **8.5%**\n- Pants: **6.1%**\n- Denim: **6.0%**\n- Tops: **6.0%**\n- Outerwear: **5.9%**\n- Activewear: **5.7%**\n- Knitwear: **5.3%**\n- Accessories: **2.4%**",
     "columns": [
       "category",
-      "stock_on_hand",
-      "average_weekly_units_sold",
-      "weeks_of_supply"
+      "units_sold",
+      "units_returned",
+      "return_rate_pct"
     ],
     "rows": [
       [
-        "Accessories",
-        20821,
-        2047.5,
-        10.168986569
+        "Dresses",
+        9680,
+        820,
+        8.5
       ],
       [
-        "Activewear",
-        24095,
-        1550.75,
-        15.537643076
+        "Pants",
+        14254,
+        873,
+        6.1
       ],
       [
         "Denim",
-        18074,
-        1491,
-        12.122065728
+        20602,
+        1232,
+        6
       ],
       [
-        "Dresses",
-        24646,
-        725.25,
-        33.982764564
+        "Tops",
+        53330,
+        3206,
+        6
       ],
       [
-        "Knitwear",
-        16795,
-        1203,
-        13.960931006
+        "Outerwear",
+        6636,
+        389,
+        5.9
       ]
     ],
     "row_count": 8,
     "empty_columns": [],
     "error": null,
-    "level": "complex"
+    "level": "medium",
+    "spare": false,
+    "verified": true,
+    "verify_reason": "8 reference rows matched",
+    "reference_rows": 8
   },
   {
-    "question": "How much revenue did markdowns and promotions each cost us by category over the last 6 months?",
+    "question": "Compare the Austin store's (ATX01) net sales for each of the last 13 complete weeks with the same week last year",
+    "status": "ASK_FAILED_TEXT_TO_SQL",
+    "seconds": 89,
+    "thread_id": null,
+    "response_id": null,
+    "sql": null,
+    "answer": null,
+    "columns": [],
+    "rows": [],
+    "row_count": 0,
+    "empty_columns": [],
+    "error": {
+      "code": "NO_RELEVANT_SQL",
+      "message": "Error during planning: Invalid function 'sequence'.\nDid you mean 'coalesce'?"
+    },
+    "level": "complex",
+    "spare": false,
+    "verified": false,
+    "verify_reason": "not answered: ASK_FAILED_TEXT_TO_SQL {'code': 'NO_RELEVANT_SQL', 'message': \"Error during planning: Invalid function 'sequence'.\\nDid you mean 'coalesce'?\"}"
+  },
+  {
+    "question": "What share of net sales came from loyalty members in each month this year?",
     "status": "OK",
-    "seconds": 38,
-    "thread_id": 133,
-    "response_id": 135,
-    "sql": "SELECT\n  \"g\".\"itmsgrpnam\" AS \"category\",\n  SUM(\n    (\"i\".\"u_retail_price\" - \"l\".\"pricebefdi\") * \"l\".\"quantity\"\n  ) AS \"markdown_cost_usd\",\n  SUM((\"l\".\"pricebefdi\" - \"l\".\"price\") * \"l\".\"quantity\") FILTER (\n    WHERE\n      NOT \"l\".\"u_promo_code\" IS NULL\n  ) AS \"promotion_cost_usd\"\nFROM\n  \"sapb1_retail_inv1\" AS \"l\"\n  JOIN \"sapb1_retail_oinv\" AS \"h\" USING (\"docentry\")\n  JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n  JOIN \"sapb1_retail_oitb\" AS \"g\" USING (\"itmsgrpcod\")\nWHERE\n  \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '6' MONTH\nGROUP BY\n  \"g\".\"itmsgrpcod\",\n  \"g\".\"itmsgrpnam\"\nORDER BY\n  \"g\".\"itmsgrpnam\"",
-    "answer": "Over the last six months, markdowns cost **$2,154,259.74** and promotions cost **$338,671.35**.\n\n| Category | Markdown cost | Promotion cost |\n|---|---:|---:|\n| Accessories | $190,241.34 | $23,046.15 |\n| Activewear | $237,570.50 | $28,966.20 |\n| Denim | $150,778.50 | $35,139.75 |\n| Dresses | $576,742.55 | $47,764.80 |\n| Knitwear | $127,572.77 | $12,656.85 |\n| Outerwear | $154,089.52 | $11,244.45 |\n| Pants | $249,959.30 | $27,942.45 |\n| Tops | $467,305.26 | $151,910.70 |\n\n**Dresses** had the highest markdown cost, while **Tops** had the highest promotion cost.",
+    "seconds": 37,
+    "thread_id": 204,
+    "response_id": 207,
+    "sql": "SELECT\n  DATE_TRUNC ('MONTH', \"h\".\"docdate\") AS \"month\",\n  ROUND(\n    100.0 * SUM(\"l\".\"linetotal\") FILTER (\n      WHERE\n        \"h\".\"cardcode\" LIKE 'M%'\n    ) / NULLIF(SUM(\"l\".\"linetotal\"), 0),\n    1\n  ) AS \"loyalty_net_sales_share_pct\"\nFROM\n  \"sapb1_retail_oinv\" AS \"h\"\n  JOIN \"sapb1_retail_inv1\" AS \"l\" USING (\"docentry\")\nWHERE\n  \"h\".\"docdate\" >= CAST(DATE_TRUNC ('YEAR', CURRENT_DATE) AS DATE)\n  AND \"h\".\"docdate\" <= CURRENT_DATE\nGROUP BY\n  DATE_TRUNC ('MONTH', \"h\".\"docdate\")\nORDER BY\n  DATE_TRUNC ('MONTH', \"h\".\"docdate\")",
+    "answer": "Loyalty members accounted for the following share of net sales this year, through November 15:\n\n| Month | Share |\n|---|---:|\n| January | 62.5% |\n| February | 63.1% |\n| March | 63.1% |\n| April | 63.5% |\n| May | 63.1% |\n| June | 62.6% |\n| July | 62.8% |\n| August | 62.4% |\n| September | 63.0% |\n| October | 63.2% |\n| November (through Nov 15) | 63.7% |",
+    "columns": [
+      "month",
+      "loyalty_net_sales_share_pct"
+    ],
+    "rows": [
+      [
+        "2026-01-01 00:00:00.000000 +00:00",
+        62.5
+      ],
+      [
+        "2026-02-01 00:00:00.000000 +00:00",
+        63.1
+      ],
+      [
+        "2026-03-01 00:00:00.000000 +00:00",
+        63.1
+      ],
+      [
+        "2026-04-01 00:00:00.000000 +00:00",
+        63.5
+      ],
+      [
+        "2026-05-01 00:00:00.000000 +00:00",
+        63.1
+      ]
+    ],
+    "row_count": 11,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex",
+    "spare": true,
+    "verified": true,
+    "verify_reason": "11 reference rows matched",
+    "reference_rows": 11
+  },
+  {
+    "question": "Which 10 styles sold online in the last 180 days have the highest return rate, counting only styles with at least 100 units sold online in that period?",
+    "status": "OK",
+    "seconds": 45,
+    "thread_id": 205,
+    "response_id": 208,
+    "sql": "WITH\n  \"online_sales_lines\" AS (\n    SELECT\n      \"i\".\"u_style\" AS \"style\",\n      \"l\".\"docentry\" AS \"docentry\",\n      \"l\".\"linenum\" AS \"linenum\",\n      \"l\".\"quantity\" AS \"quantity\"\n    FROM\n      \"sapb1_retail_inv1\" AS \"l\"\n      JOIN \"sapb1_retail_oinv\" AS \"h\" USING (\"docentry\")\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n    WHERE\n      LOWER(\"h\".\"u_channel\") = LOWER('Online')\n      AND \"h\".\"docdate\" >= CURRENT_DATE - INTERVAL '180' DAY\n  ),\n  \"returns_by_line\" AS (\n    SELECT\n      \"r\".\"baseentry\" AS \"baseentry\",\n      \"r\".\"baseline\" AS \"baseline\",\n      SUM(\"r\".\"quantity\") AS \"returned_quantity\"\n    FROM\n      \"sapb1_retail_rin1\" AS \"r\"\n    GROUP BY\n      \"r\".\"baseentry\",\n      \"r\".\"baseline\"\n  ),\n  \"style_metrics\" AS (\n    SELECT\n      \"s\".\"style\" AS \"style\",\n      SUM(\"s\".\"quantity\") AS \"units_sold_online\",\n      SUM(COALESCE(\"r\".\"returned_quantity\", 0)) AS \"units_returned\",\n      100.0 * SUM(COALESCE(\"r\".\"returned_quantity\", 0)) / NULLIF(SUM(\"s\".\"quantity\"), 0) AS \"return_rate_pct\"\n    FROM\n      \"online_sales_lines\" AS \"s\"\n      LEFT JOIN \"returns_by_line\" AS \"r\" ON \"r\".\"baseentry\" = \"s\".\"docentry\"\n      AND \"r\".\"baseline\" = \"s\".\"linenum\"\n    GROUP BY\n      \"s\".\"style\"\n    HAVING\n      SUM(\"s\".\"quantity\") >= 100\n  ),\n  \"ranked_styles\" AS (\n    SELECT\n      \"m\".\"style\",\n      \"m\".\"units_sold_online\",\n      \"m\".\"units_returned\",\n      \"m\".\"return_rate_pct\",\n      DENSE_RANK() OVER (\n        ORDER BY\n          \"m\".\"return_rate_pct\" DESC NULLS FIRST\n      ) AS \"style_rank\"\n    FROM\n      \"style_metrics\" AS \"m\"\n  )\nSELECT\n  \"r\".\"style\",\n  \"r\".\"units_sold_online\",\n  \"r\".\"units_returned\",\n  \"r\".\"return_rate_pct\",\n  \"r\".\"style_rank\"\nFROM\n  \"ranked_styles\" AS \"r\"\nWHERE\n  \"r\".\"style_rank\" <= 10\nORDER BY\n  \"r\".\"style_rank\",\n  \"r\".\"style\"",
+    "answer": "The 10 online styles with the highest return rates in the last 180 days, among styles with at least 100 units sold:\n\n| Rank | Style | Sold | Returned | Return rate |\n|---:|---|---:|---:|---:|\n| 1 | Marlow Wrap Dress | 321 | 111 | 34.6% |\n| 2 | Juniper Wrap Dress | 378 | 94 | 24.9% |\n| 3 | Hazel Knit Dress | 361 | 84 | 23.3% |\n| 4 | Sierra Ankle Pant | 134 | 31 | 23.1% |\n| 5 | Rosa Sweater Dress | 170 | 39 | 22.9% |\n| 6 | Nora Sweater Dress | 160 | 36 | 22.5% |\n| 7 | Juniper Shirt Dress | 225 | 50 | 22.2% |\n| 8 | Clover Wrap Dress | 105 | 22 | 21.0% |\n| 9 | Lake Ankle Pant | 135 | 28 | 20.7% |\n| 10 | Moss Mock Neck | 266 | 55 | 20.7% |",
+    "columns": [
+      "style",
+      "units_sold_online",
+      "units_returned",
+      "return_rate_pct",
+      "style_rank"
+    ],
+    "rows": [
+      [
+        "Marlow Wrap Dress",
+        321,
+        111,
+        34.57943925233645,
+        1
+      ],
+      [
+        "Juniper Wrap Dress",
+        378,
+        94,
+        24.867724867724867,
+        2
+      ],
+      [
+        "Hazel Knit Dress",
+        361,
+        84,
+        23.26869806094183,
+        3
+      ],
+      [
+        "Sierra Ankle Pant",
+        134,
+        31,
+        23.134328358208954,
+        4
+      ],
+      [
+        "Rosa Sweater Dress",
+        170,
+        39,
+        22.941176470588236,
+        5
+      ]
+    ],
+    "row_count": 10,
+    "empty_columns": [],
+    "error": null,
+    "level": "complex",
+    "spare": false,
+    "verified": true,
+    "verify_reason": "10 reference rows matched",
+    "reference_rows": 10
+  },
+  {
+    "question": "For the SS26 collection, what is the actual sell-through percentage by category compared with the planned sell-through?",
+    "status": "OK",
+    "seconds": 53,
+    "thread_id": 206,
+    "response_id": 209,
+    "sql": "WITH\n  \"received\" AS (\n    SELECT\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\",\n      SUM(\"d\".\"quantity\") AS \"units_received\"\n    FROM\n      \"sapb1_retail_pdn1\" AS \"d\"\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n    WHERE\n      \"i\".\"u_season\" = 'SS26'\n    GROUP BY\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\"\n  ),\n  \"sales\" AS (\n    SELECT\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\",\n      SUM(\"l\".\"quantity\") AS \"units_sold\"\n    FROM\n      \"sapb1_retail_inv1\" AS \"l\"\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n    WHERE\n      \"i\".\"u_season\" = 'SS26'\n    GROUP BY\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\"\n  ),\n  \"returns\" AS (\n    SELECT\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\",\n      SUM(\"r\".\"quantity\") AS \"units_returned\"\n    FROM\n      \"sapb1_retail_rin1\" AS \"r\"\n      JOIN \"sapb1_retail_oitm\" AS \"i\" USING (\"itemcode\")\n    WHERE\n      \"i\".\"u_season\" = 'SS26'\n    GROUP BY\n      \"i\".\"u_season\",\n      \"i\".\"itmsgrpcod\"\n  ),\n  \"planned\" AS (\n    SELECT\n      \"p\".\"u_season\",\n      \"p\".\"itmsgrpcod\",\n      \"p\".\"planned_sell_thru_pct\"\n    FROM\n      \"sapb1_retail_kd_otb_plan\" AS \"p\"\n    WHERE\n      \"p\".\"u_season\" = 'SS26'\n  ),\n  \"actuals\" AS (\n    SELECT\n      \"r\".\"u_season\",\n      \"r\".\"itmsgrpcod\",\n      \"g\".\"itmsgrpnam\" AS \"category\",\n      ROUND(\n        100.0 * (\n          COALESCE(\"s\".\"units_sold\", 0) - COALESCE(\"rt\".\"units_returned\", 0)\n        ) / NULLIF(\"r\".\"units_received\", 0),\n        1\n      ) AS \"actual_sell_through_pct\",\n      \"p\".\"planned_sell_thru_pct\"\n    FROM\n      \"received\" AS \"r\"\n      JOIN \"sapb1_retail_oitb\" AS \"g\" USING (\"itmsgrpcod\")\n      LEFT JOIN \"sales\" AS \"s\" USING (\"u_season\", \"itmsgrpcod\")\n      LEFT JOIN \"returns\" AS \"rt\" USING (\"u_season\", \"itmsgrpcod\")\n      LEFT JOIN \"planned\" AS \"p\" USING (\"u_season\", \"itmsgrpcod\")\n  )\nSELECT\n  \"a\".\"category\",\n  \"a\".\"actual_sell_through_pct\",\n  \"a\".\"planned_sell_thru_pct\"\nFROM\n  \"actuals\" AS \"a\"\nORDER BY\n  \"a\".\"category\"",
+    "answer": "### SS26 sell-through by category\n\n| Category | Actual | Planned | Difference |\n|---|---:|---:|---:|\n| Accessories | 79.6% | 70.0% | **+9.6 pp** |\n| Activewear | 74.4% | 70.0% | **+4.4 pp** |\n| Denim | 73.8% | 70.0% | **+3.8 pp** |\n| Dresses | 73.9% | 70.0% | **+3.9 pp** |\n| Knitwear | 78.7% | 70.0% | **+8.7 pp** |\n| Outerwear | 33.1% | 70.0% | **\u221236.9 pp** |\n| Pants | 74.1% | 70.0% | **+4.1 pp** |\n| Tops | 76.4% | 70.0% | **+6.4 pp** |\n\nAll categories except **Outerwear** exceeded the 70% plan. Outerwear was 36.9 percentage points below plan.",
     "columns": [
       "category",
-      "markdown_cost_usd",
-      "promotion_cost_usd"
+      "actual_sell_through_pct",
+      "planned_sell_thru_pct"
     ],
     "rows": [
       [
         "Accessories",
-        190241.34,
-        23046.15
+        79.6,
+        70
       ],
       [
         "Activewear",
-        237570.5,
-        28966.2
+        74.4,
+        70
       ],
       [
         "Denim",
-        150778.5,
-        35139.75
+        73.8,
+        70
       ],
       [
         "Dresses",
-        576742.55,
-        47764.8
+        73.9,
+        70
       ],
       [
         "Knitwear",
-        127572.77,
-        12656.85
+        78.7,
+        70
       ]
     ],
     "row_count": 8,
     "empty_columns": [],
     "error": null,
-    "level": "complex"
+    "level": "complex",
+    "spare": false,
+    "verified": true,
+    "verify_reason": "8 reference rows matched",
+    "reference_rows": 8
   },
   {
     "question": "Show total net sales per week for each of the last 100 complete weeks",
     "status": "OK",
     "seconds": 39,
-    "thread_id": 149,
-    "response_id": 151,
-    "sql": "SELECT\n  DATE_TRUNC ('WEEK', \"h\".\"docdate\") AS \"week\",\n  SUM(\"l\".\"linetotal\") AS \"net_sales\"\nFROM\n  \"sapb1_retail_oinv\" AS \"h\"\n  JOIN \"sapb1_retail_inv1\" AS \"l\" USING (\"docentry\")\nWHERE\n  \"h\".\"docdate\" >= DATE_TRUNC ('WEEK', CURRENT_DATE) - (100 * INTERVAL '7' DAY)\n  AND \"h\".\"docdate\" < DATE_TRUNC ('WEEK', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('WEEK', \"h\".\"docdate\")\nORDER BY\n  \"week\"",
-    "answer": "| Week beginning | Net sales |\n|---|---:|\n| 2024-12-09 | 1,144,792.59 |\n| 2024-12-16 | 1,315,985.80 |\n| 2024-12-23 | 737,817.65 |\n| 2024-12-30 | 694,879.86 |\n| 2025-01-06 | 754,590.21 |\n| 2025-01-13 | 738,416.86 |\n| 2025-01-20 | 797,076.94 |\n| 2025-01-27 | 802,271.32 |\n| 2025-02-03 | 810,354.02 |\n| 2025-02-10 | 831,045.36 |\n| 2025-02-17 | 827,527.96 |\n| 2025-02-24 | 814,218.62 |\n| 2025-03-03 | 844,645.67 |\n| 2025-03-10 | 827,302.67 |\n| 2025-03-17 | 761,977.62 |\n| 2025-03-24 | 798,605.46 |\n| 2025-03-31 | 858,173.10 |\n| 2025-04-07 | 829,553.67 |\n| 2025-04-14 | 844,475.41 |\n| 2025-04-21 | 850,221.70 |\n| 2025-04-28 | 854,497.15 |\n| 2025-05-05 | 848,301.40 |\n| 2025-05-12 | 814,839.05 |\n| 2025-05-19 | 654,892.42 |\n| 2025-05-26 | 766,175.99 |\n| 2025-06-02 | 773,807.67 |\n| 2025-06-09 | 779,391.78 |\n| 2025-06-16 | 783,357.43 |\n| 2025-06-23 | 791,692.35 |\n| 2025-06-30 | 725,127.69 |\n| 2025-07-07 | 700,301.67 |\n| 2025-07-14 | 677,568.04 |\n| 2025-07-21 | 746,559.18 |\n| 2025-07-28 | 861,243.05 |\n| 2025-08-04 | 943,769.42 |\n| 2025-08-11 | 934,982.66 |\n| 2025-08-18 | 953,219.38 |\n| 2025-08-25 | 905,431.44 |\n| 2025-09-01 | 916,801.20 |\n| 2025-09-08 | 892,173.01 |\n| 2025-09-15 | 895,020.71 |\n| 2025-09-22 | 900,755.23 |\n| 2025-09-29 | 915,373.44 |\n| 2025-10-06 | 885,053.01 |\n| 2025-10-13 | 909,589.68 |\n| 2025-10-20 | 876,107.32 |\n| 2025-10-27 | 912,455.51 |\n| 2025-11-03 | 841,307.87 |\n| 2025-11-10 | 837,611.36 |\n| 2025-11-17 | 827,561.89 |\n| 2025-11-24 | 778,978.46 |\n| 2025-12-01 | 1,017,860.66 |\n| 2025-12-08 | 1,184,143.97 |\n| 2025-12-15 | 1,327,484.60 |\n| 2025-12-22 | 827,807.50 |\n| 2025-12-29 | 639,000.34 |\n| 2026-01-05 | 718,174.24 |\n| 2026-01-12 | 744,859.68 |\n| 2026-01-19 | 814,703.09 |\n| 2026-01-26 | 843,529.43 |\n| 2026-02-02 | 854,665.63 |\n| 2026-02-09 | 868,674.03 |\n| 2026-02-16 | 864,931.99 |\n| 2026-02-23 | 846,554.44 |\n| 2026-03-02 | 881,088.65 |\n| 2026-03-09 | 872,057.53 |\n| 2026-03-16 | 784,248.49 |\n| 2026-03-23 | 773,468.47 |\n| 2026-03-30 | 841,453.28 |\n| 2026-04-06 | 903,643.95 |\n| 2026-04-13 | 883,844.46 |\n| 2026-04-20 | 890,476.44 |\n| 2026-04-27 | 900,833.22 |\n| 2026-05-04 | 882,430.31 |\n| 2026-05-11 | 837,584.75 |\n| 2026-05-18 | 798,409.30 |\n| 2026-05-25 | 694,819.50 |\n| 2026-06-01 | 793,752.92 |\n| 2026-06-08 | 802,660.84 |\n| 2026-06-15 | 802,883.87 |\n| 2026-06-22 | 800,258.23 |\n| 2026-06-29 | 727,679.60 |\n| 2026-07-06 | 737,000.43 |\n| 2026-07-13 | 654,200.03 |\n| 2026-07-20 | 763,568.30 |\n| 2026-07-27 | 834,746.82 |\n| 2026-08-03 | 968,045.51 |\n| 2026-08-10 | 982,188.23 |\n| 2026-08-17 | 1,010,313.57 |\n| 2026-08-24 | 936,196.92 |\n| 2026-08-31 | 878,954.68 |\n| 2026-09-07 | 930,547.29 |\n| 2026-09-14 | 854,648.43 |\n| 2026-09-21 | 892,229.69 |\n| 2026-09-28 | 903,961.44 |\n| 2026-10-05 | 941,289.03 |\n| 2026-10-12 | 930,297.34 |\n| 2026-10-19 | 934,510.62 |\n| 2026-10-26 | 947,221.22 |\n| 2026-11-02 | 891,152.50 |",
+    "thread_id": 207,
+    "response_id": 210,
+    "sql": "SELECT\n  DATE_TRUNC ('WEEK', \"h\".\"docdate\") AS \"week\",\n  SUM(\"l\".\"linetotal\") AS \"net_sales\"\nFROM\n  \"sapb1_retail_oinv\" AS \"h\"\n  JOIN \"sapb1_retail_inv1\" AS \"l\" USING (\"docentry\")\nWHERE\n  \"h\".\"docdate\" >= DATE_TRUNC ('WEEK', CURRENT_DATE) - (100 * INTERVAL '7' DAY)\n  AND \"h\".\"docdate\" < DATE_TRUNC ('WEEK', CURRENT_DATE)\nGROUP BY\n  DATE_TRUNC ('WEEK', \"h\".\"docdate\")\nORDER BY\n  DATE_TRUNC ('WEEK', \"h\".\"docdate\")",
+    "answer": "Weekly net sales for the **100 complete weeks** (week starting date):\n\n| Week starting | Net sales |\n|---|---:|\n| Dec 9, 2024 | 1,144,792.59 |\n| Dec 16, 2024 | 1,315,985.80 |\n| Dec 23, 2024 | 737,817.65 |\n| Dec 30, 2024 | 694,879.86 |\n| Jan 6, 2025 | 754,590.21 |\n| Jan 13, 2025 | 738,416.86 |\n| Jan 20, 2025 | 797,076.94 |\n| Jan 27, 2025 | 802,271.32 |\n| Feb 3, 2025 | 810,354.02 |\n| Feb 10, 2025 | 831,045.36 |\n| Feb 17, 2025 | 827,527.96 |\n| Feb 24, 2025 | 814,218.62 |\n| Mar 3, 2025 | 844,645.67 |\n| Mar 10, 2025 | 827,302.67 |\n| Mar 17, 2025 | 761,977.62 |\n| Mar 24, 2025 | 798,605.46 |\n| Mar 31, 2025 | 858,173.10 |\n| Apr 7, 2025 | 829,553.67 |\n| Apr 14, 2025 | 844,475.41 |\n| Apr 21, 2025 | 850,221.70 |\n| Apr 28, 2025 | 854,497.15 |\n| May 5, 2025 | 848,301.40 |\n| May 12, 2025 | 814,839.05 |\n| May 19, 2025 | 654,892.42 |\n| May 26, 2025 | 766,175.99 |\n| Jun 2, 2025 | 773,807.67 |\n| Jun 9, 2025 | 779,391.78 |\n| Jun 16, 2025 | 783,357.43 |\n| Jun 23, 2025 | 791,692.35 |\n| Jun 30, 2025 | 725,127.69 |\n| Jul 7, 2025 | 700,301.67 |\n| Jul 14, 2025 | 677,568.04 |\n| Jul 21, 2025 | 746,559.18 |\n| Jul 28, 2025 | 861,243.05 |\n| Aug 4, 2025 | 943,769.42 |\n| Aug 11, 2025 | 934,982.66 |\n| Aug 18, 2025 | 953,219.38 |\n| Aug 25, 2025 | 905,431.44 |\n| Sep 1, 2025 | 916,801.20 |\n| Sep 8, 2025 | 892,173.01 |\n| Sep 15, 2025 | 895,020.71 |\n| Sep 22, 2025 | 900,755.23 |\n| Sep 29, 2025 | 915,373.44 |\n| Oct 6, 2025 | 885,053.01 |\n| Oct 13, 2025 | 909,589.68 |\n| Oct 20, 2025 | 876,107.32 |\n| Oct 27, 2025 | 912,455.51 |\n| Nov 3, 2025 | 841,307.87 |\n| Nov 10, 2025 | 837,611.36 |\n| Nov 17, 2025 | 827,561.89 |\n| Nov 24, 2025 | 778,978.46 |\n| Dec 1, 2025 | 1,017,860.66 |\n| Dec 8, 2025 | 1,184,143.97 |\n| Dec 15, 2025 | 1,327,484.60 |\n| Dec 22, 2025 | 827,807.50 |\n| Dec 29, 2025 | 639,000.34 |\n| Jan 5, 2026 | 718,174.24 |\n| Jan 12, 2026 | 744,859.68 |\n| Jan 19, 2026 | 814,703.09 |\n| Jan 26, 2026 | 843,529.43 |\n| Feb 2, 2026 | 854,665.63 |\n| Feb 9, 2026 | 868,674.03 |\n| Feb 16, 2026 | 864,931.99 |\n| Feb 23, 2026 | 846,554.44 |\n| Mar 2, 2026 | 881,088.65 |\n| Mar 9, 2026 | 872,057.53 |\n| Mar 16, 2026 | 784,248.49 |\n| Mar 23, 2026 | 773,468.47 |\n| Mar 30, 2026 | 841,453.28 |\n| Apr 6, 2026 | 903,643.95 |\n| Apr 13, 2026 | 883,844.46 |\n| Apr 20, 2026 | 890,476.44 |\n| Apr 27, 2026 | 900,833.22 |\n| May 4, 2026 | 882,430.31 |\n| May 11, 2026 | 837,584.75 |\n| May 18, 2026 | 798,409.30 |\n| May 25, 2026 | 694,819.50 |\n| Jun 1, 2026 | 793,752.92 |\n| Jun 8, 2026 | 802,660.84 |\n| Jun 15, 2026 | 802,883.87 |\n| Jun 22, 2026 | 800,258.23 |\n| Jun 29, 2026 | 727,679.60 |\n| Jul 6, 2026 | 737,000.43 |\n| Jul 13, 2026 | 654,200.03 |\n| Jul 20, 2026 | 763,568.30 |\n| Jul 27, 2026 | 834,746.82 |\n| Aug 3, 2026 | 968,045.51 |\n| Aug 10, 2026 | 982,188.23 |\n| Aug 17, 2026 | 1,010,313.57 |\n| Aug 24, 2026 | 936,196.92 |\n| Aug 31, 2026 | 878,954.68 |\n| Sep 7, 2026 | 930,547.29 |\n| Sep 14, 2026 | 854,648.43 |\n| Sep 21, 2026 | 892,229.69 |\n| Sep 28, 2026 | 903,961.44 |\n| Oct 5, 2026 | 941,289.03 |\n| Oct 12, 2026 | 930,297.34 |\n| Oct 19, 2026 | 934,510.62 |\n| Oct 26, 2026 | 947,221.22 |\n| Nov 2, 2026 | 891,152.50 |",
     "columns": [
       "week",
       "net_sales"
@@ -579,11 +547,12 @@
     "level": "forecast",
     "frequency": "W",
     "periods": 12,
+    "verified": null,
     "forecast": {
       "date_column": "week",
       "target_column": "net_sales",
       "status": "FINISHED",
-      "seconds": 8,
+      "seconds": 4,
       "error": null,
       "models": [
         "arima",
@@ -610,20 +579,16 @@
   {
     "question": "Show the number of webstore orders per day for the last 365 days, excluding today",
     "status": "OK",
-    "seconds": 31,
-    "thread_id": 135,
-    "response_id": 137,
-    "sql": "SELECT\n  \"t\".\"docdate\" AS \"order_date\",\n  COUNT(\"t\".\"docentry\") AS \"webstore_order_count\"\nFROM\n  \"sapb1_retail_oinv\" AS \"t\"\nWHERE\n  LOWER(\"t\".\"u_channel\") = LOWER('Online')\n  AND \"t\".\"docdate\" >= CURRENT_DATE - INTERVAL '365' DAY\n  AND \"t\".\"docdate\" < CURRENT_DATE\nGROUP BY\n  \"t\".\"docdate\"\nORDER BY\n  \"t\".\"docdate\"",
-    "answer": "Webstore orders were recorded from **November 14, 2025 through November 13, 2026**, excluding today. Here are a few daily counts:\n\n| Date | Orders |\n|---|---:|\n| Nov 14, 2025 | 144 |\n| Nov 15, 2025 | 195 |\n| Nov 16, 2025 | 113 |\n| Nov 17, 2025 | 99 |\n| Nov 18, 2025 | 105 |\n\nThe highest daily count was **464 orders on November 28, 2025**. More daily results are omitted here; **December 25, 2025** had no orders in the data.",
+    "seconds": 34,
+    "thread_id": 208,
+    "response_id": 211,
+    "sql": "SELECT\n  \"o\".\"docdate\" AS \"order_date\",\n  COUNT(\"o\".\"docentry\") AS \"webstore_order_count\"\nFROM\n  \"sapb1_retail_oinv\" AS \"o\"\nWHERE\n  LOWER(\"o\".\"u_channel\") = LOWER('Online')\n  AND LOWER(\"o\".\"u_whscode\") = LOWER('WEB01')\n  AND \"o\".\"docdate\" >= CURRENT_DATE - INTERVAL '365' DAY\n  AND \"o\".\"docdate\" < CURRENT_DATE\nGROUP BY\n  \"o\".\"docdate\"\nORDER BY\n  \"o\".\"docdate\"",
+    "answer": "Webstore orders ranged from **November 15, 2025 to November 13, 2026**; today is excluded. Here are the most recent recorded counts:\n\n| Date | Orders |\n|---|---:|\n| Nov 9, 2026 | 130 |\n| Nov 10, 2026 | 118 |\n| Nov 11, 2026 | 122 |\n| Nov 12, 2026 | 146 |\n| Nov 13, 2026 | 177 |\n\nThere are more daily results not shown. The highest count in the data was **464 orders on November 28, 2025**.",
     "columns": [
       "order_date",
       "webstore_order_count"
     ],
     "rows": [
-      [
-        "2025-11-14",
-        144
-      ],
       [
         "2025-11-15",
         195
@@ -639,14 +604,19 @@
       [
         "2025-11-18",
         105
+      ],
+      [
+        "2025-11-19",
+        111
       ]
     ],
-    "row_count": 364,
+    "row_count": 363,
     "empty_columns": [],
     "error": null,
     "level": "forecast",
     "frequency": "D",
     "periods": 30,
+    "verified": null,
     "forecast": {
       "date_column": "order_date",
       "target_column": "webstore_order_count",
