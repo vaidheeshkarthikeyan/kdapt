@@ -314,6 +314,8 @@ services:
       EXPERIMENTAL_ENGINE_RUST_VERSION: ${EXPERIMENTAL_ENGINE_RUST_VERSION}
       # configs
       WREN_PRODUCT_VERSION: ${WREN_PRODUCT_VERSION}
+      # KDAPT release shown in Settings
+      KDAPT_PRODUCT_VERSION: ${KDAPT_PRODUCT_VERSION:-1.0.0}
       # Auth integration — wren-ui calls Kdapt-Auth to verify JWTs and look
       # up users. Required once AUTH_REQUIRED=true; otherwise UI runs in
       # legacy single-user anonymous mode.

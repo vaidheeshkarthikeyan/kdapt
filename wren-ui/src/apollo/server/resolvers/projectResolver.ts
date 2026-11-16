@@ -74,7 +74,9 @@ export class ProjectResolver {
     const dataSourceType = project.type;
 
     return {
-      productVersion: ctx.config.wrenProductVersion || '',
+      // Settings shows the KDAPT release; fall back to the upstream WrenAI one.
+      productVersion:
+        ctx.config.kdaptProductVersion || ctx.config.wrenProductVersion || '',
       dataSource: {
         type: dataSourceType,
         properties: {

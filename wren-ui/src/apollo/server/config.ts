@@ -40,6 +40,7 @@ export interface IConfig {
   wrenEngineVersion?: string;
   wrenAIVersion?: string;
   wrenProductVersion?: string;
+  kdaptProductVersion?: string;
 
   // generate recommendation questions max categories
   projectRecommendationQuestionMaxCategories?: number;
@@ -144,6 +145,7 @@ const config = {
   wrenEngineVersion: process.env.WREN_ENGINE_VERSION,
   wrenAIVersion: process.env.WREN_AI_SERVICE_VERSION,
   wrenProductVersion: process.env.WREN_PRODUCT_VERSION,
+  kdaptProductVersion: process.env.KDAPT_PRODUCT_VERSION,
 
   // generate recommendation questions max questions
   projectRecommendationQuestionMaxCategories: process.env
