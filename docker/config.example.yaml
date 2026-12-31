@@ -163,6 +163,8 @@ pipes:
     llm: litellm_llm.default
   - name: sql_diagnosis
     llm: litellm_llm.default
+  - name: sql_expression
+    llm: litellm_llm.default
 
 ---
 settings:
