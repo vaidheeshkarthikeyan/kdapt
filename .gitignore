@@ -123,3 +123,14 @@ oracle-vpd-inspector/config*.json
 # Claude Code per-machine settings
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
+
+# Demo Data
+data/aw/
+
+# Python virtual environments
+.venv/
+venv/
+
+# Keys
+*.key
+*.p12
